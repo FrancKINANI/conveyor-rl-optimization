@@ -54,6 +54,7 @@ Il sert de référence pour l'implémentation, la validation et la soutenance.
 - Coordination multi-agents, pannes stochastiques.
 - Généralisation à d'autres cartes ou à des tailles variables.
 - Revendication de maturité industrielle.
+- Laboratoire RL interactif (React + FastAPI) : extension future documentée dans `docs/09-laboratoire-rl.md`, non développée pour ce rendu.
 
 ### 1.4 Définitions
 
@@ -325,7 +326,7 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 
 - **Questions ouvertes** : `docs/open-questions.md` (`OQ-01` à `OQ-18`).
 - **Traçabilité** : `docs/traceability-matrix.md`.
-- **Décisions d'architecture** : `adr/ADR-001` à `ADR-005`.
+- **Décisions d'architecture** : `adr/ADR-001` à `ADR-005` (acceptées) ; `ADR-006` et `ADR-007` (proposées pour le laboratoire futur).
 - **Plan et tâches** : `plan.md`, `tasks.md`.
 - **Diagrammes** : `docs/diagrammes/README.md` (SVG et HTML interactif ; sources Archify locales non versionnées).
 - **Points de revue avec l'enseignant** : [À compléter — fréquence, format, canal].
@@ -355,6 +356,8 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 - [ ] Modalités de la démonstration orale.
 - [ ] Décision sur l'extension « ré-entraînement sur la variante » (`OQ-18`).
 - [ ] Politique de diffusion / licence du dépôt.
+
+**Extension future (hors rendu actuel).** Le laboratoire RL interactif est décrit dans `docs/09-laboratoire-rl.md` (exigences `LAB-FR-xx` / `LAB-NFR-xx`, architecture React + FastAPI, persistance des runs) ; ses questions ouvertes sont `OQ-19` à `OQ-23`, tranchées avant la phase P7. Il ne fait pas partie des livrables de ce rendu.
 
 ---
 

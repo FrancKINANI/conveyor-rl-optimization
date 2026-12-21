@@ -118,11 +118,12 @@ conveyor-rl-optimization/
 │   ├── 06-experimental-protocol.md
 │   ├── 07-validation-plan.md
 │   ├── 08-report-and-defense.md
+│   ├── 09-laboratoire-rl.md        ← conception du labo interactif (extension future)
 │   ├── diagrammes/                 ← schémas Archify (SVG + HTML + README)
 │   ├── open-questions.md
 │   ├── traceability-matrix.md
 │   └── sujet/subject.xlsx          ← énoncé original
-├── adr/                            ← décisions d'architecture (ADR-001 à ADR-005)
+├── adr/                            ← décisions d'architecture (ADR-001 à ADR-007, 006–007 proposés)
 └── conveyor-rl-optimization_v1/    ← prototype exécutable
     ├── README.md
     ├── requirements.txt
@@ -173,10 +174,11 @@ Durée observée : environ 1 minute sur CPU. Le notebook écrit :
 | [`docs/06-experimental-protocol.md`](docs/06-experimental-protocol.md) | Graines, évaluation, métriques, analyses |
 | [`docs/07-validation-plan.md`](docs/07-validation-plan.md) | Tests, portes d'acceptation |
 | [`docs/08-report-and-defense.md`](docs/08-report-and-defense.md) | Rapport et soutenance |
+| [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI), exigences et découpage — extension future non implémentée (`OQ-19` à `OQ-23`) |
 | [`docs/diagrammes/README.md`](docs/diagrammes/README.md) | Diagrammes Archify : inventaire, sources et régénération |
 | [`docs/open-questions.md`](docs/open-questions.md) | Questions ouvertes et registre de vérification |
 | [`docs/traceability-matrix.md`](docs/traceability-matrix.md) | Traçabilité exigence → conception → vérification |
-| [`adr/`](adr/) | Cinq décisions d'architecture justifiées |
+| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-005 acceptées ; ADR-006 et ADR-007 proposées pour le laboratoire futur |
 | [`plan.md`](plan.md) | Plan de projet P0–P6 et jalons M0–M6 |
 | [`tasks.md`](tasks.md) | Liste de tâches priorisées avec statut |
 | [`conveyor-rl-optimization_v1/README.md`](conveyor-rl-optimization_v1/README.md) | Installation, exécution et résultats du prototype |
@@ -204,6 +206,7 @@ Durée observée : environ 1 minute sur CPU. Le notebook écrit :
 - [ ] Points ouverts vérifiés (`docs/open-questions.md`).
 - [ ] Audit du prototype v1 contre la spécification gelée.
 - [ ] Rapport final et soutenance.
+- [ ] Laboratoire RL interactif (extension future documentée dans `docs/09-laboratoire-rl.md`, non implémentée).
 
 ---
 

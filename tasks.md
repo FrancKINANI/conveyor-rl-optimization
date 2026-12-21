@@ -107,6 +107,25 @@
 
 ---
 
+## P7 — Laboratoire RL interactif (extension future, après rendu)
+
+> Conception de référence : `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007`. Ces tâches ne bloquent pas le rendu actuel (P0–P6).
+
+| ID | Tâche | Dépend de | Priorité | Statut | Preuve / critère |
+|---|---|---|---|---|---|
+| P7-01 | Valider `docs/09` et les ADR-006/007 ; trancher `OQ-19` à `OQ-23` (dimensions, persistance, progression, déploiement, mode sujet/libre) | P6-04 | P1 | À faire | Décisions consignées dans `open-questions.md` et ADR mis à jour |
+| P7-02 | Extraire ou encapsuler le moteur RL Python partagé (transition, environnement, Q-learning, évaluation, BFS) | P7-01 | P0 | À faire | Moteur importable ; non-régression sur T1–T9 et les calculs de référence |
+| P7-03 | Backend FastAPI : schémas Pydantic, validation de configuration, routes `/api/v1/config/*` | P7-02 | P0 | À faire | Tests de contrat : bornes, chevauchements, solubilité, avertissements |
+| P7-04 | Exécution asynchrone et persistance des runs : création, statuts, annulation, SQLite + artéfacts JSON/NPZ | P7-03 | P0 | À faire | Run relançable, historique durable, reprise après redémarrage |
+| P7-05 | Endpoints résultats : métriques, courbes, politique gloutonne, trajectoire rejouable, export JSON/CSV | P7-04 | P0 | À faire | Contrats OpenAPI testés ; résultats conformes au moteur de référence |
+| P7-06 | Frontend React : coquille applicative, éditeur de grille et paramètres avec rendu immédiat | P7-03 | P0 | À faire | Grille mise à jour en direct ; erreurs/avertissements serveur affichés en français |
+| P7-07 | Frontend React : lanceur d'entraînement paramétrable et suivi de progression | P7-04, P7-06 | P0 | À faire | Lancement, progression, annulation et états des runs visibles |
+| P7-08 | Frontend React : historique, filtres, courbes d'apprentissage et métriques comparatives | P7-05, P7-06 | P0 | À faire | Runs passés consultables et comparables sans ré-entraînement |
+| P7-09 | Frontend React : visualisation de la politique et rejeu pas à pas des trajectoires | P7-05, P7-06 | P0 | À faire | Politique par compteur, compteur courant, événements et contrôles de lecture conformes au backend |
+| P7-10 | Recette du laboratoire : tests E2E, documentation de lancement, revue sécurité/performance | P7-06..09 | P0 | À faire | Critères d'acceptation `docs/09` §9.8 satisfaits ; prototype v1 intact |
+
+---
+
 ## Prochaines actions immédiates
 
 1. **P2-04 / P3-06** : écrire les tests unitaires manquants (décrément sur blocage, bords, init/update Q, troncature numérique, reproductibilité).

@@ -23,6 +23,18 @@ Ce registre empêche des hypothèses de devenir silencieusement des exigences. C
 | OQ-17 | Condition d'échec déclenchant la composante `−20` | **À confirmer avec l'enseignant** | `H9` : « −20 supplémentaires si la règle du sujet provoque un échec » ; aucune règle d'échec n'est décrite pour ce sujet (`B2`, `C2`, `D2`, `E2`, `F2`) | `config.recompenses.echec = -20` présent mais jamais utilisé ; aucune transition ne produit d'échec ; à confirmer |
 | OQ-18 | Faut-il conserver l'expérience complémentaire de ré-entraînement sur la variante ? | **Choix de présentation à confirmer** | `H16` demande seulement de réévaluer les politiques figées sur la variante | Notebook v1 §8.3 : ré-entraînement ε-décroissant sur `reset = 1` (3 graines), clairement séparé de l'expérience de robustesse ; décider si on le présente comme extension dans le rapport |
 
+## Questions ouvertes — laboratoire RL interactif (extension future)
+
+Ces points concernent le laboratoire décrit dans `docs/09-laboratoire-rl.md` (`adr/ADR-006`, `adr/ADR-007`) et ne bloquent pas le rendu du projet principal.
+
+| ID | Question | Statut | Source | Preuve / décision |
+|---|---|---|---|---|
+| OQ-19 | Grille fixe 5×5 ou dimensions configurables dans le laboratoire ? | **À trancher avant P7** | `docs/09-laboratoire-rl.md` §9.2.1 | Proposition : dimensions configurables avec bornes serveur ; préréglage « sujet » 5×5 conservé |
+| OQ-20 | Solution de persistance des runs (SQLite + artéfacts JSON/NPZ proposée) | **À trancher avant P7** | `adr/ADR-007` | Proposition : métadonnées SQLite, artéfacts par run ; schéma à figer en L0/L3 |
+| OQ-21 | Progression temps réel : polling ou SSE ? | **À trancher avant P7** | `docs/09-laboratoire-rl.md` §9.4 ; `adr/ADR-006` | Polling simple par défaut ; SSE si nécessaire |
+| OQ-22 | Déploiement local uniquement ou accès multi-utilisateur ? | **À trancher avant P7** | `docs/09-laboratoire-rl.md` §9.6 | Proposition : local uniquement par défaut ; toute exposition réseau nécessite une décision supplémentaire |
+| OQ-23 | Mode « sujet strict » (contraintes 6–16 pas, récompenses imposées) vs mode libre | **À trancher avant P7** | `docs/09-laboratoire-rl.md` §9.9 | Proposition : préréglage sujet par défaut + mode libre explicitement signalé |
+
 ## Points restant à confirmer avec l'enseignant
 
 - `OQ-05` : valeur initiale du compteur fixée à `0` dans le prototype v1.
@@ -30,5 +42,7 @@ Ce registre empêche des hypothèses de devenir silencieusement des exigences. C
 - `OQ-16` : départage aléatoire ou déterministe des égalités en évaluation.
 - `OQ-17` : existence éventuelle d'une condition d'échec à `−20` pour ce sujet.
 - `OQ-18` : maintien de l'extension de ré-entraînement dans le rapport.
+
+Questions ouvertes du laboratoire futur (`OQ-19` à `OQ-23`) : dimensions configurables, persistance, progression temps réel, déploiement, mode sujet strict ou libre.
 
 Les règles de transition, de récompense, de fin d'épisode, de taille de table et de protocole principal sont, elles, résolues et tracées ci-dessus.

@@ -27,6 +27,7 @@
 | **P4 — Expériences** | Entraîner, évaluer, journaliser, interpréter | Agent validé, protocole figé | Courbe, tableaux, CSV, analyse d'échec, effet variante | Porte C franchie |
 | **P5 — Rapport et soutenance** | Restituer et démontrer | Résultats validés | Rapport, démonstration, réponses aux questions | Porte D franchie |
 | **P6 — Relecture et rendu** | Vérifier la conformité finale | Tous les livrables | Dépôt propre et vérifié | Checklist de rendu complète |
+| **P7 — Laboratoire RL interactif (extension future, après rendu)** | Développer le laboratoire React/FastAPI décrit dans `docs/09-laboratoire-rl.md` | Projet P6 rendu, `docs/09`, `ADR-006`, `ADR-007` | Backend FastAPI, moteur RL partagé, frontend React, persistance des runs | Critères d'acceptation `docs/09` §9.8 satisfaits |
 
 > **Remarque sur le prototype v1.** `conveyor-rl-optimization_v1/` existe déjà et couvre une partie de P2 à P4. Ses règles ont été réconciliées avec le classeur et la spécification (récompense additive, 75 × 4, actions bloquées, protocole principale/robustesse), mais il doit encore être **réexécuté de bout en bout** (P4-08) et complété par des tests unitaires autonomes avant d'être considéré comme validé. Les tâches correspondantes sont marquées « Fait (v1) — à valider » dans `tasks.md` ; ses résultats restent historiques.
 
@@ -43,6 +44,7 @@
 | **M4 — Expériences approuvées** | P4 | Runs complets, logs, courbe, métriques (Porte C) |
 | **M5 — Rapport approuvé** | P5 | Rapport + démonstration rejouée (Porte D) |
 | **M6 — Rendu** | P6 | Dépôt vérifié et livré |
+| **M7 — Laboratoire (optionnel, après M6)** | P7 | Les quatre blocs du laboratoire fonctionnels et testés (`docs/09` §9.8) |
 
 ---
 
@@ -90,6 +92,8 @@ Trois chaînes bloquent tout le reste :
 | Courbe d'apprentissage | `conveyor-rl-optimization_v1/resultats/courbe_apprentissage.png` | P4 |
 | Rapport court | `docs/08-report-and-defense.md` + livrable final | P5 |
 | Documentation de conception | `docs/`, `adr/` | P0–P1 |
+| Conception du laboratoire RL | `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007` | P7 (documenté, non implémenté) |
+| Laboratoire RL (backend + frontend) | dossier `lab/` à créer (FastAPI + React) | P7 future, après rendu |
 | Plan et suivi | `plan.md`, `tasks.md` | Transverse |
 
 ---
@@ -104,6 +108,8 @@ Trois chaînes bloquent tout le reste :
 | R-4 | Surinterprétation de 3 graines | Limites explicites dans le rapport, pas de test inférentiel |
 | R-5 | Documentation désynchronisée du code | Matrice de traçabilité mise à jour à chaque changement |
 | R-6 | Prototype v1 non réaligné sur la spec | Audit v1 en P0/P1, écarts listés dans `tasks.md` |
+| R-7 | Divergence entre le moteur RL du laboratoire et celui du prototype v1 | Extraire un moteur Python partagé ou faire tourner les tests de non-régression T1–T9/T6 sur le moteur du lab |
+| R-8 | Configurations invalides ou coûteuses dans le laboratoire | Validation serveur systématique, bornes sur grille/épisodes/runs, aucune exécution de code utilisateur |
 
 ---
 
@@ -119,3 +125,5 @@ Le projet est terminé lorsque :
 - [ ] Les résultats présentés proviennent d'une réexécution complète.
 - [ ] Le rapport et la démonstration sont prêts.
 - [ ] Le dépôt est propre et poussé sur `origin/main`.
+
+> **Laboratoire RL.** La phase P7 (`docs/09-laboratoire-rl.md`) est une extension future : elle ne fait pas partie de la Definition of Done du rendu actuel et ne doit pas retarder P4–P6.

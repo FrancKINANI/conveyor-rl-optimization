@@ -86,3 +86,7 @@ L'implémentation doit centraliser les valeurs dans `config/config_grille.json` 
 - [x] Exemple de trajectoire — notebook §8.2 (v1).
 - [x] Mise à jour Q calculée à la main — notebook §8.1 (v1).
 - [ ] Explication orale des décisions de conception et des limites — à préparer.
+
+## 2.6 Extension future — laboratoire RL interactif
+
+Le laboratoire RL (configuration interactive, entraînement paramétrable, analyse des résultats, visualisation et rejeu des politiques) est décrit dans `docs/09-laboratoire-rl.md` avec ses propres exigences `LAB-FR-xx` / `LAB-NFR-xx`. Il constitue une **extension future après le rendu**, ne modifie pas les exigences `FR-xx` / `NFR-xx` ci-dessus et n'est pas implémenté dans le prototype v1. Les décisions d'architecture associées sont `adr/ADR-006` et `adr/ADR-007` (statut proposé).
