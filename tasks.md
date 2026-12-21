@@ -36,6 +36,7 @@
 | P1-03 | Valider les contrats `reset`/`step` et les cas limites | P0-07 | P0 | Fait (v1) — à valider | `docs/04-environment-specification.md` |
 | P1-04 | Mettre à jour les ADR si une décision change | P0-07 | P1 | À faire | `adr/ADR-001` à `005` à jour |
 | P1-05 | Mettre à jour la matrice de traçabilité | P1-01..04 | P1 | À faire | `docs/traceability-matrix.md` complet |
+| P1-06 | Produire les diagrammes Archify (architecture, règle de transition, pipeline, cycle de vie) | P1-01, P1-03 | P1 | Fait | `docs/diagrammes/` ; sources épinglées et contrôles Archify passés |
 
 ---
 

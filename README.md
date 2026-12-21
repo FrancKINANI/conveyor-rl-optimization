@@ -73,6 +73,28 @@ Le départ `S0` est enfermé dans une poche dont la seule sortie est `B`. La sol
 
 ---
 
+## Diagrammes
+
+Les schémas du projet sont produits avec **Archify** ; les versions interactives et les sources sont listées dans [`docs/diagrammes/README.md`](docs/diagrammes/README.md).
+
+**Architecture du système d'apprentissage**
+
+![Architecture du système d'apprentissage — configuration, harnais, agent Q-learning, environnement et artefacts](docs/diagrammes/architecture-systeme-rl.svg)
+
+**Règle de transition d'un pas (`step`)**
+
+![Règle de transition d'un pas — blocage, transfert A vers B, déplacement et fins d'épisode](docs/diagrammes/workflow-regle-transition.svg)
+
+**Pipeline expérimental**
+
+![Pipeline expérimental — de la configuration JSON aux métriques, au journal CSV et à la courbe d'apprentissage](docs/diagrammes/dataflow-pipeline-experimental.svg)
+
+**Cycle de vie d'un épisode d'entraînement**
+
+![Cycle de vie d'un épisode — initialisation, pas en cours, réussite ou troncature](docs/diagrammes/lifecycle-episode.svg)
+
+---
+
 ## Structure du dépôt
 
 ```text
@@ -90,6 +112,7 @@ conveyor-rl-optimization/
 │   ├── 06-experimental-protocol.md
 │   ├── 07-validation-plan.md
 │   ├── 08-report-and-defense.md
+│   ├── diagrammes/                 ← schémas Archify (SVG + HTML + README)
 │   ├── open-questions.md
 │   ├── traceability-matrix.md
 │   └── sujet/subject.xlsx          ← énoncé original
@@ -144,6 +167,7 @@ Durée observée : environ 1 minute sur CPU. Le notebook écrit :
 | [`docs/06-experimental-protocol.md`](docs/06-experimental-protocol.md) | Graines, évaluation, métriques, analyses |
 | [`docs/07-validation-plan.md`](docs/07-validation-plan.md) | Tests, portes d'acceptation |
 | [`docs/08-report-and-defense.md`](docs/08-report-and-defense.md) | Rapport et soutenance |
+| [`docs/diagrammes/README.md`](docs/diagrammes/README.md) | Diagrammes Archify : inventaire, sources et régénération |
 | [`docs/open-questions.md`](docs/open-questions.md) | Questions ouvertes et registre de vérification |
 | [`docs/traceability-matrix.md`](docs/traceability-matrix.md) | Traçabilité exigence → conception → vérification |
 | [`adr/`](adr/) | Cinq décisions d'architecture justifiées |

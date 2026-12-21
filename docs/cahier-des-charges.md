@@ -136,6 +136,10 @@ r4       A    .    B    .    .
 
 **Encodage de l'état :** `etat = position × 3 + compteur`, soit 75 états (`0..74`), décodage `divmod(etat, 3)`.
 
+![Règle de transition d'un pas (step)](diagrammes/workflow-regle-transition.svg)
+
+*Figure 1 — Règle de transition d'un pas (`step`) : ordre des tests, branches et drapeaux de fin. Source : prototype v1.*
+
 ### 3.3 Variante
 
 Seul le paramètre de reset change : après un transfert, le compteur est remis à **`1`** au lieu de `2`.
@@ -150,6 +154,10 @@ Conséquence : depuis `S0`, après le transfert, un pas vers (4,1) fait retomber
 | Atteinte du dépôt au 50ᵉ pas | `True` | `False` |
 | 50 pas écoulés sans réussite | `False` | `True` |
 
+![Cycle de vie d'un épisode d'entraînement](diagrammes/lifecycle-episode.svg)
+
+*Figure 2 — Cycle de vie d'un épisode : `reset`, pas en cours, réussite (`terminated`) ou troncature (`truncated`).*
+
 ### 3.5 Récompenses
 
 | Situation | Récompense du pas |
@@ -158,6 +166,18 @@ Conséquence : depuis `S0`, après le transfert, un pas vers (4,1) fait retomber
 | Pas bloqué | `−4` |
 | Réussite (pas terminal) | `+19` |
 | Échec défini par le sujet | `−21` — **non déclenché** : aucune condition d'échec n'est définie pour ce thème |
+
+### 3.6 Architecture du système
+
+![Architecture du système d'apprentissage](diagrammes/architecture-systeme-rl.svg)
+
+*Figure 3 — Architecture du prototype v1 : configuration JSON, harnais expérimental, agent Q-learning, environnement Gymnasium et artefacts.*
+
+### 3.7 Pipeline expérimental
+
+![Pipeline expérimental — de la configuration aux artefacts](diagrammes/dataflow-pipeline-experimental.svg)
+
+*Figure 4 — Pipeline expérimental : entraînement, politiques figées, évaluation comparative et artefacts produits.*
 
 ---
 
@@ -256,6 +276,7 @@ Conséquence : depuis `S0`, après le transfert, un pas vers (4,1) fait retomber
 | Bilan / rapport court | Markdown / PDF | `docs/08-report-and-defense.md` + rapport final | À rédiger |
 | Démonstration orale | Soutenance | — | À préparer |
 | Documentation de conception | Markdown | `docs/`, `adr/`, `plan.md`, `tasks.md` | Existe |
+| Diagrammes (SVG + HTML interactif) | SVG / HTML | `docs/diagrammes/` | Existe |
 | Cahier des charges | Markdown | `docs/cahier-des-charges.md` | Brouillon (ce document) |
 
 ---
@@ -298,6 +319,7 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 - **Traçabilité** : `docs/traceability-matrix.md`.
 - **Décisions d'architecture** : `adr/ADR-001` à `ADR-005`.
 - **Plan et tâches** : `plan.md`, `tasks.md`.
+- **Diagrammes** : `docs/diagrammes/README.md` (sources Archify, SVG et HTML interactif).
 - **Points de revue avec l'enseignant** : [À compléter — fréquence, format, canal].
 
 ---

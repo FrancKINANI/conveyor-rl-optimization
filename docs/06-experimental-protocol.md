@@ -73,6 +73,8 @@ Sauvegarder un CSV lisible par machine et conserver la configuration à côté.
 
 ## 6.7 Graphiques
 
+Le pipeline complet (configuration → entraînement → politiques → évaluation → artefacts) est représenté dans [`diagrammes/dataflow-pipeline-experimental.svg`](diagrammes/dataflow-pipeline-experimental.svg).
+
 Figures recommandées :
 - retour d'entraînement en fonction de l'épisode, avec une moyenne mobile ;
 - taux de réussite par fenêtres d'entraînement si pertinent ;
