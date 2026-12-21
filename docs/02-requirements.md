@@ -1,5 +1,7 @@
 # 2. Spécification des exigences
 
+> **Note.** Ce document est la baseline de travail détaillée. Le cahier des charges présenté à l'enseignant (`docs/cahier-des-charges.md`) reprend les valeurs confirmées du classeur ; les points encore ouverts restent suivis dans `docs/open-questions.md`.
+
 ## 2.1 Étiquettes des exigences
 
 - **ÉNONCÉ** : exigence rapportée depuis l'énoncé du professeur et à vérifier dans le classeur d'origine.
