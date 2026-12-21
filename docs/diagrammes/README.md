@@ -1,6 +1,6 @@
 # Diagrammes du projet
 
-Les schémas et diagrammes sont produits avec **Archify** (profil de qualité `showcase`), à partir du notebook et de la configuration du prototype v1. Chaque diagramme existe en deux formats :
+Les schémas et diagrammes sont produits avec **Archify** (profil de qualité `showcase`), à partir de la spécification (`docs/03`, `docs/04`, `docs/06`) et de la configuration décrite dans `docs/04` §4.3. Chaque diagramme existe en deux formats :
 
 - **SVG** : version statique, thème clair, intégrée aux documents Markdown du dépôt ;
 - **HTML** : version interactive (zoom, thème clair/sombre, navigation entre nœuds, sources).
@@ -16,7 +16,7 @@ Les schémas et diagrammes sont produits avec **Archify** (profil de qualité `s
 
 ## Sources et vérification
 
-Les candidats Archify (`.archify/`) sont des sources de travail **locales et non versionnées** ; ils déclarent leurs sources sur `conveyor-rl-optimization_v1/projet_convoyeur_rl.ipynb` et `conveyor-rl-optimization_v1/config/config_grille.json`.
+Les candidats Archify (`.archify/`) sont des sources de travail **locales et non versionnées** ; ils déclarent leurs sources sur les documents de spécification du dépôt (`docs/03-problem-formalization.md`, `docs/04-environment-specification.md`, `docs/06-experimental-protocol.md`).
 
 Les contrôles automatisés Archify (`validate`, `deliver`, `check`, `browser-check`) passent pour les quatre diagrammes. Les SVG exportés (thème clair) ont été contrôlés visuellement : lisibilité des libellés, sens des flèches et absence de troncature.
 
@@ -35,4 +35,4 @@ node <archify>/bin/export-svg.mjs \
   docs/diagrammes/workflow-regle-transition.svg light
 ```
 
-Remplacer le type, le dossier `.archify/...` et le nom du fichier pour les autres diagrammes. Réépingler les candidats sur la révision courante si le notebook ou la configuration change.
+Remplacer le type, le dossier `.archify/...` et le nom du fichier pour les autres diagrammes. Réépingler les candidats sur la révision courante si la spécification change.

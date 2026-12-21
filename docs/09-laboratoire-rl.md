@@ -1,17 +1,17 @@
 # 9. Laboratoire RL interactif — conception cible (extension future)
 
-> **Statut : conception envisagée, non implémentée.** Ce document décrit le laboratoire RL prévu **après le rendu du projet principal**. Il ne modifie ni le périmètre, ni les livrables, ni le prototype `conveyor-rl-optimization_v1/`. La pile technique (React, FastAPI, persistance) est une orientation proposée, à valider avant développement (voir `adr/ADR-006` et `adr/ADR-007`).
+> **Statut : conception envisagée, non implémentée.** Ce document décrit le laboratoire RL prévu **après le rendu du projet principal**. Il ne modifie ni le périmètre, ni les livrables, ni le projet principal. La pile technique (React, FastAPI, persistance) est une orientation proposée, à valider avant développement (voir `adr/ADR-006` et `adr/ADR-007`).
 
 ## 9.1 Vision et positionnement
 
-Le prototype v1 répond aux exigences de l'énoncé dans un notebook unique. Le **laboratoire RL** est une extension pédagogique et exploratoire : il transforme ce prototype en une application interactive permettant de modifier l'environnement, de lancer des entraînements paramétrables, de comparer des runs et de rejouer les politiques apprises.
+Le projet principal répond aux exigences de l'énoncé. Le **laboratoire RL** est une extension pédagogique et exploratoire : il transforme le moteur RL en une application interactive permettant de modifier l'environnement, de lancer des entraînements paramétrables, de comparer des runs et de rejouer les politiques apprises.
 
 Principes directeurs :
 
 1. **Une seule source de vérité pour les règles** : le moteur RL (environnement, Q-learning, évaluation, BFS) vit côté backend Python ; l'interface ne recalcule jamais les transitions ni les mises à jour Q.
 2. **Compatibilité avec la sémantique validée** : les règles de transition, les récompenses additives (`−1`, `−3`, `+20`, `−20`) et la distinction `terminated` / `truncated` restent identiques à celles du sujet et de `docs/03`–`docs/04`.
 3. **Reproductibilité** : chaque run conserve un instantané de la configuration, des paramètres d'entraînement, des graines et de la version du moteur.
-4. **Extension séparée** : le laboratoire ne remplace pas les livrables du projet ; le prototype v1 reste la référence du rendu.
+4. **Extension séparée** : le laboratoire ne remplace pas les livrables du projet ; le projet principal reste la référence du rendu.
 
 ## 9.2 Fonctionnalités cibles
 
@@ -72,7 +72,7 @@ Les identifiants `LAB-FR-xx` et `LAB-NFR-xx` sont distincts de ceux du projet pr
 
 | ID | Exigence |
 |---|---|
-| LAB-NFR-01 | Le laboratoire est isolé du prototype v1 : aucune régression des livrables de l'énoncé. |
+| LAB-NFR-01 | Le laboratoire est isolé du projet principal : aucune régression des livrables de l'énoncé. |
 | LAB-NFR-02 | Le moteur RL est unique et exécuté côté backend ; le frontend n'implémente pas les règles de transition ni le Q-learning. |
 | LAB-NFR-03 | Toute entrée est validée côté serveur ; aucun code fourni par l'utilisateur n'est exécuté ; tailles de grille et nombre d'épisodes sont bornés. |
 | LAB-NFR-04 | Les runs sont reproductibles : version du moteur, configuration complète et graines sont enregistrées. |
@@ -113,7 +113,7 @@ Les identifiants `LAB-FR-xx` et `LAB-NFR-xx` sont distincts de ceux du projet pr
 
 - **Frontend React** : quatre vues principales (éditeur de configuration, lanceur d'entraînement, analyse/historique, visualisation de politique et rejeu). Il gère l'état d'affichage et appelle l'API ; aucun calcul de transition ou de Q-learning.
 - **Backend FastAPI** : expose une API REST versionnée `/api/v1`, valide les requêtes, orchestre les runs et sert les métriques, politiques et trajectoires. Documentation OpenAPI générée.
-- **Moteur RL Python** : encapsule les règles validées du sujet. À terme, il doit être extrait du notebook v1 (ou réimplémenté puis vérifié contre les vecteurs de référence T1–T9) pour éviter deux implémentations divergentes.
+- **Moteur RL Python** : encapsule les règles validées du sujet. Il doit être partagé avec le projet principal (même module) ou réimplémenté puis vérifié contre les vecteurs de référence T1–T9 pour éviter deux implémentations divergentes.
 - **Persistance** : métadonnées de runs dans une base légère (SQLite proposé) et artéfacts volumineux (tables Q, journaux, trajectoires) dans des fichiers versionnés par run. Le détail est proposé dans `adr/ADR-007` et reste à valider.
 
 **Style d'échange (indicatif, non figé) :**
@@ -169,7 +169,7 @@ La progression temps réel pourra utiliser du polling ou des événements serveu
 3. Un run peut être lancé, suivi, annulé si nécessaire, puis retrouvé après rechargement de l'application.
 4. Les résultats d'évaluation du laboratoire sur la configuration « sujet » reproduisent ceux du moteur de référence à graines égales.
 5. Le rejeu d'une trajectoire correspond exactement aux transitions et récompenses du moteur backend.
-6. Les tests unitaires, de contrat API et E2E passent ; le prototype v1 reste intact.
+6. Les tests unitaires, de contrat API et E2E passent ; le projet principal reste intact.
 
 ## 9.9 Points à trancher avant développement
 

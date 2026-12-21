@@ -1,6 +1,6 @@
 # 3. Formalisation du problème
 
-> **Sources.** Les règles de transition, de récompense et de fin d'épisode sont transcrites du classeur `docs/sujet/subject.xlsx` (feuille `Sheet1`, cellules `C2`, `D2`, `E2`, `F2`, `H7` à `H10`). Les points relevant de choix de conception du prototype v1 sont signalés comme tels.
+> **Sources.** Les règles de transition, de récompense et de fin d'épisode sont transcrites du classeur `docs/sujet/subject.xlsx` (feuille `Sheet1`, cellules `C2`, `D2`, `E2`, `F2`, `H7` à `H10`). Les points relevant de choix de conception du projet sont signalés comme tels.
 
 ## 3.1 Interaction agent-environnement
 
@@ -25,7 +25,7 @@ La tâche est représentée comme un processus de décision markovien (MDP) :
 - `R(s, a, s')` : récompense additive définie au §3.6.
 - `gamma` : facteur d'actualisation (`0,95`).
 
-L'environnement du prototype est **déterministe** : pour un état et une action fixés, l'état suivant et la récompense sont uniques. L'énoncé ne décrit aucune stochasticité ; c'est un choix de conception confirmé par la fonction `transition` pure et les tests T1–T9.
+L'environnement est **déterministe par construction** : pour un état et une action fixés, l'état suivant et la récompense sont uniques. L'énoncé ne décrit aucune stochasticité ; la fonction `transition` doit rester pure et les tests T1–T9 vérifieront cette propriété.
 
 ## 3.3 Représentation de l'état
 
@@ -46,7 +46,7 @@ etat      = position * 3 + compteur       (0..74)
 
 **Table Q directe 75 × 4 (choix de conception).** Chaque position possède un identifiant stable et la table a une forme fixe `(75, 4)`. Les trois murs occupent les positions `12`, `16` et `18`, soit **9 lignes inutilisées** (`36–38`, `48–50`, `54–56`) : ces couples position-compteur ne sont pas des états accessibles et ne sont jamais visités. Les **66 autres combinaisons** `(position traversable × compteur)` constituent les états physiquement possibles ; un parcours en largeur montre que **27 seulement sont atteignables** depuis les départs en référence (`reset = 2`) et **22** en variante (`reset = 1`). Les lignes restantes ne sont jamais visitées, ce qui est sans effet sur l'apprentissage. Une table compacte `66 × 4` serait possible, mais la table directe `75 × 4` est conservée pour la première implémentation (encodage et débogage plus simples).
 
-**Choix de conception :** la valeur initiale du compteur est `0` (`CONFIG["compteur"]["initial"] = 0`, `config_grille.json`). Le classeur indique la plage `0..2` (`C2`) et le test manuel avec compteur `0` (`E2`), sans imposer explicitement la valeur de départ ; `0` est retenu dans le prototype v1 et reste à confirmer avec l'enseignant.
+**Choix de conception :** la valeur initiale du compteur est `0` (`CONFIG["compteur"]["initial"] = 0`, `config_grille.json`). Le classeur indique la plage `0..2` (`C2`) et le test manuel avec compteur `0` (`E2`), sans imposer explicitement la valeur de départ ; `0` est retenu comme choix de conception et reste à confirmer avec l'enseignant.
 
 Le compteur de pas de l'épisode ne fait pas partie de l'état : la limite de 50 actions (`H10`) est une troncature externe, pas une règle terminale dépendant du temps restant.
 
@@ -105,7 +105,7 @@ Valeurs effectives par pas :
 | Arrivée au dépôt | `−1 + 20` | `+19` |
 | Échec défini par le sujet | `−1 + (−20)` | `−21` — **non déclenché** : aucune condition d'échec n'est définie pour ce sujet |
 
-La composante `echec = −20` reste présente dans la configuration au cas où l'enseignant préciserait une condition d'échec, mais elle n'est jamais appliquée par la règle actuelle du convoyeur. Le prototype v1 l'applique via `reward = R_STEP + (R_BLOCK if blocked else 0) + (R_SUCCESS if reached else 0)`.
+La composante `echec = −20` reste présente dans la configuration au cas où l'enseignant préciserait une condition d'échec, mais elle n'est jamais appliquée par la règle actuelle du convoyeur. L'implémentation appliquera la formule additive `reward = R_STEP + (R_BLOCK if blocked else 0) + (R_SUCCESS if reached else 0)`.
 
 Le retour d'un épisode est :
 
@@ -123,7 +123,7 @@ Pour une transition réellement terminale (`terminated = True`), l'état suivant
 
 `Q(s,a) ← Q(s,a) + alpha [r - Q(s,a)]`
 
-Une troncature (`truncated = True`) arrête la boucle d'épisode mais l'état suivant conserve une valeur : le bootstrap `r + gamma max_a' Q(s',a')` est conservé. C'est la distinction demandée par `H14` ; elle est illustrée par l'exemple de mise à jour de la cellule 21 et reste à couvrir par un test numérique unitaire (`P3-06`).
+Une troncature (`truncated = True`) arrête la boucle d'épisode mais l'état suivant conserve une valeur : le bootstrap `r + gamma max_a' Q(s',a')` est conservé. C'est la distinction demandée par `H14` ; elle sera illustrée par un exemple de mise à jour et couverte par un test numérique unitaire (`P3-06`).
 
 Paramètres : `alpha = 0,10`, `gamma = 0,95`, 1 500 épisodes par run ; table Q initialisée à zéro (`np.zeros((75, 4))`).
 
@@ -132,10 +132,10 @@ Paramètres : `alpha = 0,10`, `gamma = 0,95`, 1 500 épisodes par run ; table Q 
 La politique de comportement pendant l'entraînement est epsilon-greedy sur les **quatre actions** (aucune exclusion) :
 - avec probabilité `epsilon`, sélectionner une action au hasard uniformément parmi les 4 actions, y compris celles qui visent un mur ou le bord ;
 - sinon, calculer la valeur Q maximale de l'état et sélectionner une action parmi les actions maximales ;
-- en entraînement, départager les égalités uniformément au hasard parmi toutes les actions maximales (le prototype v1 utilise `rng.choice(np.flatnonzero(q == q.max()))` sur le flux d'actions dédié à la graine).
+- en entraînement, départager les égalités uniformément au hasard parmi toutes les actions maximales (l'implémentation utilisera `rng.choice(np.flatnonzero(q == q.max()))` sur le flux d'actions dédié à la graine).
 
 Calendriers d'exploration (`H14`) :
 - ε fixe : `0,20` pendant tous les épisodes ;
-- ε décroissant : de `1,00` au premier épisode à `0,05` au dernier ; le prototype v1 utilise une interpolation linéaire (choix de conception documenté au §5.2 de `docs/05-learning-agent.md`).
+- ε décroissant : de `1,00` au premier épisode à `0,05` au dernier ; l'implémentation retient une interpolation linéaire (choix de conception documenté au §5.2 de `docs/05-learning-agent.md`).
 
-Pour l'évaluation, utiliser une politique gloutonne (`epsilon = 0`). Dans le prototype v1, `greedy_policy` utilise `np.argmax(Q[s])`, qui départage les égalités par le premier indice d'action ; un départage aléatoire avec un flux dédié serait préférable pour éviter un biais d'ordre, mais ce changement modifierait les résultats v1 et doit être tranché lors de l'audit (voir `docs/open-questions.md`).
+Pour l'évaluation, utiliser une politique gloutonne (`epsilon = 0`). Le choix par défaut est `np.argmax(Q[s])`, qui départage les égalités par le premier indice d'action ; un départage aléatoire avec un flux dédié éviterait un biais d'ordre et doit être tranché avant l'implémentation (voir `OQ-16` dans `docs/open-questions.md`).

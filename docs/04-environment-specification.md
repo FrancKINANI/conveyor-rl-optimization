@@ -1,6 +1,6 @@
 # 4. Spécification de l'environnement
 
-> **Sources.** Les contraintes de grille, d'état, de récompense et de fin d'épisode proviennent de `docs/sujet/subject.xlsx` (`H7` à `H10`). Les coordonnées ci-dessous sont celles du prototype v1 : le classeur laisse le choix de la carte à condition de respecter ses contraintes ; elles sont donc un **choix de conception**, pas une transcription littérale.
+> **Sources.** Les contraintes de grille, d'état, de récompense et de fin d'épisode proviennent de `docs/sujet/subject.xlsx` (`H7` à `H10`). Les coordonnées ci-dessous sont celles de la carte de référence : le classeur laisse le choix de la carte à condition de respecter ses contraintes ; elles sont donc un **choix de conception**, pas une transcription littérale.
 
 ## 4.1 Modèle de grille
 
@@ -10,7 +10,7 @@
 - Une case d'entrée de convoyeur `A`, une case de sortie `B` et un dépôt `D` (`H7`, `D2`).
 - Chaque départ doit permettre une réussite en **6 à 16 pas** (`H7`).
 
-**Carte du prototype v1** (coordonnées `(ligne, colonne)`, origine en haut à gauche) :
+**Carte de référence** (coordonnées `(ligne, colonne)`, origine en haut à gauche) :
 
 | Élément | Coordonnées | Indice `position` |
 |---|---|---:|
@@ -34,18 +34,18 @@ r4       A    .    B    .    .
 
 La construction de cette carte (contraintes du sujet, choix de conception et validation par BFS) est détaillée en §4.2.
 
-**Vérification des longueurs de trajet (`H7`).** Par parcours en largeur dans l'espace `(position, compteur)` (notebook, cellule 4), les plus courts chemins depuis les départs sont :
+**Vérification des longueurs de trajet (`H7`).** Par parcours en largeur dans l'espace `(position, compteur)`, les plus courts chemins depuis les départs sont :
 
 | Départ | Référence (`reset = 2`) | Variante (`reset = 1`) |
 |---|---:|---:|
 | `S0` `(3,2)` | 6 pas | 12 pas |
 | `S1` `(0,4)` | 7 pas | 7 pas |
 
-Les quatre valeurs sont dans la plage `6–16` et l'assertion du notebook vérifie cette contrainte pour les deux départs et les deux variantes.
+Les quatre valeurs sont dans la plage `6–16` ; le test BFS devra vérifier cette contrainte pour les deux départs et les deux variantes.
 
 ## 4.2 Méthodologie de conception et de validation de la grille
 
-La carte du prototype v1 n'est pas donnée dans le sujet : c'est une **construction** qui doit satisfaire les contraintes de l'énoncé. Cette section explique comment elle a été choisie et comment sa validité a été vérifiée. La même démarche devra être appliquée à toute grille modifiée dans le futur laboratoire interactif (voir §4.2.8 et `docs/09-laboratoire-rl.md`).
+La carte de référence n'est pas donnée dans le sujet : c'est une **construction** qui doit satisfaire les contraintes de l'énoncé. Cette section explique comment elle a été choisie et comment sa validité a été vérifiée. La même démarche devra être appliquée à toute grille modifiée dans le futur laboratoire interactif (voir §4.2.8 et `docs/09-laboratoire-rl.md`).
 
 ### 4.2.1 Trois niveaux à distinguer
 
@@ -81,7 +81,7 @@ Laisser `(4,1)` libre entre `B` et `A` est essentiel : c'est le passage qui perm
 
 ### 4.2.4 Règles utilisées pour simuler les déplacements
 
-La validation utilise **exactement la fonction de transition du prototype** (§4.5), pas une règle simplifiée. Pour un état `(position, compteur)` et une action :
+La validation utilise **exactement la fonction de transition spécifiée** (§4.5), pas une règle simplifiée. Pour un état `(position, compteur)` et une action :
 
 1. calculer la case cible ; si elle est hors grille ou mur, la position reste inchangée, le compteur devient `max(0, compteur − 1)` et le pas est compté ;
 2. sinon déplacer la position sur la cible ; si la cible est `A` et que le compteur **avant le pas** vaut `0`, la position devient `B` et le compteur est remis à `reset` (`2` référence, `1` variante) ;
@@ -100,7 +100,7 @@ Le plus court chemin est calculé par **parcours en largeur** (BFS, file FIFO) d
 - le premier état dont la position est `D` donne la **distance minimale** ;
 - le parcours est exhaustif sur les états atteignables : il trouve une solution si et seulement si le départ est soluble.
 
-Le notebook (cellule 4) implémente ce BFS sous les deux valeurs de reset et vérifie l'assertion `6 <= d_init <= 16 and 6 <= d_var <= 16`. Un BFS complémentaire sur la grille v1 donne **27 états atteignables** en référence (`reset = 2`) et **22** en variante (`reset = 1`), sur les 66 combinaisons traversables.
+Le test BFS devra implémenter ce parcours sous les deux valeurs de reset et vérifier `6 <= d_init <= 16 and 6 <= d_var <= 16`. Sur la carte de référence, il donne **27 états atteignables** en référence (`reset = 2`) et **22** en variante (`reset = 1`), sur les 66 combinaisons traversables.
 
 ### 4.2.6 Résultats obtenus
 
@@ -121,7 +121,7 @@ Chemins minimaux (actions `N` nord, `S` sud, `E` est, `O` ouest) :
 - **Compteur initial `0`** (`OQ-05`) : un contrôle de sensibilité montre que les distances restent `6/7` et `12/7` pour un compteur initial `1` ou `2` ; la validation `6–16` ne dépend donc pas de cette hypothèse sur cette carte.
 - **Contrainte `6–16`** : interprétée comme la longueur du plus court chemin sous les règles de transition (`OQ-13`).
 - **Variante** : seul le reset change (`2 → 1`) ; les deux départs restent solubles, `S0` en 12 pas par un itinéraire différent.
-- **Portée** : ces résultats valident la carte v1, pas une carte arbitraire. Toute modification des murs ou des cases spéciales exige un nouveau BFS.
+- **Portée** : ces résultats valident la carte de référence, pas une carte arbitraire. Toute modification des murs ou des cases spéciales exige un nouveau BFS.
 
 ### 4.2.8 Application au futur laboratoire interactif
 
@@ -143,13 +143,13 @@ L'environnement reçoit un objet de configuration centralisé (`config/config_gr
 - la limite d'épisode (`max_pas = 50`) ;
 - les paramètres de Q-learning et d'évaluation.
 
-**Contrôles de configuration du prototype v1** (preuves concrètes, à compléter par des tests unitaires autonomes) :
-- les murs sont exactement au nombre de trois et uniques, et aucune case spéciale ne chevauche un mur : assertion de la cellule 2 du notebook ;
-- les cases spéciales (`A`, `B`, `D`, départs) sont distinctes : assertion de la cellule 2 ;
-- `A`, `B`, `D` et les deux départs sont traversables : dérivé de la configuration et du rendu de la cellule 4 ;
-- les deux départs atteignent le dépôt en 6 à 16 pas sur la référence et sur la variante : BFS et assertion de la cellule 4 (6/7 pas en référence, 12/7 en variante) ;
-- l'API `reset`/`step` est conforme à Gymnasium : `check_env` de la cellule 6 ;
-- les composantes de récompense sont lues depuis la configuration dans `step` (cellule 6) et jamais codées en dur dans `transition` ;
+**Contrôles de configuration à implémenter** (tests unitaires) :
+- les murs sont exactement au nombre de trois et uniques, et aucune case spéciale ne chevauche un mur : test de configuration ;
+- les cases spéciales (`A`, `B`, `D`, départs) sont distinctes et dans les bornes : test de configuration ;
+- `A`, `B`, `D` et les deux départs sont traversables : test dérivé de la configuration ;
+- les deux départs atteignent le dépôt en 6 à 16 pas sur la référence et sur la variante : test BFS (6/7 pas en référence, 12/7 en variante) ;
+- l'API `reset`/`step` est conforme à Gymnasium : test `check_env` ;
+- les composantes de récompense sont lues depuis la configuration dans `step` et jamais codées en dur dans `transition` ;
 - le contrôle explicite des bornes de chaque coordonnée et le test des quatre bords restent à ajouter (`P2-04`, `P2-06`).
 
 ## 4.4 Contrat de reset
@@ -157,11 +157,11 @@ L'environnement reçoit un objet de configuration centralisé (`config/config_gr
 `reset(seed=None, options=None)` :
 1. appelle `super().reset(seed=seed)` pour initialiser le générateur `self.np_random` de l'environnement ;
 2. sélectionne le départ : `options["start_index"]` s'il est fourni, sinon tirage uniforme entre les deux départs avec `self.np_random.integers(2)` (choix de conception, la méthode de sélection n'étant pas imposée par `H7`/`H15`) ;
-3. initialise le compteur à `0` (`compteur.initial`, choix de conception v1, voir `docs/open-questions.md` OQ-05) ;
+3. initialise le compteur à `0` (`compteur.initial`, choix de conception, voir `docs/open-questions.md` OQ-05) ;
 4. remet le compteur de pas de l'épisode à `0` ;
 5. renvoie `(etat, {"start_index": idx})`.
 
-Conséquence : avec les mêmes graines d'évaluation `101..200`, toutes les politiques rencontrent exactement les mêmes départs (contrôle `assert starts_by_policy...` du notebook).
+Conséquence : avec les mêmes graines d'évaluation `101..200`, toutes les politiques rencontrent exactement les mêmes départs ; un test vérifiera l'égalité des listes de départs.
 
 ## 4.5 Contrat de step
 
@@ -195,7 +195,7 @@ Notes :
 - Entrer sur `A` avec `c = 1` ne transfère pas et laisse l'agent sur `A` avec `c = 0` : le pas suivant qui quitte `A` ne déclenche rien, mais une nouvelle entrée ultérieure sur `A` avec `c = 0` déclenchera le transfert.
 - Le transfert vers `B` ne termine jamais l'épisode (`B ≠ D`) et ne coûte qu'un seul pas (`−1`).
 - Une action bloquée consomme un pas et décrémente le compteur (`H10`, `D2`).
-- La table ci-dessus est vérifiée par les contrôles T1 à T9 du notebook (cellule 8).
+- La table ci-dessus sera vérifiée par les tests T1 à T9.
 
 ## 4.6 Fins d'épisode
 
@@ -206,7 +206,7 @@ Notes :
 | 50 actions écoulées sans atteindre `D` (y compris 50 actions bloquées) | `False` | `True` |
 | Échec défini par le sujet | selon règle | selon règle — aucune condition n'est définie pour ce sujet |
 
-La limite de 50 actions est une **troncature externe** (`H10`). La réussite est testée avant la troncature : réussir au 50ᵉ pas donne `terminated = True` et `truncated = False` (test T9). Les deux drapeaux ne sont jamais simultanément vrais dans le prototype v1.
+La limite de 50 actions est une **troncature externe** (`H10`). La réussite est testée avant la troncature : réussir au 50ᵉ pas donne `terminated = True` et `truncated = False` (test T9). Les deux drapeaux ne sont jamais simultanément vrais dans l'implémentation.
 
 La composante `echec = −20` n'est jamais déclenchée par la règle actuelle du convoyeur ; aucune condition d'échec propre au sujet n'est listée dans `subject.xlsx`. Ce point reste à confirmer avec l'enseignant (`OQ-02`/`OQ-16`).
 

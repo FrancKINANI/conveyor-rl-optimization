@@ -8,7 +8,7 @@
 4. **Méthode** — Q-learning, epsilon-greedy et hyperparamètres.
 5. **Implémentation** — architecture, API de l'environnement et tests.
 6. **Protocole expérimental** — expérience principale sur la grille initiale, expérience de robustesse sur la variante sans ré-entraînement, extension optionnelle ; graines, baseline et métriques.
-7. **Résultats** — tableaux, graphiques et trajectoires apprises (résultats v1 historiques tant que la réexécution P4-08 n'a pas été faite).
+7. **Résultats** — tableaux, graphiques et trajectoires apprises, issus des runs reproductibles de l'implémentation.
 8. **Discussion** — interprétation, comportements inattendus et analyse des échecs.
 9. **Limites** — gridworld déterministe simplifié, petit espace d'états atteignables, dépendance à la carte, trois graines.
 10. **Conclusion et travaux futurs** — ce qui a été appris et ce qui pourrait être étendu.

@@ -17,7 +17,7 @@
 |---|---|---|---|
 | **1. Principale** | Sur la configuration initiale (`reset = 2`) : 2 stratégies d'exploration × 3 graines × 1 500 épisodes = **6 runs**, soit 6 tables Q | 3 politiques (Q ε fixe, Q ε décroissant, aléatoire) × 3 graines d'entraînement × 100 épisodes sur `reset = 2` = **900 épisodes** | Comparaison demandée par l'énoncé entre agents et stratégies d'exploration |
 | **2. Robustesse** | **Aucun** : les 6 tables Q de l'expérience 1 sont figées | Les 3 politiques (dont la baseline) réévaluées sur la variante `reset = 1` avec le même protocole : **900 épisodes** | Mesurer l'effet de la variante sur une politique déjà apprise (`H16`) ; c'est la ligne « Variante » du tableau principal |
-| **3. Complémentaire (hors consigne)** | Ré-entraînement sur la variante `reset = 1` : ε décroissant uniquement, 3 graines × 1 500 épisodes, dans le notebook v1 (§8.3) | 3 graines × 100 épisodes sur `reset = 1` = **300 épisodes** | Extension exploratoire pour vérifier que la variante reste apprenable ; ne remplace pas l'expérience de robustesse |
+| **3. Complémentaire (hors consigne)** | Ré-entraînement sur la variante `reset = 1` : ε décroissant uniquement, 3 graines × 1 500 épisodes, dans une extension dédiée | 3 graines × 100 épisodes sur `reset = 1` = **300 épisodes** | Extension exploratoire pour vérifier que la variante reste apprenable ; ne remplace pas l'expérience de robustesse |
 
 **Point important.** Les « deux configurations » de l'énoncé (`H14`) désignent les deux stratégies d'exploration (ε fixe et ε décroissant), **pas** les deux variantes de convoyeur. Il n'y a donc que **6 runs d'entraînement Q-learning** dans le protocole requis, tous sur la configuration initiale (`reset = 2`). La variante ne fait l'objet que d'une **réévaluation** des politiques figées (`H16`).
 
@@ -37,7 +37,7 @@
 
 ## 6.3 Reproductibilité
 
-Utiliser des générateurs explicites plutôt qu'un aléa global non contrôlé. Le prototype v1 sépare les flux suivants :
+Utiliser des générateurs explicites plutôt qu'un aléa global non contrôlé. L'implémentation sépare les flux suivants :
 
 | Usage | Flux |
 |---|---|
@@ -48,7 +48,7 @@ Utiliser des générateurs explicites plutôt qu'un aléa global non contrôlé.
 
 Conséquences :
 - à graine, code, dépendances et ordre d'appels identiques, un run d'entraînement est reproductible ;
-- les politiques d'évaluation voient exactement les mêmes départs pour une graine d'évaluation donnée, ce que le notebook vérifie par assertion (`starts_by_policy`) ;
+- les politiques d'évaluation voient exactement les mêmes départs pour une graine d'évaluation donnée, ce qu'un test vérifiera par assertion ;
 - les actions de l'agent aléatoire ne partagent pas le flux de l'environnement.
 
 Enregistrer la graine et toutes les valeurs de configuration pertinentes avec chaque run.
@@ -63,7 +63,7 @@ Utiliser les mêmes conditions d'évaluation pour toutes les politiques :
 - même longueur maximale d'épisode (`50` actions) ;
 - même fonction de récompense additive ;
 - même nombre d'épisodes : **100 épisodes par politique et par graine d'entraînement** (`H15`), avec les **graines d'évaluation 101 à 200** (`H15`) ;
-- départage des égalités : en entraînement, tirage aléatoire parmi les actions maximales ; en évaluation, `np.argmax` déterministe dans le prototype v1 (point signalé dans `docs/open-questions.md`).
+- départage des égalités : en entraînement, tirage aléatoire parmi les actions maximales ; en évaluation, `np.argmax` déterministe par défaut (`OQ-16`, à trancher).
 
 Pour la baseline aléatoire, le flux d'actions est propre à chaque graine d'entraînement (`10000 + graine`) et les épisodes d'évaluation réutilisent les mêmes graines `101–200`.
 
@@ -95,7 +95,7 @@ Au minimum, enregistrer par épisode :
 Le journal de transitions CSV exigé par `H20` contient les colonnes :
 `run, episode, pas, etat, action, recompense, etat_suivant, termine, tronque`.
 
-Dans le prototype v1, il contient les transitions des **5 premiers et 5 derniers épisodes d'entraînement** de chaque run (extrait) et fait l'objet des contrôles suivants : plages d'états et d'actions, champs manquants, unicité de `(run, episode, pas)`, continuité `etat_suivant(t) = etat(t+1)`, rejeu de la règle de transition avec `reset = 2`, et exactement un indicateur final par épisode. Sauvegarder aussi la configuration à côté du journal.
+Le journal contiendra les transitions des **5 premiers et 5 derniers épisodes d'entraînement** de chaque run (extrait) et fera l'objet des contrôles suivants : plages d'états et d'actions, champs manquants, unicité de `(run, episode, pas)`, continuité `etat_suivant(t) = etat(t+1)`, rejeu de la règle de transition avec `reset = 2`, et exactement un indicateur final par épisode. Sauvegarder aussi la configuration à côté du journal.
 
 ## 6.7 Graphiques
 

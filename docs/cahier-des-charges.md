@@ -141,13 +141,13 @@ r4       A    .    B    .    .
 
 ![Règle de transition d'un pas (step)](diagrammes/workflow-regle-transition.svg)
 
-*Figure 1 — Règle de transition d'un pas (`step`) : ordre des tests, branches et drapeaux de fin. Source : prototype v1.*
+*Figure 1 — Règle de transition d'un pas (`step`) : ordre des tests, branches et drapeaux de fin. Source : `docs/04-environment-specification.md` §4.5.*
 
 ### 3.3 Variante
 
 Seul le paramètre de reset change : après un transfert, le compteur est remis à **`1`** au lieu de `2`.
 
-Conséquence : depuis `S0`, après le transfert, un pas vers `(4,1)` fait retomber le compteur à `0` ; la seconde entrée sur `A` déclenche donc un nouveau transfert. La manœuvre en deux entrées sur `A` apprise sur la référence échoue alors en boucle `A → B`. **`S0` reste néanmoins soluble** grâce à un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. Une politique figée entraînée sur la référence n'exploite pas ce détour : en évaluation historique, elle réussit depuis `S1` et échoue depuis `S0`, d'où un taux global d'environ **50 %** avec un tirage uniforme des départs.
+Conséquence : depuis `S0`, après le transfert, un pas vers `(4,1)` fait retomber le compteur à `0` ; la seconde entrée sur `A` déclenche donc un nouveau transfert. La manœuvre en deux entrées sur `A` apprise sur la référence échoue alors en boucle `A → B`. **`S0` reste néanmoins soluble** grâce à un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. L'expérience de robustesse devra mesurer si une politique figée entraînée sur la référence exploite ce détour ou reste bloquée dans la manœuvre apprise.
 
 ### 3.4 Fins d'épisode
 
@@ -180,7 +180,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 
 ![Architecture du système d'apprentissage](diagrammes/architecture-systeme-rl.svg)
 
-*Figure 3 — Architecture du prototype v1 : configuration JSON, harnais expérimental, agent Q-learning, environnement Gymnasium et artefacts.*
+*Figure 3 — Architecture du système : configuration JSON, harnais expérimental, agent Q-learning, environnement Gymnasium et artefacts.*
 
 ### 3.7 Pipeline expérimental
 
@@ -228,13 +228,13 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 | FR-12 | Récompenses additives : composantes `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec du sujet (effectif : `−1`, `−4`, `+19`, `−21` non déclenché). | Barème centralisé dans la config avec convention `additive` ; tests T6, T7, T9. |
 | FR-13 | Réussite → `terminated` ; 50 pas → `truncated` ; réussite au 50ᵉ pas → `terminated`. | Tests de fin d'épisode. |
 | FR-14 | Q-learning tabulaire `(75 × 4)` initialisé à zéro, `α = 0,10`, `γ = 0,95`, 1 500 épisodes, graines `11`, `22`, `33`. | Valeurs dans la config et le code. |
-| FR-15 | Exploration : ε fixe `0,20` et ε décroissant de `1,00` à `0,05` (interpolation linéaire, choix v1) ; départage aléatoire des égalités en entraînement. | Deux runs par graine ; calendrier documenté (`OQ-09`, `OQ-16` pour les choix v1). |
+| FR-15 | Exploration : ε fixe `0,20` et ε décroissant de `1,00` à `0,05` (interpolation linéaire, choix de conception) ; départage aléatoire des égalités en entraînement. | Deux runs par graine ; calendrier documenté (`OQ-09`, `OQ-16` pour les choix de conception). |
 | FR-16 | La mise à jour Q distingue `terminated` et `truncated`. | Test numérique des cibles. |
 | FR-17 | Évaluation : 3 politiques × 2 scénarios, 100 épisodes par politique et par graine, graines `101–200`, départs identiques, flux aléatoire séparé pour la baseline. | Protocole vérifié ; mêmes départs entre politiques. |
 | FR-18 | Variante : reset `2 → 1` uniquement ; réévaluation des 3 politiques avec le même protocole, sans ré-entraînement ; solution toujours possible. | Config variante ; tables figées ; BFS 12/7 pas sur la variante. |
 | FR-19 | Métriques : taux de réussite, récompense cumulée moyenne, pas moyens parmi les réussites ; courbe et tableau par scénario. | Métriques calculées et affichées. |
 | FR-20 | Journal CSV : `run, episode, pas, etat, action, recompense, etat_suivant, termine, tronque` ; contrôles de plage, complétude, unicité, continuité, rejeu. | Tous les contrôles passent. |
-| FR-21 | Livrables : notebook exécutable, config JSON, CSV, courbe, bilan, dépendances et commande d'exécution. | Présents dans le dépôt et référencés. |
+| FR-21 | Livrables : notebook exécutable, config JSON, CSV, courbe, bilan, dépendances et commande d'exécution. | À produire et référencer dans le dépôt. |
 | FR-22 | Démonstration : trajectoire rejouée, mise à jour Q expliquée, comparaison grille initiale / variante. | Script de démonstration rejouable. |
 
 ### 5.2 Exigences non fonctionnelles
@@ -267,7 +267,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 ### 5.4 Hypothèses et points à confirmer
 
 - **Confirmé par le classeur** : grille 5×5, 3 murs, 2 départs, 4 actions, compteur `0..2`, récompenses additives `−1`/`−3`/`+20`/`−20`, limite de 50 pas, 1 500 épisodes, graines `11/22/33`, ε `0,20` et `1,00 → 0,05`, 100 épisodes d'évaluation avec graines `101–200`, variante reset `2 → 1`, réévaluation des politiques figées sur la variante.
-- **Choix de conception v1 à confirmer** : coordonnées de la carte, compteur initial `0`, tirage uniforme des départs, interpolation linéaire d'ε entre les bornes, départage `argmax` déterministe en évaluation (`OQ-05`, `OQ-09`, `OQ-11`, `OQ-16`).
+- **Choix de conception à confirmer** : coordonnées de la carte, compteur initial `0`, tirage uniforme des départs, interpolation linéaire d'ε entre les bornes, départage `argmax` déterministe en évaluation (`OQ-05`, `OQ-09`, `OQ-11`, `OQ-16`).
 - La condition d'échec qui déclencherait `−20` n'est pas définie pour ce thème → **à confirmer** (`OQ-17`).
 - Le protocole impose de **réévaluer** les politiques figées sur la variante ; le ré-entraînement sur la variante est une **extension** distincte (`OQ-18`).
 - Identité, dates et pondérations du barème : **à compléter** (voir §10).
@@ -278,17 +278,15 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 
 | Livrable | Format | Emplacement | Statut |
 |---|---|---|---|
-| Notebook exécutable | `.ipynb` | `conveyor-rl-optimization_v1/projet_convoyeur_rl.ipynb` | Existe (v1) |
-| Configuration de la grille | JSON | `conveyor-rl-optimization_v1/config/config_grille.json` | Existe (v1) |
-| Journal de transitions | CSV | `conveyor-rl-optimization_v1/resultats/journal_transitions.csv` | Existe (v1) |
-| Courbe d'apprentissage | PNG | `conveyor-rl-optimization_v1/resultats/courbe_apprentissage.png` | Existe (v1) |
+| Notebook exécutable | `.ipynb` | `implementation/projet_convoyeur_rl.ipynb` | À produire |
+| Configuration de la grille | JSON | `implementation/config/config_grille.json` | À produire |
+| Journal de transitions | CSV | `implementation/resultats/journal_transitions.csv` | À produire |
+| Courbe d'apprentissage | PNG | `implementation/resultats/courbe_apprentissage.png` | À produire |
 | Bilan / rapport court | Markdown / PDF | `docs/08-report-and-defense.md` + rapport final | À rédiger |
 | Démonstration orale | Soutenance | — | À préparer |
 | Documentation de conception | Markdown | `docs/`, `adr/`, `plan.md`, `tasks.md` | Existe |
 | Diagrammes (SVG + HTML interactif) | SVG / HTML | `docs/diagrammes/` | Existe |
 | Cahier des charges | Markdown | `docs/cahier-des-charges.md` | Brouillon (ce document) |
-
-> **Statut des artefacts v1.** Les fichiers présents dans `conveyor-rl-optimization_v1/resultats/` et les chiffres associés sont **historiques** : ils n'ont pas été réexécutés depuis la réorganisation et restent à valider (tâche P4-08).
 
 ---
 
@@ -298,11 +296,11 @@ Le classeur de l'énoncé liste les critères suivants, sur un total de 20 :
 
 | # | Critère | Preuve attendue | Statut |
 |---|---|---|---|
-| 1 | Modélisation des états, des actions et des récompenses | `docs/03-problem-formalization.md`, config, tests | Fait (v1) — à valider |
-| 2 | Environnement Gymnasium et règle spécifique | Notebook §3–4, tests de transition | Fait (v1) — à valider |
-| 3 | Entraînement Q-learning et exploration | Notebook §5, `docs/05-learning-agent.md` | Fait (v1) — à valider |
-| 4 | Évaluation, comparaison et interprétation | Notebook §6, `docs/06-experimental-protocol.md`, rapport | Fait (v1) — à valider ; résultats historiques |
-| 5 | Contrôles et journal des transitions | Notebook §7, CSV contrôlé | Fait (v1) — à valider |
+| 1 | Modélisation des états, des actions et des récompenses | `docs/03-problem-formalization.md`, config, tests | Documenté — implémentation à réaliser |
+| 2 | Environnement Gymnasium et règle spécifique | Implémentation, tests de transition | À réaliser |
+| 3 | Entraînement Q-learning et exploration | Implémentation, `docs/05-learning-agent.md` | À réaliser |
+| 4 | Évaluation, comparaison et interprétation | `docs/06-experimental-protocol.md`, runs, rapport | À réaliser |
+| 5 | Contrôles et journal des transitions | Tests, CSV contrôlé | À réaliser |
 | 6 | Démonstration et explications | `docs/08-report-and-defense.md`, soutenance | À faire |
 | | **Total /20** | Pondérations : **[À compléter]** | |
 
@@ -314,9 +312,9 @@ Le classeur de l'énoncé liste les critères suivants, sur un total de 20 :
 |---|---|---|---|
 | P0 — Vérification de l'énoncé | Résoudre les questions ouvertes, transcrire les valeurs | [À compléter] | Fait — points OQ-05/09/16/17/18 à confirmer |
 | P1 — Gel de la spécification | MDP, grille, récompenses, contrats, ADR | [À compléter] | Fait (documentation) — à valider |
-| P2 — Environnement | Implémentation + tests (Porte A) | [À compléter] | Fait (v1) — à valider |
-| P3 — Agent Q-learning | Implémentation + tests (Porte B) | [À compléter] | Fait (v1) — à valider |
-| P4 — Expériences | Runs, évaluation, CSV, courbe, analyse (Porte C) | [À compléter] | Fait (v1) — à valider |
+| P2 — Environnement | Implémentation + tests (Porte A) | [À compléter] | À faire |
+| P3 — Agent Q-learning | Implémentation + tests (Porte B) | [À compléter] | À faire |
+| P4 — Expériences | Runs, évaluation, CSV, courbe, analyse (Porte C) | [À compléter] | À faire |
 | P5 — Rapport et soutenance | Rapport, démonstration, réponses (Porte D) | [À compléter] | À faire |
 | P6 — Relecture et rendu | Vérification finale et dépôt | [À compléter] | À faire |
 
@@ -353,7 +351,7 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 - [ ] Dates de rendu et de soutenance.
 - [ ] Pondération détaillée du barème sur 20 (les 6 critères sont listés dans le classeur, sans poids visibles).
 - [ ] Condition d'échec éventuelle déclenchant la pénalité `−20` (`OQ-17`).
-- [ ] Choix de conception v1 : coordonnées de la carte, compteur initial `0`, tirage uniforme des départs, interpolation linéaire d'ε, départage `argmax` en évaluation (`OQ-05`, `OQ-09`, `OQ-11`, `OQ-16`).
+- [ ] Choix de conception : coordonnées de la carte, compteur initial `0`, tirage uniforme des départs, interpolation linéaire d'ε, départage `argmax` en évaluation (`OQ-05`, `OQ-09`, `OQ-11`, `OQ-16`).
 - [ ] Format et longueur attendus du rapport.
 - [ ] Modalités de la démonstration orale.
 - [ ] Décision sur l'extension « ré-entraînement sur la variante » (`OQ-18`).
@@ -383,7 +381,7 @@ r4       A    .    B    .    .
 | Taille de grille | 5 × 5 |
 | États encodés | 75 valeurs ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 27 états atteignables en référence, 22 en variante) |
 | Actions | 4, toujours sélectionnables (aucun masquage) |
-| Compteur | `0..2`, initial `0` (choix v1) |
+| Compteur | `0..2`, initial `0` (choix de conception) |
 | Reset après transfert | `2` (référence) / `1` (variante) |
 | Récompenses additives | Composantes `−1`, `−3`, `+20`, `−20` ; effectif `−1` normal, `−4` bloqué, `+19` réussite, `−21` échec non déclenché |
 | Limite d'épisode | 50 pas (troncature) |

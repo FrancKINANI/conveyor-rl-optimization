@@ -4,7 +4,7 @@
 
 L'agent est un **Q-learning tabulaire hors politique** (`H14`). La table stocke une estimation `Q(s, a)` pour chaque état encodé et chacune des 4 actions.
 
-**Dimensions exactes du prototype v1 : `Q` de forme `(75, 4)`**, initialisée à zéro :
+**Dimensions de la table : `Q` de forme `(75, 4)`**, initialisée à zéro :
 
 - 25 positions × 3 valeurs de compteur (`0, 1, 2`) = 75 lignes encodées `etat = position × 3 + compteur` ;
 - parmi ces 75 lignes, 9 correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont **jamais des états accessibles** ; 66 combinaisons portent sur des cases traversables, dont 27 seulement sont atteignables depuis les départs en référence (22 en variante) ;
@@ -24,9 +24,9 @@ La table compacte `66 × 4` n'est pas retenue : la table directe `75 × 4` garde
 | ε fixe | 0,20 | Énoncé (`H14`) |
 | ε décroissant — début | 1,00 au premier épisode | Énoncé (`H14`) |
 | ε décroissant — fin | 0,05 au dernier épisode | Énoncé (`H14`) |
-| Interpolation d'ε | Linéaire entre les bornes | **Choix de conception v1** (le classeur ne donne que les bornes) |
+| Interpolation d'ε | Linéaire entre les bornes | **Choix de conception** (le classeur ne donne que les bornes) |
 
-Formule d'ε décroissant dans le prototype v1, pour `ep = 0 .. 1499` :
+Formule d'ε décroissant retenue, pour `ep = 0 .. 1499` :
 
 ```text
 eps(ep) = eps_debut + (eps_fin - eps_debut) * ep / (n_episodes - 1)
@@ -46,7 +46,7 @@ soit `eps(0) = 1,00` et `eps(1499) = 0,05`. Le calendrier exact reste à confirm
    `a = rng.choice(np.flatnonzero(q == q.max()))`.
    Le départage aléatoire des égalités utilise le même flux d'actions dédié que l'exploration et consomme un tirage aléatoire ; cela évite qu'un ordre d'actions fixe crée un biais directionnel arbitraire, particulièrement important au début où de nombreuses valeurs Q sont égales à zéro.
 
-**Sélection en évaluation.** La politique évaluée est gloutonne (`epsilon = 0`). Dans le prototype v1, `greedy_policy` est définie par `lambda s: int(np.argmax(Q[s]))` : en cas d'égalité, elle choisit de façon **déterministe la première action d'indice maximal**, sans tirage aléatoire. Un départage aléatoire avec un flux dédié serait préférable pour l'évaluation ; ce point est signalé dans `docs/open-questions.md` et ne doit pas être changé sans réexécuter les expériences.
+**Sélection en évaluation.** La politique évaluée est gloutonne (`epsilon = 0`). Le choix par défaut est `greedy_policy = lambda s: int(np.argmax(Q[s]))` : en cas d'égalité, elle choisit de façon **déterministe la première action d'indice maximal**, sans tirage aléatoire. Un départage aléatoire avec un flux dédié éviterait un biais d'ordre ; ce point reste à trancher avant l'implémentation (`OQ-16`).
 
 ## 5.4 Politique epsilon-greedy et flux aléatoires
 
@@ -72,7 +72,7 @@ Dans le tableau principal, la baseline est donc évaluée trois fois (une par gr
 
 ## 5.6 Responsabilités de la boucle d'entraînement
 
-La boucle d'entraînement du prototype v1 :
+La boucle d'entraînement :
 1. crée un environnement `ConveyorGridEnv(RESET_INIT)` et une table Q zéros `(75, 4)` par run `(mode, graine)` ;
 2. utilise deux flux aléatoires séparés : environnement (`reset(seed=graine)` au premier épisode) et actions (`default_rng(graine)`) ;
 3. calcule ε selon le mode (`fixe` ou `decroissant`) ;

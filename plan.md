@@ -2,8 +2,8 @@
 
 **Projet :** conveyor-rl-optimization
 **Objet :** ordonnancer la vérification de l'énoncé, la conception, l'implémentation, l'expérimentation et la restitution.
-**Statut :** plan aligné sur la spécification réconciliée avec le classeur `subject.xlsx` ; réexécution du prototype v1 et rapport restant à faire.
-**Date :** 2026-12-21
+**Statut :** spécification alignée sur le classeur `subject.xlsx` ; implémentation, expériences, rapport et soutenance restant à faire.
+**Date :** 2026-12-22
 
 ---
 
@@ -28,8 +28,6 @@
 | **P5 — Rapport et soutenance** | Restituer et démontrer | Résultats validés | Rapport, démonstration, réponses aux questions | Porte D franchie |
 | **P6 — Relecture et rendu** | Vérifier la conformité finale | Tous les livrables | Dépôt propre et vérifié | Checklist de rendu complète |
 | **P7 — Laboratoire RL interactif (extension future, après rendu)** | Développer le laboratoire React/FastAPI décrit dans `docs/09-laboratoire-rl.md` | Projet P6 rendu, `docs/09`, `ADR-006`, `ADR-007` | Backend FastAPI, moteur RL partagé, frontend React, persistance des runs | Critères d'acceptation `docs/09` §9.8 satisfaits |
-
-> **Remarque sur le prototype v1.** `conveyor-rl-optimization_v1/` existe déjà et couvre une partie de P2 à P4. Ses règles ont été réconciliées avec le classeur et la spécification (récompense additive, 75 × 4, actions bloquées, protocole principale/robustesse), mais il doit encore être **réexécuté de bout en bout** (P4-08) et complété par des tests unitaires autonomes avant d'être considéré comme validé. Les tâches correspondantes sont marquées « Fait (v1) — à valider » dans `tasks.md` ; ses résultats restent historiques.
 
 ---
 
@@ -72,7 +70,6 @@ OQ résolues (P0)
            │       └──> Agent testé (P3, Porte B)
            │               └──> Expériences reproductibles (P4, Porte C)
            │                       └──> Rapport + démo (P5, Porte D)
-           └──> Audit du prototype v1 (P1/P2)
 ```
 
 Trois chaînes bloquent tout le reste :
@@ -86,10 +83,10 @@ Trois chaînes bloquent tout le reste :
 
 | Livrable | Chemin | Phase |
 |---|---|---|
-| Code ou notebook exécutable | `conveyor-rl-optimization_v1/projet_convoyeur_rl.ipynb` | P2–P4 |
-| Configuration de la grille | `conveyor-rl-optimization_v1/config/config_grille.json` | P1–P2 |
-| Journal de transitions | `conveyor-rl-optimization_v1/resultats/journal_transitions.csv` | P4 |
-| Courbe d'apprentissage | `conveyor-rl-optimization_v1/resultats/courbe_apprentissage.png` | P4 |
+| Code ou notebook exécutable | `implementation/projet_convoyeur_rl.ipynb` | P2–P4 |
+| Configuration de la grille | `implementation/config/config_grille.json` | P1–P2 |
+| Journal de transitions | `implementation/resultats/journal_transitions.csv` | P4 |
+| Courbe d'apprentissage | `implementation/resultats/courbe_apprentissage.png` | P4 |
 | Rapport court | `docs/08-report-and-defense.md` + livrable final | P5 |
 | Documentation de conception | `docs/`, `adr/` | P0–P1 |
 | Conception du laboratoire RL | `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007` | P7 (documenté, non implémenté) |
@@ -107,8 +104,8 @@ Trois chaînes bloquent tout le reste :
 | R-3 | Départs différents entre politiques | `reset(seed)` identique, contrôle systématique |
 | R-4 | Surinterprétation de 3 graines | Limites explicites dans le rapport, pas de test inférentiel |
 | R-5 | Documentation désynchronisée du code | Matrice de traçabilité mise à jour à chaque changement |
-| R-6 | Prototype v1 non réaligné sur la spec | Audit v1 en P0/P1, écarts listés dans `tasks.md` |
-| R-7 | Divergence entre le moteur RL du laboratoire et celui du prototype v1 | Extraire un moteur Python partagé ou faire tourner les tests de non-régression T1–T9/T6 sur le moteur du lab |
+| R-6 | Implémentation non conforme à la spécification | Tests de la Porte A et matrice de traçabilité revue à chaque changement |
+| R-7 | Divergence entre le moteur RL du laboratoire et celui du projet principal | Moteur Python partagé ou tests de non-régression T1–T9 sur le moteur du laboratoire |
 | R-8 | Configurations invalides ou coûteuses dans le laboratoire | Validation serveur systématique, bornes sur grille/épisodes/runs, aucune exécution de code utilisateur |
 
 ---
