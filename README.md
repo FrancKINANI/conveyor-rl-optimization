@@ -27,14 +27,33 @@ Une étude de reinforcement learning tabulaire dans laquelle un robot évolue da
 - `docs/07-validation-plan.md` — tests et portes d'acceptation.
 - `docs/08-report-and-defense.md` — structure du rapport et préparation à la soutenance.
 - `docs/open-questions.md` — décisions à vérifier avant l'implémentation.
+- `plan.md` — plan de projet par phases, jalons, risques et critères de fin.
+- `tasks.md` — liste de tâches priorisées et suivi.
 - `adr/` — comptes rendus de décisions d'architecture (ADR).
 
 ## État actuel du projet
 
-**Phase :** exigences et conception du système.
-**État de l'implémentation :** non commencée / non validée.
-**Coordonnées de la grille :** volontairement non fixées pour l'instant.
+**Phase :** exigences et conception du système ; audit du prototype v1.
+**État de l'implémentation :** prototype v1 existant, à auditer / non validé contre la spécification.
+**Coordonnées de la grille :** non figées dans la documentation ; le prototype v1 en propose, à vérifier contre le classeur.
 **Source de vérité :** le classeur d'énoncé original du professeur. Le revérifier avant de figer toute règle.
+
+## Prototype v1
+
+Le dossier `conveyor-rl-optimization_v1/` contient un prototype exécutable antérieur au gel de la spécification :
+
+```text
+conveyor-rl-optimization_v1/
+├── README.md
+├── requirements.txt
+├── projet_convoyeur_rl.ipynb
+├── config/config_grille.json
+└── resultats/
+    ├── courbe_apprentissage.png
+    └── journal_transitions.csv
+```
+
+Voir `conveyor-rl-optimization_v1/README.md` pour l'installation, l'exécution et les résultats de référence.
 
 ## Installation suggérée
 

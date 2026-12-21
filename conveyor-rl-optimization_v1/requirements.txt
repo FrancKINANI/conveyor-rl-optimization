@@ -1,0 +1,7 @@
+# Dépendances du prototype v1
+# Python >= 3.10 requis.
+# Versions à épingler après inspection de l'environnement local.
+numpy
+pandas
+matplotlib
+gymnasium

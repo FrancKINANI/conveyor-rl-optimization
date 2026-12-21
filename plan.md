@@ -1,0 +1,121 @@
+# Plan de projet
+
+**Projet :** conveyor-rl-optimization
+**Objet :** ordonnancer la vérification de l'énoncé, la conception, l'implémentation, l'expérimentation et la restitution.
+**Statut :** plan initial, aligné sur la baseline documentaire.
+**Date :** 2026-12-21
+
+---
+
+## 1. Principe directeur
+
+1. **Vérifier avant de figer** : le classeur `docs/sujet/subject.xlsx` est la source de vérité. Toute valeur non lue dans le classeur reste une hypothèse (`OQ-xx`).
+2. **Tester l'environnement avant d'entraîner** : une courbe d'apprentissage ne prouve pas qu'une transition est correcte.
+3. **Figer le protocole avant de comparer** : mêmes départs, mêmes graines, mêmes conditions pour tous les agents.
+4. **Ne conclure que sur des résultats réexécutés** : aucun chiffre recopié sans exécution.
+
+---
+
+## 2. Phases
+
+| Phase | Objectif | Entrées | Sorties | Critère de sortie |
+|---|---|---|---|---|
+| **P0 — Vérification de l'énoncé** | Résoudre les questions ouvertes `OQ-01` à `OQ-15` | `subject.xlsx`, `open-questions.md` | Registre mis à jour, valeurs transcrites | Tous les `OQ` bloquants résolus |
+| **P1 — Gel de la spécification** | MDP, grille, récompenses, contrats et ADR cohérents | Sorties P0 | `02-requirements`, `03-problem-formalization`, `04-environment-specification`, `config_grille.json` | Aucun « à déterminer » dans la spec |
+| **P2 — Environnement** | Implémenter et tester la dynamique | Spec gelée | Module environnement + tests | Porte A franchie |
+| **P3 — Agent Q-learning** | Implémenter et tester l'apprentissage | Environnement validé | Module agent + tests | Porte B franchie |
+| **P4 — Expériences** | Entraîner, évaluer, journaliser, interpréter | Agent validé, protocole figé | Courbe, tableaux, CSV, analyse d'échec, effet variante | Porte C franchie |
+| **P5 — Rapport et soutenance** | Restituer et démontrer | Résultats validés | Rapport, démonstration, réponses aux questions | Porte D franchie |
+| **P6 — Relecture et rendu** | Vérifier la conformité finale | Tous les livrables | Dépôt propre et vérifié | Checklist de rendu complète |
+
+> **Remarque sur le prototype v1.** `conveyor-rl-optimization_v1/` existe déjà et couvre une partie de P2 à P4. Il doit être **audité contre la spécification gelée** en P1 avant d'être considéré comme validé. Les tâches correspondantes sont marquées « Fait (v1) — à valider » dans `tasks.md`.
+
+---
+
+## 3. Jalons
+
+| Jalon | Fin de phase | Preuve attendue |
+|---|---|---|
+| **M0 — Énoncé clarifié** | P0 | `open-questions.md` sans question bloquante ouverte |
+| **M1 — Spec gelée** | P1 | Docs 02–04 + config + ADR à jour |
+| **M2 — Environnement approuvé** | P2 | Tests de configuration et de transition passés (Porte A) |
+| **M3 — Agent approuvé** | P3 | Mises à jour Q vérifiées à la main (Porte B) |
+| **M4 — Expériences approuvées** | P4 | Runs complets, logs, courbe, métriques (Porte C) |
+| **M5 — Rapport approuvé** | P5 | Rapport + démonstration rejouée (Porte D) |
+| **M6 — Rendu** | P6 | Dépôt vérifié et livré |
+
+---
+
+## 4. Planning indicatif
+
+| Semaine | Phase | Livrable principal |
+|---|---|---|
+| S1 | P0 — Vérification de l'énoncé | Registre `OQ` résolu, valeurs transcrites |
+| S2 | P1 — Gel de la spécification | Spec et configuration figées |
+| S3 | P2 — Environnement | Module + tests, Porte A |
+| S4 | P3 — Agent | Module Q-learning + tests, Porte B |
+| S5 | P4 — Expériences | Résultats, CSV, courbe, analyse, Porte C |
+| S6 | P5 + P6 — Rapport et rendu | Rapport, démo, dépôt final |
+
+Les durées sont indicatives. La priorité est de ne pas passer à la phase suivante sans avoir franchi la porte précédente.
+
+---
+
+## 5. Dépendances critiques
+
+```text
+OQ résolues (P0)
+   └──> Spec gelée (P1)
+           ├──> Environnement testé (P2, Porte A)
+           │       └──> Agent testé (P3, Porte B)
+           │               └──> Expériences reproductibles (P4, Porte C)
+           │                       └──> Rapport + démo (P5, Porte D)
+           └──> Audit du prototype v1 (P1/P2)
+```
+
+Trois chaînes bloquent tout le reste :
+- **Énoncé mal transcrit** → tout le projet est faux.
+- **Transition incorrecte** → l'agent apprend une mauvaise dynamique.
+- **Protocole d'évaluation non figé** → comparaison biaisée entre agents.
+
+---
+
+## 6. Livrables et emplacements
+
+| Livrable | Chemin | Phase |
+|---|---|---|
+| Code ou notebook exécutable | `conveyor-rl-optimization_v1/projet_convoyeur_rl.ipynb` | P2–P4 |
+| Configuration de la grille | `conveyor-rl-optimization_v1/config/config_grille.json` | P1–P2 |
+| Journal de transitions | `conveyor-rl-optimization_v1/resultats/journal_transitions.csv` | P4 |
+| Courbe d'apprentissage | `conveyor-rl-optimization_v1/resultats/courbe_apprentissage.png` | P4 |
+| Rapport court | `docs/08-report-and-defense.md` + livrable final | P5 |
+| Documentation de conception | `docs/`, `adr/` | P0–P1 |
+| Plan et suivi | `plan.md`, `tasks.md` | Transverse |
+
+---
+
+## 7. Risques et parades
+
+| ID | Risque | Parade |
+|---|---|---|
+| R-1 | Valeurs de l'énoncé mal transcrites | P0 : relire le classeur, tracer chaque valeur dans `open-questions.md` |
+| R-2 | Confusion terminaison / troncature | Test dédié, ADR-001, revue de la cible TD |
+| R-3 | Départs différents entre politiques | `reset(seed)` identique, contrôle systématique |
+| R-4 | Surinterprétation de 3 graines | Limites explicites dans le rapport, pas de test inférentiel |
+| R-5 | Documentation désynchronisée du code | Matrice de traçabilité mise à jour à chaque changement |
+| R-6 | Prototype v1 non réaligné sur la spec | Audit v1 en P0/P1, écarts listés dans `tasks.md` |
+
+---
+
+## 8. Definition of Done
+
+Le projet est terminé lorsque :
+
+- [ ] Tous les `OQ` sont résolus ou explicitement acceptés comme limites.
+- [ ] La spécification ne contient plus de « à déterminer ».
+- [ ] Les portes A, B, C et D sont franchies.
+- [ ] Le notebook s'exécute de bout en bout avec la commande documentée.
+- [ ] Le CSV passe les contrôles de plage, complétude, unicité et rejeu.
+- [ ] Les résultats présentés proviennent d'une réexécution complète.
+- [ ] Le rapport et la démonstration sont prêts.
+- [ ] Le dépôt est propre et poussé sur `origin/main`.
