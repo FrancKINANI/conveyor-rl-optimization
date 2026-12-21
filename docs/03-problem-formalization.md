@@ -1,10 +1,12 @@
 # 3. Formalisation du problème
 
+> **Sources.** Les règles de transition, de récompense et de fin d'épisode sont transcrites du classeur `docs/sujet/subject.xlsx` (feuille `Sheet1`, cellules `C2`, `D2`, `E2`, `F2`, `H7` à `H10`). Les points relevant de choix de conception du prototype v1 sont signalés comme tels.
+
 ## 3.1 Interaction agent-environnement
 
 À chaque pas de décision :
 1. L'agent reçoit l'état courant `s_t`.
-2. Il sélectionne une action `a_t`.
+2. Il sélectionne une action `a_t` parmi les quatre actions cardinales.
 3. L'environnement applique les règles de déplacement et de convoyeur.
 4. L'environnement renvoie l'état suivant `s_(t+1)`, la récompense `r_(t+1)` et les drapeaux de fin d'épisode.
 5. L'agent met à jour son estimation et sélectionne l'action suivante.
@@ -17,31 +19,38 @@ La tâche est représentée comme un processus de décision markovien (MDP) :
 
 `M = (S, A, P, R, gamma)`
 
-- `S` : ensemble des états valides de l'environnement.
+- `S` : ensemble des états encodés `(position, compteur)` — 75 entrées dans la table directe, dont 66 combinaisons portent sur des cases traversables.
 - `A` : quatre actions de déplacement cardinal.
-- `P(s' | s, a)` : modèle de transition.
-- `R(s, a, s')` : règle de récompense.
-- `gamma` : facteur d'actualisation.
+- `P(s' | s, a)` : modèle de transition déterministe.
+- `R(s, a, s')` : récompense additive définie au §3.6.
+- `gamma` : facteur d'actualisation (`0,95`).
 
-L'environnement est censé être déterministe : pour un état et une action fixés, l'état suivant et la récompense doivent être fixes. Confirmer avec l'énoncé.
+L'environnement du prototype est **déterministe** : pour un état et une action fixés, l'état suivant et la récompense sont uniques. L'énoncé ne décrit aucune stochasticité ; c'est un choix de conception confirmé par la fonction `transition` pure et les tests T1–T9.
 
 ## 3.3 Représentation de l'état
 
-État proposé :
+L'état est le triplet `(row, column, cooldown)` :
+- `row`, `column` : coordonnées de la case du robot dans la grille 5×5 ;
+- `cooldown` (ou `compteur`) `∈ {0, 1, 2}` : temporisation du convoyeur.
 
-` s = (row, column, cooldown) `
+La temporisation doit faire partie de l'état, car deux positions identiques avec des temporisations différentes produisent des transitions différentes après la même action. L'omettre fusionnerait des situations aux dynamiques futures différentes et violerait la propriété de Markov.
 
-où :
-- `row` et `column` identifient la case du robot ;
-- `cooldown ∈ {0, 1, 2}` dans la configuration de référence.
+**Encodage entier retenu** (`H8`) :
 
-La temporisation doit faire partie de l'état, car des positions physiques identiques avec des valeurs de temporisation différentes peuvent produire des transitions différentes. L'omettre fusionnerait des situations aux dynamiques futures différentes et violerait la représentation de Markov.
+```text
+position  = row * 5 + column              (0..24)
+etat      = position * 3 + compteur       (0..74)
+```
 
-Le compteur de pas de l'épisode ne fait pas automatiquement partie de l'état. Si la limite de 50 pas n'est qu'une troncature externe de temps, elle peut rester une comptabilité d'épisode. Si le temps restant modifie l'action optimale ou fait partie des règles terminales de la tâche, augmenter l'état avec les pas restants. Cela doit être décidé à partir de la sémantique exacte de l'énoncé.
+`decode(etat)` redonne `(position, compteur)` par `divmod(etat, 3)`.
+
+**Table Q directe 75 × 4 (choix de conception).** Chaque position possède un identifiant stable et la table a une forme fixe `(75, 4)`. Les trois murs occupent les positions `12`, `16` et `18`, soit **9 lignes inutilisées** (`36–38`, `48–50`, `54–56`) : ces couples position-compteur ne sont pas des états accessibles et ne sont jamais visités. Les **66 autres combinaisons** `(position traversable × compteur)` constituent les états physiquement possibles ; un parcours en largeur montre que **27 seulement sont atteignables** depuis les départs en référence (`reset = 2`) et **22** en variante (`reset = 1`). Les lignes restantes ne sont jamais visitées, ce qui est sans effet sur l'apprentissage. Une table compacte `66 × 4` serait possible, mais la table directe `75 × 4` est conservée pour la première implémentation (encodage et débogage plus simples).
+
+**Choix de conception :** la valeur initiale du compteur est `0` (`CONFIG["compteur"]["initial"] = 0`, `config_grille.json`). Le classeur indique la plage `0..2` (`C2`) et le test manuel avec compteur `0` (`E2`), sans imposer explicitement la valeur de départ ; `0` est retenu dans le prototype v1 et reste à confirmer avec l'enseignant.
+
+Le compteur de pas de l'épisode ne fait pas partie de l'état : la limite de 50 actions (`H10`) est une troncature externe, pas une règle terminale dépendant du temps restant.
 
 ## 3.4 Espace d'actions
-
-Utiliser des identifiants d'action stables :
 
 | ID | Action | Delta |
 |---:|---|---|
@@ -50,28 +59,59 @@ Utiliser des identifiants d'action stables :
 | 2 | Est | (0, +1) |
 | 3 | Ouest | (0, -1) |
 
-L'encodage final des actions doit rester cohérent entre l'environnement, la table Q, les tests, les graphiques et le rapport.
+**Les quatre actions restent toujours sélectionnables.** Il n'y a pas de masquage des actions qui visent un mur ou sortent de la grille : l'agent peut les choisir, la transition est alors bloquée et la pénalité s'applique. C'est la lecture retenue de `H7`, `H9` et `H10` (une action bloquée garde la position et consomme un pas). Exclure ces actions de la politique serait une autre stratégie, incompatible avec la pénalité de déplacement bloqué.
 
-## 3.5 Sémantique de transition du convoyeur — interprétation proposée
+## 3.5 Sémantique de transition du convoyeur
 
-L'interprétation de travail discutée jusqu'ici est :
+Règle appliquée par `step` et par la fonction pure `transition(state, action, reset_value)` (`C2`, `D2`, `E2`, `F2`, `H10`) :
 
-- Si le robot entre sur `A` alors que la temporisation est `0`, il est immédiatement transféré vers `B` ; la temporisation est rechargée à la valeur configurée (`2` en référence ou `1` en variante).
-- Si le robot effectue un pas sans transfert alors que la temporisation est positive, celle-ci diminue de un.
-- Si la temporisation est déjà `0` et qu'un pas sans transfert a lieu, elle reste à `0`.
-- Un transfert est automatique et ne nécessite pas une seconde action de l'agent.
+1. Calculer la case visée à partir de la position courante et du delta de l'action.
+2. **Blocage** : si la case visée est un mur ou sort de la grille, la position reste inchangée, le compteur devient `max(0, compteur − 1)`, la transition est marquée `blocked = True` et la récompense effective vaut `−4`.
+3. **Déplacement** : sinon la position devient la case visée.
+4. **Transfert** : si la case visée est `A` **et que le compteur avant le pas vaut `0`**, la position devient `B`, le compteur est rechargé à `reset_value` (`2` en référence, `1` en variante), la transition est marquée `transferred = True`. L'arrivée en `B` est immédiate et consommée par la même action, sans pas supplémentaire.
+5. **Décrément** : dans tous les autres cas sans transfert — y compris entrer sur `A` avec un compteur positif, quitter `A`, ou un pas bloqué — le compteur devient `max(0, compteur − 1)`.
+6. **Réussite** : après la transition, si la position est le dépôt `D`, l'épisode se termine (`terminated = True`).
 
-Question d'ordre non résolue importante : lorsqu'un déplacement entre sur `A` avec une temporisation `1`, l'environnement teste-t-il d'abord la disponibilité (donc pas de transfert, puis la temporisation passe à `0`), ou décrémente-t-il d'abord (donc le transfert se déclenche immédiatement) ? La discussion antérieure a adopté la première interprétation, mais le classeur doit être vérifié avant l'implémentation.
+**Ordre autour de `A`.** La disponibilité du convoyeur est testée avec le compteur **avant** le pas, puis le compteur est décrémenté si aucun transfert n'a eu lieu. Ainsi :
+- entrer sur `A` avec un compteur `0` transfère immédiatement vers `B` et recharge le compteur ;
+- entrer sur `A` avec un compteur `1` ne transfère pas : l'agent arrive sur `A`, puis le compteur passe à `0` ;
+- entrer sur `A` avec un compteur `2` ne transfère pas : l'agent arrive sur `A`, puis le compteur passe à `1`.
+
+Cette lecture est cohérente avec le test manuel `E2` (« une entrée par A avec un compteur à 1 ne transfère pas ») et la règle `D2` (« décrémenter le compteur lors de chaque pas sans transfert »). La table de vérité complète autour de `A` figure dans `docs/04-environment-specification.md` (§4.4).
 
 ## 3.6 Récompense et objectif
 
-Le souvenir de l'étudiant est que chaque déplacement non terminal coûte `-1`. Sous cette règle, les trajets réussis plus courts accumulent un retour négatif plus faible et sont préférés, toutes choses égales par ailleurs.
+**Convention additive (confirmée par `H9`).** L'énoncé définit des composantes qui s'additionnent :
 
-La récompense exacte pour atteindre le dépôt et toute pénalité pour action bloquée doivent être transcrites depuis l'énoncé. Le retour d'un épisode est :
+```text
+r = r_pas + 1[bloqué] * r_bloque + 1[dépôt atteint] * r_reussite + 1[échec du sujet] * r_echec
+```
+
+avec, dans `config/config_grille.json` :
+
+| Composante | Clé de configuration | Valeur |
+|---|---|---:|
+| Coût par action | `recompenses.pas` | `−1` |
+| Supplément si déplacement bloqué | `recompenses.bloque` | `−3` |
+| Supplément si réussite | `recompenses.reussite` | `+20` |
+| Supplément si échec défini par le sujet | `recompenses.echec` | `−20` |
+
+Valeurs effectives par pas :
+
+| Situation | Calcul | Récompense effective |
+|---|---|---:|
+| Déplacement normal sans réussite | `−1` | `−1` |
+| Déplacement bloqué | `−1 + (−3)` | `−4` |
+| Arrivée au dépôt | `−1 + 20` | `+19` |
+| Échec défini par le sujet | `−1 + (−20)` | `−21` — **non déclenché** : aucune condition d'échec n'est définie pour ce sujet |
+
+La composante `echec = −20` reste présente dans la configuration au cas où l'enseignant préciserait une condition d'échec, mais elle n'est jamais appliquée par la règle actuelle du convoyeur. Le prototype v1 l'applique via `reward = R_STEP + (R_BLOCK if blocked else 0) + (R_SUCCESS if reached else 0)`.
+
+Le retour d'un épisode est :
 
 `G = sum_t gamma^t * r_(t+1)`
 
-L'agent cherche à maximiser le retour espéré, pas à minimiser directement le nombre de pas. La conception de la récompense aligne ces objectifs si chaque pas supplémentaire a un coût négatif et si la récompense terminale n'introduit pas d'incitation contradictoire.
+L'agent cherche à maximiser le retour espéré. Le coût par pas favorise les trajectoires réussies plus courtes, sans compromettre l'incitation à atteindre le dépôt (`+19` net au pas terminal).
 
 ## 3.7 Q-learning
 
@@ -79,17 +119,23 @@ Pour une transition non terminale :
 
 `Q(s,a) ← Q(s,a) + alpha [r + gamma max_a' Q(s',a') - Q(s,a)]`
 
-Pour une transition réellement terminale, ne pas bootstrapper à partir d'une valeur Q d'état suivant :
+Pour une transition réellement terminale (`terminated = True`), l'état suivant n'a pas de valeur : pas de bootstrap.
 
 `Q(s,a) ← Q(s,a) + alpha [r - Q(s,a)]`
 
-Une troncature par limite de temps termine la boucle d'épisode courante, mais est conceptuellement différente de l'atteinte d'un état terminal. Le maintien du bootstrap lors d'une troncature doit suivre la sémantique Gymnasium choisie et les instructions de l'énoncé.
+Une troncature (`truncated = True`) arrête la boucle d'épisode mais l'état suivant conserve une valeur : le bootstrap `r + gamma max_a' Q(s',a')` est conservé. C'est la distinction demandée par `H14` ; elle est illustrée par l'exemple de mise à jour de la cellule 21 et reste à couvrir par un test numérique unitaire (`P3-06`).
+
+Paramètres : `alpha = 0,10`, `gamma = 0,95`, 1 500 épisodes par run ; table Q initialisée à zéro (`np.zeros((75, 4))`).
 
 ## 3.8 Politique
 
-La politique de comportement pendant l'entraînement est epsilon-greedy :
-- avec probabilité `epsilon`, sélectionner une action valide aléatoire ;
-- sinon, sélectionner une action de valeur Q maximale ;
-- départager aléatoirement les égalités entre toutes les actions maximales.
+La politique de comportement pendant l'entraînement est epsilon-greedy sur les **quatre actions** (aucune exclusion) :
+- avec probabilité `epsilon`, sélectionner une action au hasard uniformément parmi les 4 actions, y compris celles qui visent un mur ou le bord ;
+- sinon, calculer la valeur Q maximale de l'état et sélectionner une action parmi les actions maximales ;
+- en entraînement, départager les égalités uniformément au hasard parmi toutes les actions maximales (le prototype v1 utilise `rng.choice(np.flatnonzero(q == q.max()))` sur le flux d'actions dédié à la graine).
 
-Pour l'évaluation, utiliser une politique gloutonne (`epsilon = 0`) avec départage aléatoire si plusieurs actions restent à égalité.
+Calendriers d'exploration (`H14`) :
+- ε fixe : `0,20` pendant tous les épisodes ;
+- ε décroissant : de `1,00` au premier épisode à `0,05` au dernier ; le prototype v1 utilise une interpolation linéaire (choix de conception documenté au §5.2 de `docs/05-learning-agent.md`).
+
+Pour l'évaluation, utiliser une politique gloutonne (`epsilon = 0`). Dans le prototype v1, `greedy_policy` utilise `np.argmax(Q[s])`, qui départage les égalités par le premier indice d'action ; un départage aléatoire avec un flux dédié serait préférable pour éviter un biais d'ordre, mais ce changement modifierait les résultats v1 et doit être tranché lors de l'audit (voir `docs/open-questions.md`).

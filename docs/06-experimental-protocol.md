@@ -1,55 +1,78 @@
 # 6. Protocole expérimental
 
+> **Sources.** Les paramètres d'entraînement, les graines, le nombre d'épisodes d'évaluation et la variante sont fixés par `docs/sujet/subject.xlsx` (`H14`, `H15`, `H16`, `F2`). La distinction entre expérience principale, expérience de robustesse et réentraînement complémentaire est explicitée ci-dessous pour lever toute ambiguïté.
+
 ## 6.1 Questions de recherche
 
 - RQ1 : Le Q-learning surpasse-t-il une politique aléatoire dans cet environnement ?
-- RQ2 : Comment epsilon fixe se compare-t-il à epsilon décroissant ?
-- RQ3 : Comment le passage du rechargement de temporisation de 2 à 1 affecte-t-il la navigation et la performance ?
+- RQ2 : Comment ε fixe se compare-t-il à ε décroissant ?
+- RQ3 : Comment le passage du rechargement de temporisation de `2` à `1` affecte-t-il une politique **déjà apprise**, réévaluée sans ré-entraînement ?
 - RQ4 : La performance varie-t-elle fortement selon les graines aléatoires ?
 - RQ5 : Quelles stratégies la politique gloutonne apprise utilise-t-elle autour de `A`, `B`, des murs et du dépôt ?
+- RQ6 (extension) : Un ré-entraînement sur la variante permet-il à l'agent de s'adapter à la nouvelle temporisation ?
 
-## 6.2 Facteurs expérimentaux
+## 6.2 Les trois expériences
+
+| Expérience | Entraînement | Évaluation | Rôle |
+|---|---|---|---|
+| **1. Principale** | Sur la configuration initiale (`reset = 2`) : 2 stratégies d'exploration × 3 graines × 1 500 épisodes = **6 runs**, soit 6 tables Q | 3 politiques (Q ε fixe, Q ε décroissant, aléatoire) × 3 graines d'entraînement × 100 épisodes sur `reset = 2` = **900 épisodes** | Comparaison demandée par l'énoncé entre agents et stratégies d'exploration |
+| **2. Robustesse** | **Aucun** : les 6 tables Q de l'expérience 1 sont figées | Les 3 politiques (dont la baseline) réévaluées sur la variante `reset = 1` avec le même protocole : **900 épisodes** | Mesurer l'effet de la variante sur une politique déjà apprise (`H16`) ; c'est la ligne « Variante » du tableau principal |
+| **3. Complémentaire (hors consigne)** | Ré-entraînement sur la variante `reset = 1` : ε décroissant uniquement, 3 graines × 1 500 épisodes, dans le notebook v1 (§8.3) | 3 graines × 100 épisodes sur `reset = 1` = **300 épisodes** | Extension exploratoire pour vérifier que la variante reste apprenable ; ne remplace pas l'expérience de robustesse |
+
+**Point important.** Les « deux configurations » de l'énoncé (`H14`) désignent les deux stratégies d'exploration (ε fixe et ε décroissant), **pas** les deux variantes de convoyeur. Il n'y a donc que **6 runs d'entraînement Q-learning** dans le protocole requis, tous sur la configuration initiale (`reset = 2`). La variante ne fait l'objet que d'une **réévaluation** des politiques figées (`H16`).
+
+### Facteurs de l'expérience principale et de robustesse
 
 | Facteur | Niveaux |
 |---|---|
-| Agent | Aléatoire, Q-learning epsilon fixe, Q-learning epsilon décroissant |
-| Variante de convoyeur | Rechargement à 2 ; rechargement à 1 |
+| Politique évaluée | Aléatoire, Q-learning ε fixe, Q-learning ε décroissant |
+| Scénario d'évaluation | Initiale (`reset = 2`) ; variante (`reset = 1`) |
 | Graine d'entraînement | 11, 22, 33 |
-| Épisodes d'entraînement | 1 500 |
+| Stratégie d'exploration entraînée | ε fixe 0,20 ; ε décroissant 1,00 → 0,05 |
+| Épisodes d'entraînement | 1 500 par run |
+| Épisodes d'évaluation | 100 par politique, par scénario et par graine d'entraînement |
+| Graines d'évaluation | 101 à 200 |
 | Taux d'apprentissage | 0,10 |
 | Facteur d'actualisation | 0,95 |
 
-Cela donne six runs d'entraînement Q-learning par variante de convoyeur si les deux stratégies d'exploration sont entraînées sous les trois graines : 2 stratégies × 3 graines × 2 variantes = 12 politiques entraînées. Les runs de baseline aléatoire sont séparés et doivent être répétés suffisamment pour estimer leur variabilité.
-
 ## 6.3 Reproductibilité
 
-Utiliser des générateurs de nombres aléatoires explicites plutôt qu'un aléa global non contrôlé. Séparer les flux aléatoires lorsque c'est pertinent pour :
-- l'exploration de la politique et le départage ;
-- la sélection du départ par l'environnement ;
-- les actions de la baseline aléatoire ;
-- les épisodes d'évaluation.
+Utiliser des générateurs explicites plutôt qu'un aléa global non contrôlé. Le prototype v1 sépare les flux suivants :
 
-Enregistrer la graine et toutes les valeurs de configuration pertinentes avec chaque run. Une même graine, avec le même code, les mêmes dépendances et le même ordre d'appels, doit reproduire le même run.
+| Usage | Flux |
+|---|---|
+| Exploration et départage des égalités en entraînement | `np.random.default_rng(graine_entraînement)` (`graine ∈ {11, 22, 33}`) |
+| Sélection du départ dans l'environnement | `env.reset(seed=graine)` au premier épisode d'entraînement, puis même générateur `self.np_random` de l'environnement |
+| Actions de la baseline aléatoire | `np.random.default_rng(10000 + graine_entraînement)`, soit `10011`, `10022`, `10033` |
+| Départs en évaluation | `env.reset(seed=sd)` pour `sd = 101, 102, ..., 200` |
+
+Conséquences :
+- à graine, code, dépendances et ordre d'appels identiques, un run d'entraînement est reproductible ;
+- les politiques d'évaluation voient exactement les mêmes départs pour une graine d'évaluation donnée, ce que le notebook vérifie par assertion (`starts_by_policy`) ;
+- les actions de l'agent aléatoire ne partagent pas le flux de l'environnement.
+
+Enregistrer la graine et toutes les valeurs de configuration pertinentes avec chaque run.
 
 ## 6.4 Protocole d'évaluation
 
-Après l'entraînement, figer la table Q et évaluer sa politique gloutonne avec epsilon zéro. Ne pas mettre à jour Q pendant l'évaluation.
+Après l'entraînement, figer la table Q et évaluer sa politique gloutonne avec `epsilon = 0`. Ne pas mettre à jour Q pendant l'évaluation.
 
-Utiliser les mêmes conditions d'évaluation pour tous les agents :
-- même carte d'environnement ;
-- même variante de convoyeur ;
-- même protocole de sélection du départ ;
-- même longueur maximale d'épisode ;
-- même fonction de récompense.
+Utiliser les mêmes conditions d'évaluation pour toutes les politiques :
+- même carte et même variante de convoyeur pour un scénario donné ;
+- même protocole de sélection du départ : `reset(seed=sd)` pour `sd` de `101` à `200` (tirage uniforme entre les deux départs via le générateur de l'environnement) ;
+- même longueur maximale d'épisode (`50` actions) ;
+- même fonction de récompense additive ;
+- même nombre d'épisodes : **100 épisodes par politique et par graine d'entraînement** (`H15`), avec les **graines d'évaluation 101 à 200** (`H15`) ;
+- départage des égalités : en entraînement, tirage aléatoire parmi les actions maximales ; en évaluation, `np.argmax` déterministe dans le prototype v1 (point signalé dans `docs/open-questions.md`).
 
-Le nombre d'épisodes d'évaluation doit être copié depuis l'énoncé ou explicitement choisi et justifié. Il est actuellement à déterminer.
+Pour la baseline aléatoire, le flux d'actions est propre à chaque graine d'entraînement (`10000 + graine`) et les épisodes d'évaluation réutilisent les mêmes graines `101–200`.
 
 ## 6.5 Métriques
 
 1. **Taux de réussite** = épisodes réussis / total des épisodes d'évaluation.
 2. **Retour moyen par épisode** = récompense cumulée moyenne sur tous les épisodes d'évaluation.
-3. **Longueur moyenne des épisodes réussis** = nombre moyen de pas parmi les épisodes réussis uniquement.
-4. Diagnostic supplémentaire recommandé : taux d'échec/troncature.
+3. **Longueur moyenne des épisodes réussis** = nombre moyen de pas parmi les épisodes réussis uniquement (les échecs sont exclus ; `NaN` si aucune réussite).
+4. Diagnostic supplémentaire recommandé : taux de troncature.
 5. Diagnostic supplémentaire recommandé : variabilité entre graines (écart-type et, si utile, intervalle de confiance).
 
 Toujours indiquer le dénominateur. Le nombre moyen de pas réussis ne doit pas inclure silencieusement les épisodes échoués.
@@ -57,7 +80,7 @@ Toujours indiquer le dénominateur. Le nombre moyen de pas réussis ne doit pas 
 ## 6.6 Journaux
 
 Au minimum, enregistrer par épisode :
-- identifiant du run ;
+- identifiant du run (`mode_graine`, par exemple `fixe_s11`) ;
 - algorithme ;
 - variante de convoyeur ;
 - graine d'entraînement ;
@@ -69,7 +92,10 @@ Au minimum, enregistrer par épisode :
 - drapeau `terminated` ;
 - drapeau `truncated`.
 
-Sauvegarder un CSV lisible par machine et conserver la configuration à côté.
+Le journal de transitions CSV exigé par `H20` contient les colonnes :
+`run, episode, pas, etat, action, recompense, etat_suivant, termine, tronque`.
+
+Dans le prototype v1, il contient les transitions des **5 premiers et 5 derniers épisodes d'entraînement** de chaque run (extrait) et fait l'objet des contrôles suivants : plages d'états et d'actions, champs manquants, unicité de `(run, episode, pas)`, continuité `etat_suivant(t) = etat(t+1)`, rejeu de la règle de transition avec `reset = 2`, et exactement un indicateur final par épisode. Sauvegarder aussi la configuration à côté du journal.
 
 ## 6.7 Graphiques
 
@@ -93,4 +119,4 @@ Pour chaque question de recherche :
 4. discuter les mécanismes plausibles ;
 5. mentionner l'incertitude et les limites.
 
-Ne pas affirmer que la temporisation `1` est universellement meilleure que la temporisation `2` : son effet dépend de la géométrie et de la façon dont le transfert interagit avec le trajet.
+Ne pas confondre les résultats de l'expérience de robustesse (politique figée réévaluée sur la variante) avec ceux de l'expérience complémentaire (ré-entraînement sur la variante). Ne pas affirmer que la temporisation `1` est universellement meilleure que la temporisation `2` : son effet dépend de la géométrie et de la façon dont le transfert interagit avec le trajet.

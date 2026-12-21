@@ -1,73 +1,88 @@
 # 2. Spécification des exigences
 
-> **Note.** Ce document est la baseline de travail détaillée. Le cahier des charges présenté à l'enseignant (`docs/cahier-des-charges.md`) reprend les valeurs confirmées du classeur ; les points encore ouverts restent suivis dans `docs/open-questions.md`.
+> **Note.** Ce document détaille les exigences de référence. Les règles marquées **ÉNONCÉ** sont transcrites du classeur `docs/sujet/subject.xlsx` (feuille `Sheet1`) ; les points marqués **CHOIX v1** sont des décisions de conception du prototype, non imposées par le classeur, et restent suivis dans `docs/open-questions.md`. Les valeurs effectivement imposées sont distinguées des choix de conception.
 
 ## 2.1 Étiquettes des exigences
 
-- **ÉNONCÉ** : exigence rapportée depuis l'énoncé du professeur et à vérifier dans le classeur d'origine.
-- **CONVENU** : choix de conception discuté et accepté lors de la préparation du projet.
-- **À DÉTERMINER** : doit être résolu à partir de l'énoncé d'origine ou par une décision de conception explicite et documentée.
+- **ÉNONCÉ** : règle transcrite du classeur `subject.xlsx`.
+- **CHOIX v1** : décision de conception explicite du prototype v1, documentée et testable.
+- **À CONFIRMER** : point non spécifié par le classeur, à valider avec l'enseignant (`OQ-xx`).
 
 ## 2.2 Exigences fonctionnelles
 
 | ID | Exigence | Source / statut |
 |---|---|---|
-| FR-01 | Représenter une grille 5 × 5. | ÉNONCÉ |
-| FR-02 | Placer exactement trois cases de mur. | ÉNONCÉ ; coordonnées à déterminer |
-| FR-03 | Prendre en charge deux cases de départ possibles. | ÉNONCÉ ; coordonnées à déterminer |
-| FR-04 | Représenter la case d'entrée du convoyeur `A`, la destination de transfert `B` et la cible/dépôt `G`. | ÉNONCÉ ; coordonnées à déterminer |
-| FR-05 | Exposer quatre actions cardinales : nord, sud, est, ouest. | ÉNONCÉ |
-| FR-06 | Suivre la temporisation du convoyeur comme partie de l'état de l'environnement. | CONVENU / requis par la dynamique du problème |
-| FR-07 | Déclencher un transfert automatique de `A` vers `B` uniquement lorsque la temporisation est nulle, sous réserve de confirmation de l'ordre des événements. | Interprétation CONVENUE ; à vérifier |
-| FR-08 | Décrémenter une temporisation positive après un pas qui ne provoque pas de transfert. | Règle de l'énoncé rapportée ; vérifier l'ordre exact |
-| FR-09 | Recharger la temporisation à `2` après un transfert dans l'environnement de référence. | ÉNONCÉ |
-| FR-10 | Prendre en charge une variante qui recharge la temporisation à `1`. | ÉNONCÉ |
-| FR-11 | Implémenter les interfaces de reset et de transition d'un pas de l'environnement. | Exigence d'ingénierie |
-| FR-12 | Implémenter le Q-learning tabulaire. | ÉNONCÉ |
-| FR-13 | Comparer epsilon fixe `0,20` et epsilon décroissant de `1,00` à `0,05`. | ÉNONCÉ |
-| FR-14 | Comparer à une baseline à actions aléatoires. | ÉNONCÉ |
-| FR-15 | Prendre en charge 1 500 épisodes d'entraînement par run. | ÉNONCÉ |
-| FR-16 | Prendre en charge les graines `11`, `22` et `33`. | ÉNONCÉ |
-| FR-17 | Évaluer le taux de réussite, la récompense cumulée moyenne et le nombre moyen de pas parmi les épisodes réussis. | ÉNONCÉ |
-| FR-18 | Imposer une limite d'épisode de 50 pas comme troncature, si confirmé par le classeur. | Mémoire de l'énoncé ; à vérifier |
-| FR-19 | Exporter les données par épisode au format CSV et produire une courbe d'apprentissage. | Livrable de l'énoncé |
-| FR-20 | Démontrer au moins une trajectoire et une mise à jour de valeur Q. | Livrable de l'énoncé |
+| FR-01 | Représenter une grille 5 × 5. | ÉNONCÉ (`H7`) |
+| FR-02 | Placer exactement trois cases de mur uniques. | ÉNONCÉ (`H7`) ; coordonnées CHOIX v1 |
+| FR-03 | Prendre en charge deux cases de départ possibles, chacune permettant une réussite en 6 à 16 pas. | ÉNONCÉ (`H7`) ; coordonnées CHOIX v1 |
+| FR-04 | Représenter la case d'entrée du convoyeur `A`, la sortie `B` et le dépôt `D`. | ÉNONCÉ (`H7`, `D2`) ; coordonnées CHOIX v1 |
+| FR-05 | Exposer quatre actions cardinales : nord, sud, est, ouest, toujours sélectionnables (aucun masquage des actions bloquées). | ÉNONCÉ (`H7`, `H9`, `H10`) |
+| FR-06 | Représenter l'état par `(position, compteur)` encodé en entier : `etat = position × 3 + compteur`, 75 valeurs (`0..74`) ; table Q directe `75 × 4`. | ÉNONCÉ (`C2`, `H8`) ; encodage/table CHOIX v1 |
+| FR-07 | Entrer sur `A` avec un compteur `0` transfère immédiatement en `B` et recharge le compteur à `2` en référence (la variante recharge à `1`). | ÉNONCÉ (`D2`, `E2`, `F2`) |
+| FR-08 | Décrémenter le compteur (plancher `0`) à chaque pas sans transfert, y compris un pas bloqué. | ÉNONCÉ (`D2`, `H10`) |
+| FR-09 | Entrer sur `A` avec un compteur strictement positif ne transfère pas et laisse l'agent sur `A`. | ÉNONCÉ (`E2`, `D2`) |
+| FR-10 | Exposer l'API Gymnasium : `reset(seed, options)` renvoie `(etat, info)` ; `step(action)` renvoie un 5-uplet. | ÉNONCÉ (`H11`) |
+| FR-11 | Action bloquée (mur ou bord) : position inchangée, compteur décrémenté, un pas consommé, récompense effective `−4`. | ÉNONCÉ (`H10`, `H9`) |
+| FR-12 | Récompense additive : composantes `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec défini par le sujet ; valeurs effectives `−1` (normal), `−4` (bloqué), `+19` (réussite), `−21` (échec, non déclenché ici). | ÉNONCÉ (`H9`) ; centralisation en config CHOIX v1 |
+| FR-13 | Fin d'épisode : réussite → `terminated = True` ; 50 actions sans réussite → `truncated = True` ; réussite au 50ᵉ pas → `terminated = True`, `truncated = False`. | ÉNONCÉ (`H10`) |
+| FR-14 | Q-learning tabulaire `(75 × 4)` initialisé à zéro, `alpha = 0,10`, `gamma = 0,95`, 1 500 épisodes par run, graines d'entraînement `11`, `22`, `33`. | ÉNONCÉ (`H14`), init zéro CHOIX v1 |
+| FR-15 | Exploration : ε fixe `0,20` et ε décroissant linéairement de `1,00` (premier épisode) à `0,05` (dernier épisode) ; départage aléatoire des égalités en entraînement. | Bornes/valeurs ÉNONCÉ (`H14`) ; interpolation linéaire et départage CHOIX v1 |
+| FR-16 | Mise à jour Q : pas de bootstrap si `terminated`, bootstrap conservé si `truncated`. | ÉNONCÉ (`H14`) |
+| FR-17 | Évaluation : tables Q figées, politiques gloutonnes (`ε = 0`) comparées à un agent aléatoire sur 100 épisodes par politique, par scénario et par graine d'entraînement, graines `101–200`, mêmes départs, flux d'actions séparés. | ÉNONCÉ (`H15`) |
+| FR-18 | Variante : seul le reset après transfert passe de `2` à `1` ; les trois politiques figées sont réévaluées avec le même protocole ; une solution reste possible. | ÉNONCÉ (`H16`, `F2`) |
+| FR-19 | Métriques : taux de réussite, récompense cumulée moyenne, nombre moyen de pas parmi les réussites ; courbe d'apprentissage et tableau par scénario. | ÉNONCÉ (`H17`) |
+| FR-20 | Journal CSV : `run, episode, pas, etat, action, recompense, etat_suivant, termine, tronque` ; contrôles de plages, champs manquants, unicité de `(run, episode, pas)`, continuité et rejeu. | ÉNONCÉ (`H20`) |
+| FR-21 | Livrer notebook exécutable, configuration JSON, CSV d'exemple, courbe, bilan court, dépendances et commande d'exécution. | ÉNONCÉ (`H21`) |
+| FR-22 | Démonstration : rejouer une trajectoire, expliquer une mise à jour Q, comparer le comportement sur la grille initiale et sur la variante. | ÉNONCÉ (`H22`) |
 
-## 2.3 Exigences de récompense
+## 2.3 Détail des récompenses (convention additive)
 
-L'étudiant se souvient qu'un déplacement non terminal reçoit `-1`. Cela est cohérent avec l'objectif annoncé de préférer les trajets réussis plus courts.
+L'énoncé (`H9`) énonce des **suppléments** additifs, pas des récompenses totales :
 
-La récompense exacte pour atteindre le dépôt, toute pénalité de mur/bord et l'existence éventuelle de récompenses supplémentaires pour les transitions spéciales sont **à déterminer** et doivent être lues dans le classeur. Ne pas inventer silencieusement ces valeurs.
+```text
+r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec du sujet] × r_echec
+```
 
-L'implémentation doit centraliser les valeurs de récompense dans un objet de configuration unique plutôt que de disperser des littéraux numériques dans le code.
+| Composante | Clé de configuration | Valeur | Source |
+|---|---|---:|---|
+| Coût par action | `recompenses.pas` | `−1` | ÉNONCÉ (`H9`) |
+| Supplément déplacement bloqué | `recompenses.bloque` | `−3` | ÉNONCÉ (`H9`) |
+| Supplément réussite | `recompenses.reussite` | `+20` | ÉNONCÉ (`H9`) |
+| Supplément échec défini par le sujet | `recompenses.echec` | `−20` | ÉNONCÉ (`H9`) — aucune condition d'échec définie pour ce sujet |
+
+Valeurs effectives : `−1` pour un pas normal, `−1 + (−3) = −4` pour un pas bloqué, `−1 + 20 = +19` pour le pas terminal de réussite. La composante `−20` reste dans la configuration mais n'est jamais déclenchée ; l'existence éventuelle d'une condition d'échec est suivie en `OQ-17`.
+
+L'implémentation doit centraliser les valeurs dans `config/config_grille.json` (et la configuration du notebook) avec une convention additive explicite, plutôt que de disperser des littéraux dans le code.
 
 ## 2.4 Exigences non fonctionnelles
 
 | ID | Exigence |
 |---|---|
-| NFR-01 | Transitions d'environnement déterministes pour un état et une action fixés, sauf si l'énoncé spécifie explicitement une stochasticité. |
-| NFR-02 | Génération de nombres aléatoires reproductible à l'aide de graines explicites par run. |
+| NFR-01 | Transitions d'environnement déterministes pour un état et une action fixés (aucune stochasticité décrite par l'énoncé). |
+| NFR-02 | Génération de nombres aléatoires reproductible à l'aide de graines explicites et de flux séparés par usage. |
 | NFR-03 | La logique de l'environnement doit être indépendante de la logique de Q-learning. |
 | NFR-04 | Les règles de transition doivent être testées unitairement avant l'entraînement. |
 | NFR-05 | L'entraînement et l'évaluation doivent être des procédures séparées. |
-| NFR-06 | L'évaluation d'une politique apprise doit utiliser une sélection d'action gloutonne (`epsilon = 0`) sauf si l'énoncé spécifie autre chose. |
+| NFR-06 | L'évaluation d'une politique apprise utilise une sélection gloutonne (`ε = 0`) ; les tables Q sont figées. |
 | NFR-07 | Chaque expérience doit enregistrer la configuration, la graine et les métriques. |
-| NFR-08 | Le code et la documentation doivent distinguer la terminaison (succès/échec) de la troncature par limite de temps. |
-| NFR-09 | Les coordonnées de la grille et les règles doivent être configurables plutôt que codées en dur dans plusieurs modules. |
-| NFR-10 | Les conclusions doivent être étayées par des résultats mesurés. |
+| NFR-08 | Le code et la documentation distinguent la terminaison (`terminated`) de la troncature (`truncated`). |
+| NFR-09 | Les coordonnées de la grille et les paramètres doivent être configurables plutôt que codés en dur dans plusieurs modules. |
+| NFR-10 | Les conclusions doivent être étayées par des résultats mesurés et réexécutés ; les résultats historiques non revalidés sont étiquetés comme tels. |
 
 ## 2.5 Liste de contrôle des livrables
 
-- [ ] Implémentation Python ou notebook exécutable.
-- [ ] Configuration explicite de la grille.
-- [ ] Implémentation et tests de l'environnement.
-- [ ] Implémentation du Q-learning.
-- [ ] Agents à epsilon fixe et à epsilon décroissant.
-- [ ] Baseline aléatoire.
-- [ ] Exemple de CSV / journaux d'expériences.
-- [ ] Courbe d'apprentissage.
-- [ ] Résultats comparatifs pour les deux variantes de convoyeur.
-- [ ] Analyse écrite.
-- [ ] Exemple de trajectoire.
-- [ ] Mise à jour Q calculée à la main.
-- [ ] Explication orale des décisions de conception et des limites.
+État au 2026-12-21 : les éléments présents dans `conveyor-rl-optimization_v1/` sont **historiques** tant que la réexécution complète (P4-08) n'a pas été faite.
+
+- [x] Implémentation Python / notebook exécutable — présent (v1, à réexécuter).
+- [x] Configuration explicite de la grille — `config/config_grille.json` (v1).
+- [x] Implémentation et contrôles de l'environnement — T1–T9 et `check_env` dans le notebook (v1).
+- [x] Implémentation du Q-learning — `train_q` (v1).
+- [x] Agents à epsilon fixe et à epsilon décroissant — présents (v1).
+- [x] Baseline aléatoire — présente (v1).
+- [x] Exemple de CSV / journaux d'expériences — `resultats/journal_transitions.csv` (v1).
+- [x] Courbe d'apprentissage — `resultats/courbe_apprentissage.png` (v1).
+- [ ] Résultats comparatifs revalidés pour la grille initiale et la variante — chiffres v1 historiques uniquement.
+- [ ] Analyse écrite et rapport final.
+- [x] Exemple de trajectoire — notebook §8.2 (v1).
+- [x] Mise à jour Q calculée à la main — notebook §8.1 (v1).
+- [ ] Explication orale des décisions de conception et des limites — à préparer.

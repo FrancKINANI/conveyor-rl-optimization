@@ -1,69 +1,96 @@
 # 5. Spécification de l'agent apprenant
 
-## 5.1 Algorithme
+## 5.1 Algorithme et table Q
 
-Utiliser le Q-learning tabulaire comme exigé par l'énoncé. La table de valeurs état-action stocke une estimation pour chaque couple état/action.
+L'agent est un **Q-learning tabulaire hors politique** (`H14`). La table stocke une estimation `Q(s, a)` pour chaque état encodé et chacune des 4 actions.
 
-Dimensions conceptuelles proposées :
-- positions valides de la grille × valeurs valides de temporisation ;
-- quatre colonnes d'actions.
+**Dimensions exactes du prototype v1 : `Q` de forme `(75, 4)`**, initialisée à zéro :
 
-La forme exacte de la table dépend de l'encodage d'état choisi. Ne pas supposer que chaque combinaison mathématiquement possible position/temporisation est atteignable ou nécessite une ligne séparée.
+- 25 positions × 3 valeurs de compteur (`0, 1, 2`) = 75 lignes encodées `etat = position × 3 + compteur` ;
+- parmi ces 75 lignes, 9 correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont **jamais des états accessibles** ; 66 combinaisons portent sur des cases traversables, dont 27 seulement sont atteignables depuis les départs en référence (22 en variante) ;
+- les lignes des murs restent à zéro et ne sont jamais mises à jour ;
+- 4 colonnes d'actions (`nord`, `sud`, `est`, `ouest`).
+
+La table compacte `66 × 4` n'est pas retenue : la table directe `75 × 4` garde un identifiant de position stable et simplifie l'encodage et le débogage.
 
 ## 5.2 Hyperparamètres
 
-| Paramètre | Valeur | Signification |
+| Paramètre | Valeur | Source / statut |
 |---|---:|---|
-| alpha | 0,10 | Taux d'apprentissage |
-| gamma | 0,95 | Facteur d'actualisation |
-| episodes | 1 500 | Épisodes d'entraînement par run |
-| epsilon fixe | 0,20 | Probabilité d'exploration fixe |
-| début epsilon décroissant | 1,00 | Exploration initiale |
-| fin epsilon décroissant | 0,05 | Exploration minimale |
-| graines | 11, 22, 33 | Runs de reproductibilité indépendants |
+| `alpha` | 0,10 | Énoncé (`H14`) |
+| `gamma` | 0,95 | Énoncé (`H14`) |
+| Épisodes d'entraînement | 1 500 par run et par graine | Énoncé (`H14`) |
+| Graines d'entraînement | 11, 22, 33 | Énoncé (`H14`) |
+| ε fixe | 0,20 | Énoncé (`H14`) |
+| ε décroissant — début | 1,00 au premier épisode | Énoncé (`H14`) |
+| ε décroissant — fin | 0,05 au dernier épisode | Énoncé (`H14`) |
+| Interpolation d'ε | Linéaire entre les bornes | **Choix de conception v1** (le classeur ne donne que les bornes) |
 
-Le calendrier exact de décroissance (linéaire, exponentiel ou autre) doit être tiré de l'énoncé. Si le classeur ne donne que les bornes, documenter et justifier l'interpolation choisie plutôt que de laisser entendre que la formule était prescrite.
+Formule d'ε décroissant dans le prototype v1, pour `ep = 0 .. 1499` :
 
-## 5.3 Initialisation de la table Q
+```text
+eps(ep) = eps_debut + (eps_fin - eps_debut) * ep / (n_episodes - 1)
+```
 
-Initialiser les valeurs Q à zéro sauf indication contraire de l'énoncé.
+soit `eps(0) = 1,00` et `eps(1499) = 0,05`. Le calendrier exact reste à confirmer avec l'enseignant si une autre interpolation était attendue (`OQ-09`).
 
-Lors de l'exploitation, si plusieurs actions partagent la valeur Q maximale, en choisir une au hasard parmi celles à égalité. Cela évite qu'un ordre d'actions fixe crée un biais directionnel arbitraire.
+## 5.3 Initialisation de la table Q et départage
 
-## 5.4 Politique epsilon-greedy
+**Initialisation.** `Q = np.zeros((N_STATES, 4))`, soit une matrice `(75, 4)` de zéros. Aucune valeur optimiste ni aléatoire n'est utilisée. Les lignes des murs restent à zéro.
+
+**Sélection d'action en entraînement (politique de comportement epsilon-greedy) :**
+
+1. tirer `u ~ Uniforme(0, 1)` avec le flux d'actions dédié à la graine ;
+2. si `u < epsilon` : tirer une action uniformément parmi les **4 actions** (`rng.integers(4)`), y compris celles qui visent un mur ou le bord ;
+3. sinon (exploitation) : calculer `q = Q[s]`, puis tirer uniformément une action parmi **toutes les actions maximales** :
+   `a = rng.choice(np.flatnonzero(q == q.max()))`.
+   Le départage aléatoire des égalités utilise le même flux d'actions dédié que l'exploration et consomme un tirage aléatoire ; cela évite qu'un ordre d'actions fixe crée un biais directionnel arbitraire, particulièrement important au début où de nombreuses valeurs Q sont égales à zéro.
+
+**Sélection en évaluation.** La politique évaluée est gloutonne (`epsilon = 0`). Dans le prototype v1, `greedy_policy` est définie par `lambda s: int(np.argmax(Q[s]))` : en cas d'égalité, elle choisit de façon **déterministe la première action d'indice maximal**, sans tirage aléatoire. Un départage aléatoire avec un flux dédié serait préférable pour l'évaluation ; ce point est signalé dans `docs/open-questions.md` et ne doit pas être changé sans réexécuter les expériences.
+
+## 5.4 Politique epsilon-greedy et flux aléatoires
 
 Entraînement :
-- l'agent à epsilon fixe utilise `epsilon = 0,20` pendant tout l'entraînement ;
-- l'agent à epsilon décroissant commence à `1,00` et diminue jusqu'à `0,05` selon le calendrier documenté.
+- l'agent à ε fixe utilise `epsilon = 0,20` pendant tout l'entraînement ;
+- l'agent à ε décroissant commence à `1,00` et diminue jusqu'à `0,05` selon l'interpolation linéaire ci-dessus ;
+- chaque run `(mode, graine)` crée un environnement et une table Q neufs ;
+- le flux d'actions est `np.random.default_rng(graine)` ; le flux de l'environnement est initialisé par `env.reset(seed=graine)` au premier épisode, puis réutilisé par les appels suivants (`reset(seed=None)`). Les deux flux sont séparés.
 
 Évaluation :
-- utiliser `epsilon = 0` afin que l'évaluation mesure la politique gloutonne apprise plutôt que l'exploration en cours.
+- `epsilon = 0` afin que l'évaluation mesure la politique gloutonne apprise plutôt que l'exploration en cours ;
+- la table Q est figée : aucune mise à jour pendant l'évaluation ;
+- les départs proviennent de `env.reset(seed=sd)` pour `sd` de `101` à `200`, ce qui garantit les mêmes départs pour toutes les politiques comparées.
 
 ## 5.5 Baseline aléatoire
 
-La baseline aléatoire choisit parmi les actions valides sans consulter les valeurs Q. Elle doit utiliser le même environnement, les mêmes départs, la même limite d'épisode, les mêmes règles de récompense et les mêmes graines d'évaluation que les agents appris, dans la mesure du possible.
+La baseline aléatoire choisit uniformément une action parmi les **4 actions** (`rng.integers(4)`) sans consulter les valeurs Q, y compris les actions bloquées. Elle utilise :
 
-Documenter si la baseline est évaluée une fois par variante d'environnement ou séparément par départ. Ne pas comparer des agents dans des conditions de tâche différentes.
+- un flux d'actions dédié par graine d'entraînement : `np.random.default_rng(10000 + graine_entraînement)` (`offset_flux_actions = 10000`), distinct du flux de l'environnement ;
+- le même environnement, les mêmes départs (`reset(seed=sd)` pour `sd = 101..200`), la même limite de 50 pas, les mêmes règles de récompense et les mêmes scénarios que les agents appris.
+
+Dans le tableau principal, la baseline est donc évaluée trois fois (une par graine d'entraînement `11`, `22`, `33`), avec le même protocole de 100 épisodes par scénario.
 
 ## 5.6 Responsabilités de la boucle d'entraînement
 
-La boucle d'entraînement doit :
-1. créer un environnement et une table Q neufs pour chaque graine/configuration ;
-2. réinitialiser chaque épisode avec des flux aléatoires contrôlés ;
-3. choisir les actions avec la politique de comportement ;
-4. appeler la transition de l'environnement ;
-5. mettre à jour uniquement la valeur `(state, action)` visitée ;
-6. arrêter l'épisode en cas de terminaison ou de troncature ;
-7. journaliser le retour, la longueur, le succès et epsilon de l'épisode ;
-8. sauvegarder la table Q entraînée et les métadonnées du run.
+La boucle d'entraînement du prototype v1 :
+1. crée un environnement `ConveyorGridEnv(RESET_INIT)` et une table Q zéros `(75, 4)` par run `(mode, graine)` ;
+2. utilise deux flux aléatoires séparés : environnement (`reset(seed=graine)` au premier épisode) et actions (`default_rng(graine)`) ;
+3. calcule ε selon le mode (`fixe` ou `decroissant`) ;
+4. choisit l'action avec la politique ε-greedy du §5.3 ;
+5. appelle `env.step(a)` ;
+6. calcule la cible : `r` si `terminated`, sinon `r + gamma * max_a' Q(s', a')` (donc bootstrap conservé si `truncated`) ;
+7. met à jour uniquement `Q(s, a)` visitée : `Q(s, a) ← Q(s, a) + alpha * (cible - Q(s, a))` ;
+8. arrête l'épisode si `terminated` ou `truncated` ;
+9. enregistre par épisode la récompense cumulée, la longueur, le succès et les transitions des 5 premiers et 5 derniers épisodes (journal CSV) ;
+10. retourne la table Q, les courbes d'apprentissage et le journal.
 
 ## 5.7 Séparation des responsabilités
 
 Garder ces composants indépendants :
-- dynamique de l'environnement ;
-- encodage état/action ;
-- politique/sélection d'action ;
-- mise à jour Q-learning ;
+- dynamique de l'environnement (`transition`, `ConveyorGridEnv`) ;
+- encodage état/action (`encode`, `decode`) ;
+- politique/sélection d'action (`epsilon-greedy`, `greedy_policy`, `random_policy`) ;
+- mise à jour Q-learning (`train_q`) ;
 - orchestration de l'entraînement ;
-- évaluation ;
+- évaluation (`run_policy`, `summarize`) ;
 - journalisation et visualisation.

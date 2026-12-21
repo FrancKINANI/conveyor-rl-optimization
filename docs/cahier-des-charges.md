@@ -7,7 +7,7 @@
 | **Étudiant** | [À compléter] |
 | **Enseignant** | [À compléter] |
 | **Établissement / formation** | [À compléter] |
-| **Version** | 0.1 — brouillon |
+| **Version** | 0.2 — brouillon |
 | **Date** | 2026-12-21 |
 | **Statut** | À valider avec l'enseignant |
 | **Date de rendu** | [À compléter] |
@@ -83,8 +83,8 @@ Concevoir, implémenter, tester et évaluer un agent de Q-learning tabulaire cap
 |---|---|---|
 | O-1 | Modéliser le MDP | La règle est applicable à tout couple `(état, action)` et rejoue le journal sans erreur |
 | O-2 | Implémenter l'environnement Gymnasium | Contrat `reset`/`step` respecté, déterministe sous graine |
-| O-3 | Entraîner le Q-learning | 2 configurations × 3 graines × 1 500 épisodes |
-| O-4 | Évaluer et comparer | 3 politiques × 2 scénarios × 3 graines × 100 épisodes, départs identiques |
+| O-3 | Entraîner le Q-learning sur la grille initiale | 2 stratégies d'exploration × 3 graines × 1 500 épisodes = 6 runs |
+| O-4 | Évaluer et comparer (principale + robustesse) | 3 politiques × 2 scénarios × 3 graines × 100 épisodes, départs identiques ; sur la variante, tables Q figées sans ré-entraînement |
 | O-5 | Interpréter | Un échec expliqué pas à pas ; effet de la variante relié à la règle |
 | O-6 | Contrôler le journal | Colonnes, plages, complétude, clé unique, rejeu conformes |
 | O-7 | Restituer et défendre | Rapport court + démonstration rejouable + mise à jour Q expliquée |
@@ -134,7 +134,7 @@ r4       A    .    B    .    .
 3. **Déplacement simple** : sinon (y compris entrer sur `A` avec un compteur positif, ou arriver sur `B`), l'agent se déplace normalement et le compteur est décrémenté (plancher 0).
 4. **Réussite** : si la position après transition est `D`, l'épisode se termine (`terminated = True`).
 
-**Encodage de l'état :** `etat = position × 3 + compteur`, soit 75 états (`0..74`), décodage `divmod(etat, 3)`.
+**Encodage de l'état :** `etat = position × 3 + compteur`, soit 75 valeurs encodées (`0..74`), décodage `divmod(etat, 3)`. La table Q directe est de forme **`75 × 4`** ; 9 lignes correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont jamais atteintes. Les 66 autres combinaisons portent sur des cases traversables, dont **27 seulement sont atteignables** depuis les départs en référence (22 en variante).
 
 ![Règle de transition d'un pas (step)](diagrammes/workflow-regle-transition.svg)
 
@@ -144,7 +144,7 @@ r4       A    .    B    .    .
 
 Seul le paramètre de reset change : après un transfert, le compteur est remis à **`1`** au lieu de `2`.
 
-Conséquence : depuis `S0`, après le transfert, un pas vers (4,1) fait retomber le compteur à `0` ; la seconde entrée sur `A` déclenche donc un nouveau transfert. `S0` devient insoluble. `S1` reste soluble car son chemin n'utilise pas `A`. Le taux de réussite global attendu sur la variante est donc d'environ **50 %**.
+Conséquence : depuis `S0`, après le transfert, un pas vers `(4,1)` fait retomber le compteur à `0` ; la seconde entrée sur `A` déclenche donc un nouveau transfert. La manœuvre en deux entrées sur `A` apprise sur la référence échoue alors en boucle `A → B`. **`S0` reste néanmoins soluble** grâce à un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. Une politique figée entraînée sur la référence n'exploite pas ce détour : en évaluation historique, elle réussit depuis `S1` et échoue depuis `S0`, d'où un taux global d'environ **50 %** avec un tirage uniforme des départs.
 
 ### 3.4 Fins d'épisode
 
@@ -160,12 +160,18 @@ Conséquence : depuis `S0`, après le transfert, un pas vers (4,1) fait retomber
 
 ### 3.5 Récompenses
 
-| Situation | Récompense du pas |
-|---|---:|
-| Pas normal | `−1` |
-| Pas bloqué | `−4` |
-| Réussite (pas terminal) | `+19` |
-| Échec défini par le sujet | `−21` — **non déclenché** : aucune condition d'échec n'est définie pour ce thème |
+L'énoncé (`H9`) définit des **composantes additives** : `−1` par action, `−3` supplémentaires pour un déplacement bloqué, `+20` supplémentaires en cas de réussite et `−20` supplémentaires si la règle du sujet provoque un échec. La configuration stocke ces composantes (`pas`, `bloque`, `reussite`, `echec`) et le code les additionne :
+
+```text
+r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec du sujet] × r_echec
+```
+
+| Situation | Calcul | Récompense effective du pas |
+|---|---|---:|
+| Pas normal | `−1` | `−1` |
+| Pas bloqué | `−1 + (−3)` | `−4` |
+| Réussite (pas terminal) | `−1 + 20` | `+19` |
+| Échec défini par le sujet | `−1 + (−20)` | `−21` — **non déclenché** : aucune condition d'échec n'est définie pour ce thème (`OQ-17`) |
 
 ### 3.6 Architecture du système
 
@@ -183,10 +189,10 @@ Conséquence : depuis `S0`, après le transfert, un pas vers (4,1) fait retomber
 
 ## 4. Modélisation MDP
 
-- **État** : `s = (position, compteur)` encodé en entier, 75 valeurs.
-- **Actions** : `A = {0: nord, 1: sud, 2: est, 3: ouest}`.
-- **Transition** : `P(s' | s, a)` déterministe, définie en §3.2.
-- **Récompense** : `R(s, a, s')`, définie en §3.5.
+- **État** : `s = (position, compteur)` encodé en entier, 75 valeurs encodées ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 66 combinaisons traversables, 27 états atteignables en référence).
+- **Actions** : `A = {0: nord, 1: sud, 2: est, 3: ouest}`, les 4 actions restent toujours sélectionnables (aucun masquage des actions bloquées).
+- **Transition** : `P(s' | s, a)` déterministe, définie en §3.2 ; table de vérité autour de `A` dans `docs/04-environment-specification.md` §4.4.
+- **Récompense** : `R(s, a, s')` additive, définie en §3.5.
 - **Facteur d'actualisation** : `γ = 0,95`.
 - **Retour** : `G = Σ γ^t r_(t+1)`.
 - **Objectif** : trouver une politique gloutonne `π(s) ∈ argmax_a Q(s, a)`.
@@ -210,19 +216,19 @@ Conséquence : depuis `S0`, après le transfert, un pas vers (4,1) fait retomber
 | FR-03 | Deux départs en (3,2) et (0,4). | `reset` peut tirer l'un ou l'autre ; `options` permet de forcer. |
 | FR-04 | `A` en (4,0), `B` en (4,2), dépôt en (3,0). | Coordonnées dans la config. |
 | FR-05 | Quatre actions : nord, sud, est, ouest. | `action_space = Discrete(4)`. |
-| FR-06 | État = `(position, compteur)` encodé en entier sur 75 valeurs. | `etat = position × 3 + compteur`, décodage bijectif. |
+| FR-06 | État = `(position, compteur)` encodé en entier sur 75 valeurs ; table Q directe `75 × 4`. | `etat = position × 3 + compteur`, décodage bijectif ; 9 lignes de murs jamais atteintes. |
 | FR-07 | Entrer sur `A` avec compteur 0 transfère vers `B` et remet le compteur à `reset` (`2`). | Transition testée ; `transferred = True`. |
 | FR-08 | Tout pas sans transfert décrémente le compteur (plancher 0), y compris un pas bloqué. | Tests de décrément. |
 | FR-09 | Entrer sur `A` avec compteur > 0 ne transfère pas et permet de traverser `A`. | Test de traversée puis réussite. |
 | FR-10 | API Gymnasium : `reset(seed, options)` et `step(action)` en 5-uplet. | Espaces, types et signature conformes. |
 | FR-11 | Action bloquée : position inchangée, pas consommé, récompense `−4`. | Test dédié. |
-| FR-12 | Récompenses : `−1` par pas, `−3` si bloqué, `+20` si réussite, `−20` si échec du sujet. | Barème centralisé dans la config. |
+| FR-12 | Récompenses additives : composantes `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec du sujet (effectif : `−1`, `−4`, `+19`, `−21` non déclenché). | Barème centralisé dans la config avec convention `additive` ; tests T6, T7, T9. |
 | FR-13 | Réussite → `terminated` ; 50 pas → `truncated` ; réussite au 50ᵉ pas → `terminated`. | Tests de fin d'épisode. |
-| FR-14 | Q-learning tabulaire `(75 × 4)`, `α = 0,10`, `γ = 0,95`, 1 500 épisodes, graines `11`, `22`, `33`. | Valeurs dans la config et le code. |
-| FR-15 | Exploration : ε fixe `0,20` et ε décroissant `1,00 → 0,05`. | Deux runs par graine ; calendrier documenté. |
+| FR-14 | Q-learning tabulaire `(75 × 4)` initialisé à zéro, `α = 0,10`, `γ = 0,95`, 1 500 épisodes, graines `11`, `22`, `33`. | Valeurs dans la config et le code. |
+| FR-15 | Exploration : ε fixe `0,20` et ε décroissant de `1,00` à `0,05` (interpolation linéaire, choix v1) ; départage aléatoire des égalités en entraînement. | Deux runs par graine ; calendrier documenté (`OQ-09`, `OQ-16` pour les choix v1). |
 | FR-16 | La mise à jour Q distingue `terminated` et `truncated`. | Test numérique des cibles. |
 | FR-17 | Évaluation : 3 politiques × 2 scénarios, 100 épisodes par politique et par graine, graines `101–200`, départs identiques, flux aléatoire séparé pour la baseline. | Protocole vérifié ; mêmes départs entre politiques. |
-| FR-18 | Variante : reset `2 → 1` uniquement ; réévaluation des 3 politiques avec le même protocole. | Config variante ; tables figées. |
+| FR-18 | Variante : reset `2 → 1` uniquement ; réévaluation des 3 politiques avec le même protocole, sans ré-entraînement ; solution toujours possible. | Config variante ; tables figées ; BFS 12/7 pas sur la variante. |
 | FR-19 | Métriques : taux de réussite, récompense cumulée moyenne, pas moyens parmi les réussites ; courbe et tableau par scénario. | Métriques calculées et affichées. |
 | FR-20 | Journal CSV : `run, episode, pas, etat, action, recompense, etat_suivant, termine, tronque` ; contrôles de plage, complétude, unicité, continuité, rejeu. | Tous les contrôles passent. |
 | FR-21 | Livrables : notebook exécutable, config JSON, CSV, courbe, bilan, dépendances et commande d'exécution. | Présents dans le dépôt et référencés. |
@@ -257,10 +263,10 @@ Conséquence : depuis `S0`, après le transfert, un pas vers (4,1) fait retomber
 
 ### 5.4 Hypothèses et points à confirmer
 
-- L'environnement est **déterministe** (confirmé par la règle de l'énoncé).
-- La condition d'échec qui déclencherait `−20` n'est pas définie pour ce thème → **à confirmer** avec l'enseignant.
-- La décroissance d'ε est **linéaire** entre `1,00` et `0,05` (interprétation retenue ; à confirmer si l'énoncé ne fixe que les bornes).
-- Le protocole impose de **réévaluer** les politiques figées sur la variante ; le ré-entraînement sur la variante est une **extension** distincte.
+- **Confirmé par le classeur** : grille 5×5, 3 murs, 2 départs, 4 actions, compteur `0..2`, récompenses additives `−1`/`−3`/`+20`/`−20`, limite de 50 pas, 1 500 épisodes, graines `11/22/33`, ε `0,20` et `1,00 → 0,05`, 100 épisodes d'évaluation avec graines `101–200`, variante reset `2 → 1`, réévaluation des politiques figées sur la variante.
+- **Choix de conception v1 à confirmer** : coordonnées de la carte, compteur initial `0`, tirage uniforme des départs, interpolation linéaire d'ε entre les bornes, départage `argmax` déterministe en évaluation (`OQ-05`, `OQ-09`, `OQ-11`, `OQ-16`).
+- La condition d'échec qui déclencherait `−20` n'est pas définie pour ce thème → **à confirmer** (`OQ-17`).
+- Le protocole impose de **réévaluer** les politiques figées sur la variante ; le ré-entraînement sur la variante est une **extension** distincte (`OQ-18`).
 - Identité, dates et pondérations du barème : **à compléter** (voir §10).
 
 ---
@@ -279,6 +285,8 @@ Conséquence : depuis `S0`, après le transfert, un pas vers (4,1) fait retomber
 | Diagrammes (SVG + HTML interactif) | SVG / HTML | `docs/diagrammes/` | Existe |
 | Cahier des charges | Markdown | `docs/cahier-des-charges.md` | Brouillon (ce document) |
 
+> **Statut des artefacts v1.** Les fichiers présents dans `conveyor-rl-optimization_v1/resultats/` et les chiffres associés sont **historiques** : ils n'ont pas été réexécutés depuis la réorganisation et restent à valider (tâche P4-08).
+
 ---
 
 ## 7. Critères d'évaluation (barème)
@@ -287,11 +295,11 @@ Le classeur de l'énoncé liste les critères suivants, sur un total de 20 :
 
 | # | Critère | Preuve attendue | Statut |
 |---|---|---|---|
-| 1 | Modélisation des états, des actions et des récompenses | `docs/03-problem-formalization.md`, config, tests | Fait (v1) |
-| 2 | Environnement Gymnasium et règle spécifique | Notebook §3–4, tests de transition | Fait (v1) |
-| 3 | Entraînement Q-learning et exploration | Notebook §5, `docs/05-learning-agent.md` | Fait (v1) |
-| 4 | Évaluation, comparaison et interprétation | Notebook §6, `docs/06-experimental-protocol.md`, rapport | Fait (v1) |
-| 5 | Contrôles et journal des transitions | Notebook §7, CSV contrôlé | Fait (v1) |
+| 1 | Modélisation des états, des actions et des récompenses | `docs/03-problem-formalization.md`, config, tests | Fait (v1) — à valider |
+| 2 | Environnement Gymnasium et règle spécifique | Notebook §3–4, tests de transition | Fait (v1) — à valider |
+| 3 | Entraînement Q-learning et exploration | Notebook §5, `docs/05-learning-agent.md` | Fait (v1) — à valider |
+| 4 | Évaluation, comparaison et interprétation | Notebook §6, `docs/06-experimental-protocol.md`, rapport | Fait (v1) — à valider ; résultats historiques |
+| 5 | Contrôles et journal des transitions | Notebook §7, CSV contrôlé | Fait (v1) — à valider |
 | 6 | Démonstration et explications | `docs/08-report-and-defense.md`, soutenance | À faire |
 | | **Total /20** | Pondérations : **[À compléter]** | |
 
@@ -301,8 +309,8 @@ Le classeur de l'énoncé liste les critères suivants, sur un total de 20 :
 
 | Phase | Contenu | Échéance | Statut |
 |---|---|---|---|
-| P0 — Vérification de l'énoncé | Résoudre les questions ouvertes, transcrire les valeurs | [À compléter] | En cours |
-| P1 — Gel de la spécification | MDP, grille, récompenses, contrats, ADR | [À compléter] | En cours |
+| P0 — Vérification de l'énoncé | Résoudre les questions ouvertes, transcrire les valeurs | [À compléter] | Fait — points OQ-05/09/16/17/18 à confirmer |
+| P1 — Gel de la spécification | MDP, grille, récompenses, contrats, ADR | [À compléter] | Fait (documentation) — à valider |
 | P2 — Environnement | Implémentation + tests (Porte A) | [À compléter] | Fait (v1) — à valider |
 | P3 — Agent Q-learning | Implémentation + tests (Porte B) | [À compléter] | Fait (v1) — à valider |
 | P4 — Expériences | Runs, évaluation, CSV, courbe, analyse (Porte C) | [À compléter] | Fait (v1) — à valider |
@@ -315,25 +323,37 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 
 ## 9. Suivi et gouvernance
 
-- **Questions ouvertes** : `docs/open-questions.md` (`OQ-01` à `OQ-15`).
+- **Questions ouvertes** : `docs/open-questions.md` (`OQ-01` à `OQ-18`).
 - **Traçabilité** : `docs/traceability-matrix.md`.
 - **Décisions d'architecture** : `adr/ADR-001` à `ADR-005`.
 - **Plan et tâches** : `plan.md`, `tasks.md`.
-- **Diagrammes** : `docs/diagrammes/README.md` (sources Archify, SVG et HTML interactif).
+- **Diagrammes** : `docs/diagrammes/README.md` (SVG et HTML interactif ; sources Archify locales non versionnées).
 - **Points de revue avec l'enseignant** : [À compléter — fréquence, format, canal].
 
 ---
 
 ## 10. Éléments à compléter
 
+**Valeurs confirmées dans le classeur (`subject.xlsx`) :**
+
+- [x] Grille 5×5, exactement 3 murs, 2 départs (`H7`) ; 4 actions nord/sud/est/ouest (`H7`).
+- [x] Compteur `0..2`, transfert `A → B` si compteur `0`, reset à `2` puis décrément à chaque pas sans transfert (`C2`, `D2`, `E2`) ; variante reset `2 → 1` (`F2`).
+- [x] Récompenses additives `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec du sujet (`H9`) ; action bloquée garde la position et consomme un pas (`H10`).
+- [x] Limite de 50 actions en troncature (`H10`) ; 1 500 épisodes par configuration et par graine, graines `11/22/33`, `α = 0,10`, `γ = 0,95`, ε fixe `0,20` et ε `1,00 → 0,05` (`H14`).
+- [x] 100 épisodes par politique et par graine d'entraînement, graines d'évaluation `101–200`, mêmes départs, flux aléatoires séparés (`H15`).
+- [x] Variante réévaluée avec le même protocole, solution toujours possible (`H16`).
+- [x] Colonnes du journal CSV et contrôles de plages, champs manquants et unicité (`H20`).
+
+**Points encore à confirmer ou compléter :**
+
 - [ ] Identité de l'étudiant, de l'enseignant et de l'établissement.
 - [ ] Dates de rendu et de soutenance.
-- [ ] Pondération détaillée du barème sur 20.
-- [ ] Condition d'échec éventuelle déclenchant la pénalité `−20`.
-- [ ] Confirmation des valeurs reprises du classeur : coordonnées, récompenses, limite de 50 pas, décroissance d'ε, 100 épisodes d'évaluation, graines.
+- [ ] Pondération détaillée du barème sur 20 (les 6 critères sont listés dans le classeur, sans poids visibles).
+- [ ] Condition d'échec éventuelle déclenchant la pénalité `−20` (`OQ-17`).
+- [ ] Choix de conception v1 : coordonnées de la carte, compteur initial `0`, tirage uniforme des départs, interpolation linéaire d'ε, départage `argmax` en évaluation (`OQ-05`, `OQ-09`, `OQ-11`, `OQ-16`).
 - [ ] Format et longueur attendus du rapport.
 - [ ] Modalités de la démonstration orale.
-- [ ] Décision sur l'extension « ré-entraînement sur la variante ».
+- [ ] Décision sur l'extension « ré-entraînement sur la variante » (`OQ-18`).
 - [ ] Politique de diffusion / licence du dépôt.
 
 ---
@@ -356,11 +376,11 @@ r4       A    .    B    .    .
 | Paramètre | Valeur |
 |---|---|
 | Taille de grille | 5 × 5 |
-| États encodés | 75 |
-| Actions | 4 |
-| Compteur | `0..2`, initial `0` |
+| États encodés | 75 valeurs ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 27 états atteignables en référence, 22 en variante) |
+| Actions | 4, toujours sélectionnables (aucun masquage) |
+| Compteur | `0..2`, initial `0` (choix v1) |
 | Reset après transfert | `2` (référence) / `1` (variante) |
-| Récompenses | `−1`, `−3`, `+20`, `−20` |
+| Récompenses additives | Composantes `−1`, `−3`, `+20`, `−20` ; effectif `−1` normal, `−4` bloqué, `+19` réussite, `−21` échec non déclenché |
 | Limite d'épisode | 50 pas (troncature) |
 | `α` / `γ` | `0,10` / `0,95` |
 | Épisodes d'entraînement | 1 500 |

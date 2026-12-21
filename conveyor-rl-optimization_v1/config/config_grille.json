@@ -54,7 +54,8 @@
     "pas": -1,
     "bloque": -3,
     "reussite": 20,
-    "echec": -20
+    "echec": -20,
+    "convention": "additive"
   },
   "episode": {
     "max_pas": 50

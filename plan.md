@@ -2,7 +2,7 @@
 
 **Projet :** conveyor-rl-optimization
 **Objet :** ordonnancer la vérification de l'énoncé, la conception, l'implémentation, l'expérimentation et la restitution.
-**Statut :** plan initial, aligné sur la baseline documentaire.
+**Statut :** plan aligné sur la spécification réconciliée avec le classeur `subject.xlsx` ; réexécution du prototype v1 et rapport restant à faire.
 **Date :** 2026-12-21
 
 ---
@@ -20,7 +20,7 @@
 
 | Phase | Objectif | Entrées | Sorties | Critère de sortie |
 |---|---|---|---|---|
-| **P0 — Vérification de l'énoncé** | Résoudre les questions ouvertes `OQ-01` à `OQ-15` | `subject.xlsx`, `open-questions.md` | Registre mis à jour, valeurs transcrites | Tous les `OQ` bloquants résolus |
+| **P0 — Vérification de l'énoncé** | Résoudre les questions ouvertes `OQ-01` à `OQ-18` | `subject.xlsx`, `open-questions.md` | Registre mis à jour, valeurs transcrites et sourcées | Tous les `OQ` bloquants résolus ; choix de conception signalés |
 | **P1 — Gel de la spécification** | MDP, grille, récompenses, contrats et ADR cohérents | Sorties P0 | `02-requirements`, `03-problem-formalization`, `04-environment-specification`, `config_grille.json` | Aucun « à déterminer » dans la spec |
 | **P2 — Environnement** | Implémenter et tester la dynamique | Spec gelée | Module environnement + tests | Porte A franchie |
 | **P3 — Agent Q-learning** | Implémenter et tester l'apprentissage | Environnement validé | Module agent + tests | Porte B franchie |
@@ -28,7 +28,7 @@
 | **P5 — Rapport et soutenance** | Restituer et démontrer | Résultats validés | Rapport, démonstration, réponses aux questions | Porte D franchie |
 | **P6 — Relecture et rendu** | Vérifier la conformité finale | Tous les livrables | Dépôt propre et vérifié | Checklist de rendu complète |
 
-> **Remarque sur le prototype v1.** `conveyor-rl-optimization_v1/` existe déjà et couvre une partie de P2 à P4. Il doit être **audité contre la spécification gelée** en P1 avant d'être considéré comme validé. Les tâches correspondantes sont marquées « Fait (v1) — à valider » dans `tasks.md`.
+> **Remarque sur le prototype v1.** `conveyor-rl-optimization_v1/` existe déjà et couvre une partie de P2 à P4. Ses règles ont été réconciliées avec le classeur et la spécification (récompense additive, 75 × 4, actions bloquées, protocole principale/robustesse), mais il doit encore être **réexécuté de bout en bout** (P4-08) et complété par des tests unitaires autonomes avant d'être considéré comme validé. Les tâches correspondantes sont marquées « Fait (v1) — à valider » dans `tasks.md` ; ses résultats restent historiques.
 
 ---
 
@@ -98,8 +98,8 @@ Trois chaînes bloquent tout le reste :
 
 | ID | Risque | Parade |
 |---|---|---|
-| R-1 | Valeurs de l'énoncé mal transcrites | P0 : relire le classeur, tracer chaque valeur dans `open-questions.md` |
-| R-2 | Confusion terminaison / troncature | Test dédié, ADR-001, revue de la cible TD |
+| R-1 | Valeurs de l'énoncé mal transcrites | P0 : relire le classeur, tracer chaque valeur (source + preuve) dans `open-questions.md` |
+| R-2 | Confusion terminaison / troncature | Tests T8/T9, distinction documentée (`docs/03` §3.7, `docs/04` §4.5), rejeu du journal |
 | R-3 | Départs différents entre politiques | `reset(seed)` identique, contrôle systématique |
 | R-4 | Surinterprétation de 3 graines | Limites explicites dans le rapport, pas de test inférentiel |
 | R-5 | Documentation désynchronisée du code | Matrice de traçabilité mise à jour à chaque changement |

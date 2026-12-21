@@ -9,20 +9,20 @@ Les schémas et diagrammes sont produits avec **Archify** (profil de qualité `s
 
 | Diagramme | Type Archify | Contenu | Fichiers |
 |---|---|---|---|
-| Architecture du système | `architecture` | Configuration JSON, harnais expérimental, agent Q-learning, environnement Gymnasium et artefacts | [SVG](architecture-systeme-rl.svg) · [HTML](architecture-systeme-rl.html) · [source](../../.archify/architecture-architecture-systeme-rl-20261221-221337/candidate.json) |
-| Règle de transition d'un pas (`step`) | `workflow` | Ordre des tests (blocage, transfert `A → B`, déplacement), récompenses et issues de fin d'épisode | [SVG](workflow-regle-transition.svg) · [HTML](workflow-regle-transition.html) · [source](../../.archify/workflow-workflow-regle-transition-20261221-221337/candidate.json) |
-| Pipeline expérimental | `dataflow` | Configuration → entraînement → politiques → évaluation → métriques, journal CSV et courbe | [SVG](dataflow-pipeline-experimental.svg) · [HTML](dataflow-pipeline-experimental.html) · [source](../../.archify/dataflow-dataflow-pipeline-experimental-20261221-221337/candidate.json) |
-| Cycle de vie d'un épisode | `lifecycle` | `reset`, pas en cours, réussite (`terminated`) et troncature (`truncated`) | [SVG](lifecycle-episode.svg) · [HTML](lifecycle-episode.html) · [source](../../.archify/lifecycle-lifecycle-episode-20261221-221337/candidate.json) |
+| Architecture du système | `architecture` | Configuration JSON, harnais expérimental, agent Q-learning, environnement Gymnasium et artefacts | [SVG](architecture-systeme-rl.svg) · [HTML](architecture-systeme-rl.html) |
+| Règle de transition d'un pas (`step`) | `workflow` | Ordre des tests (blocage, transfert `A → B`, déplacement), récompenses additives et issues de fin d'épisode | [SVG](workflow-regle-transition.svg) · [HTML](workflow-regle-transition.html) |
+| Pipeline expérimental | `dataflow` | Configuration → entraînement → politiques → évaluation → métriques, journal CSV et courbe ; la variante réévalue sans réentraîner | [SVG](dataflow-pipeline-experimental.svg) · [HTML](dataflow-pipeline-experimental.html) |
+| Cycle de vie d'un épisode | `lifecycle` | `reset`, pas en cours, réussite (`terminated`), troncature (`truncated`) et effet réel de la variante | [SVG](lifecycle-episode.svg) · [HTML](lifecycle-episode.html) |
 
 ## Sources et vérification
 
-Les candidats Archify déclarent leurs sources sur `conveyor-rl-optimization_v1/projet_convoyeur_rl.ipynb` et `conveyor-rl-optimization_v1/config/config_grille.json`, épinglées sur la révision `1ae17da0655d2efd80b556127a81be77b068575f`.
+Les candidats Archify (`.archify/`) sont des sources de travail **locales et non versionnées** ; ils déclarent leurs sources sur `conveyor-rl-optimization_v1/projet_convoyeur_rl.ipynb` et `conveyor-rl-optimization_v1/config/config_grille.json`.
 
 Les contrôles automatisés Archify (`validate`, `deliver`, `check`, `browser-check`) passent pour les quatre diagrammes. Les SVG exportés (thème clair) ont été contrôlés visuellement : lisibilité des libellés, sens des flèches et absence de troncature.
 
 ## Régénération
 
-Depuis la racine du dépôt, avec Chrome ou Chromium accessible :
+Les candidats étant locaux, la régénération suppose de disposer d'Archify et des dossiers `.archify/<type>-<slug>-<horodatage>/candidate.json`. Depuis la racine du dépôt, avec Chrome ou Chromium accessible :
 
 ```bash
 export ARCHIFY_CHROME=/chemin/vers/chrome
@@ -35,4 +35,4 @@ node <archify>/bin/export-svg.mjs \
   docs/diagrammes/workflow-regle-transition.svg light
 ```
 
-Remplacer le type, le dossier `.archify/...` et le nom du fichier pour les autres diagrammes. Les sources doivent être réépinglées sur le nouveau commit si le notebook ou la configuration change.
+Remplacer le type, le dossier `.archify/...` et le nom du fichier pour les autres diagrammes. Réépingler les candidats sur la révision courante si le notebook ou la configuration change.

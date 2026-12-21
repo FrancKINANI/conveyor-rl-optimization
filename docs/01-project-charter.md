@@ -14,7 +14,7 @@ Le projet comporte deux variantes de convoyeur :
 - Référence : après un transfert réussi, régler le compteur de temporisation à `2`.
 - Variante : après un transfert réussi, régler le compteur de temporisation à `1`.
 
-L'agent doit être évalué face à une politique aléatoire, et les résultats doivent être comparés entre variantes et stratégies d'exploration.
+Le protocole distingue trois temps : (1) l'**expérience principale** entraîne les deux stratégies d'exploration (`ε` fixe et `ε` décroissant) sur la configuration initiale (`reset = 2`) et les compare à une politique aléatoire ; (2) l'**expérience de robustesse** réévalue les tables Q figées et la baseline sur la variante (`reset = 1`), sans ré-entraînement ; (3) un **ré-entraînement sur la variante** constitue une extension complémentaire optionnelle, distincte du protocole requis.
 
 ## 1.3 Pourquoi ce problème a de la valeur
 
@@ -33,20 +33,21 @@ Il s'agit d'un modèle volontairement simplifié de routage autour d'une ressour
 - Implémenter l'environnement indépendamment de l'algorithme d'apprentissage.
 - Vérifier les règles de transition par des tests unitaires déterministes.
 - Implémenter le Q-learning tabulaire et la sélection d'action epsilon-greedy.
-- Comparer l'entraînement à epsilon fixe et à epsilon décroissant.
-- Comparer les deux variantes de temporisation.
+- Comparer l'entraînement à epsilon fixe et à epsilon décroissant sur la configuration initiale.
+- Réévaluer les politiques figées sur la variante de temporisation (robustesse), sans ré-entraînement.
 - Évaluer face à une baseline aléatoire à l'aide de métriques communes.
+- Documenter explicitement la convention additive des récompenses et le traitement des actions bloquées.
 - Expliquer la politique apprise, ses limites et les preuves expérimentales.
 
 ## 1.5 Périmètre
 
 ### Dans le périmètre
 - Grille discrète 5 × 5.
-- Exactement trois murs, sous réserve de confirmation dans l'énoncé.
+- Exactement trois murs (`subject.xlsx`, `H7`).
 - Deux cases de départ possibles.
-- Cases spéciales `A`, `B` et dépôt `G`.
-- Quatre actions cardinales.
-- État de temporisation du convoyeur.
+- Cases spéciales `A`, `B` et dépôt `D`.
+- Quatre actions cardinales, toujours sélectionnables (les actions bloquées sont exécutées avec pénalité, pas masquées).
+- État de temporisation du convoyeur (`0..2`), table Q directe `75 × 4`.
 - Table de Q-learning.
 - Calendriers epsilon fixe et décroissant.
 - Baseline aléatoire.

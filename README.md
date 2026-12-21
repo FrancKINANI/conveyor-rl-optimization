@@ -31,9 +31,13 @@ r4       A    .    B    .    .
 3. Entrer sur `A` avec un compteur **strictement positif** ne transfère pas : l'agent peut alors traverser `A`.
 4. Atteindre `D` termine l'épisode avec succès. Atteindre **50 pas** sans réussite produit une **troncature**.
 
+**Actions bloquées.** Les quatre actions restent toujours disponibles, y compris lorsqu'elles visent un mur ou le bord de la grille : aucune action n'est masquée. Une action bloquée laisse la position inchangée, décrémente le compteur (plancher `0`), consomme un pas et reçoit la pénalité de blocage.
+
+**Convention de récompense (additive).** L'énoncé attribue `−1` par action, `−3` supplémentaires pour un déplacement bloqué, `+20` supplémentaires en cas de réussite et `−20` supplémentaires en cas d'échec défini par le sujet. La configuration stocke ces **composantes** (`recompenses.pas`, `bloque`, `reussite`, `echec`) et le code les additionne. Valeurs effectives : `−1` pour un pas normal, `−4` pour un pas bloqué (`−1 − 3`), `+19` pour un pas de réussite (`−1 + 20`). Aucune condition d'échec n'étant définie par le sujet, la composante `−20` n'est jamais appliquée.
+
 Le départ `S0` est enfermé dans une poche dont la seule sortie est `B`. La solution consiste à **entrer deux fois sur `A`** : une première fois pour déclencher le transfert et armer le compteur, une seconde fois pendant que le compteur est encore positif pour franchir `A` et rejoindre le dépôt.
 
-**Variante.** Après transfert, le compteur est remis à `1` au lieu de `2`. Depuis `S0`, il retombe à `0` avant la seconde entrée sur `A` : `S0` devient **insoluble**, tandis que `S1` reste soluble. Le taux de réussite global attendu tombe donc autour de **50 %**.
+**Variante.** Après transfert, le compteur est remis à `1` au lieu de `2`. La manœuvre en deux entrées sur `A` apprise en référence ne fonctionne plus : depuis `S0`, le compteur retombe à `0` avant la seconde entrée sur `A`, ce qui déclenche un nouveau transfert en boucle. `S0` reste cependant **soluble** par un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. Une politique figée entraînée sur la référence n'exploite pas ce détour : en évaluation historique, elle réussit depuis `S1` mais échoue depuis `S0`, d'où un taux global d'environ 50 % avec un tirage uniforme des départs.
 
 ---
 
@@ -41,22 +45,24 @@ Le départ `S0` est enfermé dans une poche dont la seule sortie est `B`. La sol
 
 | Élément | Valeur |
 |---|---|
-| Environnement | Grille 5×5, 3 murs, 2 départs, cases `A`, `B`, `D` |
-| État | `(position, compteur)` encodé en entier — `etat = position × 3 + compteur`, 75 états |
-| Actions | 4 : nord, sud, est, ouest |
-| Récompenses | `−1` par pas, `−3` si déplacement bloqué, `+20` si réussite, `−20` si échec du sujet (non déclenché ici) |
+| Environnement | Grille 5×5, 3 murs, 2 départs, cases `A`, `B`, `D` — carte v1 conforme aux contraintes de l'énoncé (trajets optimaux de 6 et 7 pas en référence, 12 et 7 en variante) |
+| État | `(position, compteur)` encodé en entier — `etat = position × 3 + compteur` (0..74) ; table Q directe **75 × 4**, dont 9 lignes de murs jamais atteintes (66 combinaisons sur cases traversables, dont 27 atteignables depuis les départs en référence et 22 en variante) |
+| Actions | 4 : nord, sud, est, ouest — toutes sélectionnables, aucune exclusion des actions bloquées |
+| Récompenses (composantes additives) | `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec du sujet. Effectif : `−1` normal, `−4` bloqué, `+19` réussite ; `−20` non déclenché |
 | Fin d'épisode | Réussite → `terminated` ; 50 pas → `truncated` |
 | Algorithme | Q-learning tabulaire, `α = 0,10`, `γ = 0,95` |
 | Exploration | ε fixe `0,20` **et** ε décroissant `1,00 → 0,05` |
-| Entraînement | 1 500 épisodes × 3 graines (`11`, `22`, `33`) × 2 configurations |
+| Entraînement | 1 500 épisodes × 3 graines (`11`, `22`, `33`) × 2 configurations d'exploration (sur la grille initiale uniquement) |
 | Évaluation | 3 politiques × 2 scénarios × 3 graines × 100 épisodes, graines `101–200` |
 | Variante | Compteur remis à `1` après transfert (au lieu de `2`) |
 
 ---
 
-## Résultats de référence (prototype v1)
+## Résultats historiques du prototype v1 (non revalidés)
 
-Évaluation gloutonne (ε = 0), 3 graines d'entraînement × 100 épisodes, moyenne ± écart-type.
+> **Statut : résultats historiques.** Ces chiffres proviennent de l'exécution d'origine du prototype v1 et n'ont pas été réexécutés ni audités depuis la réorganisation. **Aucun résultat n'est considéré comme validé à ce stade.** Ils seront remplacés par les résultats de la réexécution complète (tâche P4-08).
+
+Évaluation gloutonne (ε = 0), 3 graines d'entraînement × 100 épisodes, moyenne ± écart-type. Expérience principale : politiques entraînées sur la grille initiale (`reset = 2`) ; expérience de robustesse : mêmes tables Q figées réévaluées sur la variante (`reset = 1`), sans ré-entraînement.
 
 | Scénario | Politique | Taux de réussite | Récompense moy. | Pas moy. (réussites) |
 |---|---|---:|---:|---:|
@@ -67,15 +73,15 @@ Le départ `S0` est enfermé dans une poche dont la seule sortie est `B`. La sol
 | Variante (`reset = 1`) | Q ε décroissant | 0,49 ± 0,00 | −19,13 | 7,00 |
 | Variante (`reset = 1`) | Aléatoire | 0,09 ± 0,02 | −107,6 | 33,5 |
 
-**Lecture.** Les deux configurations d'exploration convergent vers la même politique optimale ; elles diffèrent par la vitesse d'apprentissage. Sur la variante, `S0` chute à 0 % et `S1` reste à 100 % : la variante ne supprime pas toute solution, elle en restreint le domaine.
+**Lecture.** Les deux configurations d'exploration convergent vers la même politique optimale ; elles diffèrent par la vitesse d'apprentissage. En robustesse, sur la variante, la politique figée échoue depuis `S0` (0 %) et réussit depuis `S1` (100 %) : la solution existe toujours pour `S0` (détour de 12 pas), mais la politique apprise sur la référence n'a pas appris ce détour et boucle sur `A → B`.
 
-> Résultats du prototype v1, non réexécutés après la réorganisation du dépôt. Ils doivent être régénérés après toute modification du code ou de la configuration.
+**Extension complémentaire (hors protocole requis, historique v1).** Le notebook §8.3 ré-entraîne la configuration « ε décroissant » directement sur la variante (`reset = 1`) : réussite 100 %, récompense moyenne `+10,45`, `9,55` pas. Cette expérience est distincte de l'expérience de robustesse sans ré-entraînement et n'est pas incluse dans le tableau principal.
 
 ---
 
 ## Diagrammes
 
-Les schémas du projet sont produits avec **Archify** ; les versions interactives et les sources sont listées dans [`docs/diagrammes/README.md`](docs/diagrammes/README.md).
+Les schémas du projet sont produits avec **Archify** ; les versions interactives sont listées dans [`docs/diagrammes/README.md`](docs/diagrammes/README.md). Les sources locales Archify (`.archify/`) ne sont pas versionnées.
 
 **Architecture du système d'apprentissage**
 
@@ -179,11 +185,12 @@ Durée observée : environ 1 minute sur CPU. Le notebook écrit :
 
 ## Protocole expérimental (résumé)
 
-- **Entraînement** : 2 configurations d'exploration × 3 graines × 1 500 épisodes ; `α = 0,10`, `γ = 0,95`, table Q `(75 × 4)` initialisée à zéro.
+- **Expérience principale — entraînement sur la configuration initiale (`reset = 2`)** : 2 configurations d'exploration (ε fixe `0,20` ; ε décroissant linéaire `1,00 → 0,05`) × 3 graines (`11`, `22`, `33`) × 1 500 épisodes, soit **6 runs d'entraînement** ; `α = 0,10`, `γ = 0,95`, table Q `(75 × 4)` initialisée à zéro. L'évaluation compare les deux politiques gloutonnes et la baseline aléatoire sur 100 épisodes par politique et par graine, graines `101–200`, départs identiques.
+- **Expérience de robustesse — réévaluation sur la variante (`reset = 1`)** : seul le paramètre de reset change (`2 → 1`). Les **mêmes tables Q figées** et la baseline sont réévaluées avec le même protocole (100 épisodes, graines `101–200`, mêmes départs), **sans ré-entraînement**. C'est cette évaluation qui alimente la ligne « Variante » du tableau principal.
+- **Expérience complémentaire (hors protocole requis)** : ré-entraînement éventuel sur la variante, présent dans le notebook v1 (§8.3), pour vérifier que la variante reste apprenable. Il ne modifie pas la comparaison principale.
 - **Mise à jour Q** : distinction explicite entre `terminated` (pas de bootstrap) et `truncated` (bootstrap sur l'état suivant).
-- **Évaluation** : tables Q figées, politiques gloutonnes (ε = 0) comparées à un agent aléatoire ; 100 épisodes par politique et par graine d'entraînement ; graines d'évaluation `101–200` ; départs identiques pour toutes les politiques ; flux d'actions séparé pour l'agent aléatoire.
+- **Baseline aléatoire** : choix uniforme parmi les 4 actions avec un flux d'actions séparé (`default_rng(10000 + graine_entraînement)`), mêmes départs et mêmes graines d'évaluation que les agents appris.
 - **Métriques** : taux de réussite, récompense cumulée moyenne, nombre moyen de pas parmi les réussites.
-- **Variante** : seul le paramètre de reset change (`2 → 1`) ; les politiques figées sont réévaluées sans ré-entraînement. Le ré-entraînement sur la variante est une extension séparée.
 - **Journal** : 9 colonnes (`run`, `episode`, `pas`, `etat`, `action`, `recompense`, `etat_suivant`, `termine`, `tronque`) ; contrôles de plage, complétude, unicité de `(run, episode, pas)`, continuité et rejeu de la règle.
 
 ---
@@ -204,9 +211,10 @@ Durée observée : environ 1 minute sur CPU. Le notebook écrit :
 
 - Modèle volontairement simplifié : gridworld déterministe, pas un système de contrôle industriel.
 - Trois graines d'entraînement seulement : pas d'inférence statistique forte.
-- La condition d'échec à `−20` n'est pas définie par l'énoncé pour ce thème ; elle n'est jamais déclenchée.
+- La condition d'échec à `−20` n'est pas définie par l'énoncé pour ce thème ; elle n'est jamais déclenchée et reste à confirmer avec l'enseignant.
+- Les coordonnées de la carte, le compteur initial `0`, le tirage uniforme des départs et l'interpolation linéaire d'ε sont des **choix de conception** du prototype v1, pas des valeurs imposées par le classeur.
 - Les politiques apprises sont spécifiques à cette carte et à cet encodage.
-- Le prototype v1 n'a pas été réexécuté lors de la réorganisation (dépendances non installées dans l'environnement de rangement).
+- Le prototype v1 n'a pas été réexécuté lors de la réorganisation (dépendances non installées dans l'environnement de rangement) ; ses résultats restent historiques.
 
 ---
 

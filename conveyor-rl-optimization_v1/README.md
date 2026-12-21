@@ -2,7 +2,7 @@
 
 Prototype exécutable du projet : **Q-learning tabulaire** sur un **gridworld Gymnasium 5×5** avec règle de convoyeur à transfert différé.
 
-> **Statut :** prototype historique, antérieur au gel de la spécification. Il doit être audité contre le classeur `../docs/sujet/subject.xlsx` et la spécification (`../docs/`, `../plan.md`, `../tasks.md`) avant d'être considéré comme validé.
+> **Statut :** prototype historique. Ses règles ont été confrontées au classeur `../docs/sujet/subject.xlsx` et à la spécification (`../docs/`, `../plan.md`, `../tasks.md`), mais il n'a pas été réexécuté depuis la réorganisation : ses résultats restent **historiques et non validés** tant que la tâche P4-08 n'a pas été réalisée.
 
 ---
 
@@ -77,9 +77,17 @@ Le notebook crée si besoin `config/` et `resultats/`, puis écrit :
 
 ---
 
-## Résultats de référence (v1)
+## Règles et conventions implémentées
 
-Évaluation gloutonne (ε = 0), 3 graines d'entraînement × 100 épisodes, moyenne ± écart-type.
+- **État** : `etat = position × 3 + compteur` (75 valeurs) ; table Q directe `75 × 4`, dont 9 lignes de murs jamais atteintes (66 combinaisons traversables, 27 atteignables depuis les départs en référence, 22 en variante).
+- **Actions** : les 4 actions restent toujours sélectionnables ; une action bloquée garde la position, décrémente le compteur (plancher `0`), consomme un pas et reçoit `−4`.
+- **Récompenses additives** : la configuration stocke les composantes `pas = −1`, `bloque = −3`, `reussite = +20`, `echec = −20` et le code les additionne (`r = pas + bloque si bloqué + reussite si dépôt atteint`). Effectif : `−1` normal, `−1 + (−3) = −4` bloqué, `−1 + 20 = +19` réussite. La composante `−20` n'est jamais déclenchée, aucune condition d'échec n'étant définie par le sujet.
+
+## Résultats historiques (v1 — non revalidés)
+
+> Ces chiffres proviennent de l'exécution d'origine du prototype v1 et n'ont pas été réexécutés ni audités depuis la réorganisation. **Aucun résultat n'est validé à ce stade.**
+
+Évaluation gloutonne (ε = 0), 3 graines d'entraînement × 100 épisodes, moyenne ± écart-type. Expérience principale : entraînement sur la grille initiale (`reset = 2`). Expérience de robustesse : mêmes tables Q figées réévaluées sur la variante (`reset = 1`), sans ré-entraînement.
 
 | Scénario | Politique | Taux de réussite | Récompense moy. | Pas moy. (réussites) |
 |---|---|---:|---:|---:|
@@ -90,7 +98,9 @@ Le notebook crée si besoin `config/` et `resultats/`, puis écrit :
 | Variante (reset = 1) | Q ε décroissant | 0,49 ± 0,00 | −19,13 | 7,00 |
 | Variante (reset = 1) | Aléatoire | 0,09 ± 0,02 | −107,6 | 33,5 |
 
-**Lecture.** Les deux configurations apprennent la même politique optimale ; elles diffèrent par la vitesse d'apprentissage. Sur la variante, le départ 0 devient insoluble (0 %) tandis que le départ 1 reste à 100 % : la variante restreint le domaine des états initiaux solubles.
+**Lecture.** Les deux configurations d'exploration apprennent la même politique optimale ; elles diffèrent par la vitesse d'apprentissage. Sur la variante, la politique figée échoue depuis le départ 0 (0 %) et réussit depuis le départ 1 (100 %). Le départ 0 reste pourtant **soluble** sur la variante par un détour de 12 pas qui contourne `A` (BFS) : la politique apprise sur la référence n'a pas appris ce détour et boucle sur `A → B`.
+
+**Extension complémentaire (hors protocole requis).** Le notebook §8.3 ré-entraîne la configuration « ε décroissant » directement sur la variante (`reset = 1`) : réussite 100 %, récompense moyenne `+10,45`, `9,55` pas (résultats historiques v1). Cette expérience est distincte de l'expérience de robustesse sans ré-entraînement.
 
 > Ces chiffres doivent être **régénérés** après toute modification du code, de la configuration ou de l'énoncé.
 
@@ -98,6 +108,6 @@ Le notebook crée si besoin `config/` et `resultats/`, puis écrit :
 
 ## Points à auditer
 
-- Valeurs de l'énoncé (coordonnées, récompenses, temporisation, limite de 50 pas, décroissance ε, nombre d'épisodes d'évaluation) : voir `../docs/open-questions.md`.
+- Valeurs de l'énoncé : règles et paramètres transcris dans `../docs/open-questions.md` ; restent à confirmer avec l'enseignant le compteur initial `0`, l'interpolation linéaire d'ε, le départage `argmax` en évaluation, la condition d'échec `−20` et le maintien de l'extension de ré-entraînement.
 - Alignement avec la spécification et la matrice de traçabilité : voir `../docs/traceability-matrix.md`.
 - Répartition des tâches et jalons : voir `../tasks.md` et `../plan.md`.

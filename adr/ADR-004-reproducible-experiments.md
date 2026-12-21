@@ -9,7 +9,7 @@ L'exploration, le départage, la sélection du départ et les actions de la base
 
 ## Décision
 
-Utiliser les graines `11`, `22` et `33` pour des runs indépendants, comme spécifié dans les notes de l'énoncé. Utiliser des objets générateurs explicites et enregistrer la graine et la configuration de chaque run.
+Utiliser les graines d'entraînement `11`, `22` et `33` pour des runs indépendants, comme spécifié dans `subject.xlsx` (`H14`), et les graines d'évaluation `101` à `200` (`H15`) pour les 100 épisodes d'évaluation par politique et par graine d'entraînement. Utiliser des objets générateurs explicites et séparés par usage (environnement, actions de l'agent, actions de la baseline aléatoire) et enregistrer la graine et la configuration de chaque run.
 
 ## Conséquences
 

@@ -1,7 +1,7 @@
 # Tâches
 
 **Projet :** conveyor-rl-optimization
-**Statut :** liste de travail initiale
+**Statut :** spécification réconciliée avec `subject.xlsx` (2026-12-21) ; réexécution du prototype et rapport restant à faire
 **Date :** 2026-12-21
 
 **Légende**
@@ -17,13 +17,13 @@
 
 | ID | Tâche | Dépend de | Priorité | Statut | Preuve / critère |
 |---|---|---|---|---|---|
-| P0-01 | Rouvrir `subject.xlsx` et transcrire grille, murs, départs, `A`, `B`, dépôt (`OQ-01`) | — | P0 | À faire | Valeurs reportées dans la config et la spec |
-| P0-02 | Transcrire les récompenses : pas, bloqué, réussite, échec (`OQ-02`, `OQ-03`, `OQ-04`) | — | P0 | À faire | Table de récompenses exacte dans la spec |
-| P0-03 | Transcrire temporisation initiale, reset, ordre des événements, décrément sur blocage (`OQ-05` à `OQ-08`) | — | P0 | À faire | Règle de transition sans ambiguïté |
-| P0-04 | Transcrire décroissance epsilon, nombre d'épisodes d'éval, sélection du départ, limite 50 pas, contrainte 6–16, actions invalides, déterminisme (`OQ-09` à `OQ-15`) | — | P0 | À faire | Valeurs et règles dans le protocole |
-| P0-05 | Mettre à jour `docs/open-questions.md` : statut et décision pour chaque `OQ` | P0-01..04 | P0 | À faire | Aucun `OQ` bloquant ouvert |
-| P0-06 | Auditer le prototype v1 contre la spec transcrite et lister les écarts | P0-01..04 | P0 | À faire | Liste d'écarts dans `tasks.md` ou une note |
-| P0-07 | Geler la spécification (supprimer les « à déterminer ») | P0-05, P0-06 | P0 | À faire | Docs 02–04 sans TBD |
+| P0-01 | Rouvrir `subject.xlsx` et transcrire grille, murs, départs, `A`, `B`, dépôt (`OQ-01`) | — | P0 | Fait | Classeur lu (zip/XML) ; contraintes `H7` transcrites, coordonnées choisies et documentées dans `docs/04` et `open-questions.md` |
+| P0-02 | Transcrire les récompenses : pas, bloqué, réussite, échec (`OQ-02`, `OQ-03`, `OQ-04`) | — | P0 | Fait | `H9` : convention additive `−1`, `−3`, `+20`, `−20` ; valeurs effectives et formule dans `docs/02` §2.3, `docs/03` §3.6, config avec `convention: additive` |
+| P0-03 | Transcrire temporisation initiale, reset, ordre des événements, décrément sur blocage (`OQ-05` à `OQ-08`) | — | P0 | Fait | `C2`, `D2`, `E2`, `F2`, `H10` transcrits ; table de vérité `docs/04` §4.4 ; compteur initial `0` signalé comme choix v1 (`OQ-05`) |
+| P0-04 | Transcrire décroissance epsilon, nombre d'épisodes d'éval, sélection du départ, limite 50 pas, contrainte 6–16, actions invalides, déterminisme (`OQ-09` à `OQ-15`) | — | P0 | Fait | `H7`–`H16` transcrits ; interpolation linéaire, tirage uniforme des départs et départage en évaluation signalés comme choix v1 (`OQ-09`, `OQ-11`, `OQ-16`) |
+| P0-05 | Mettre à jour `docs/open-questions.md` : statut, source et preuve pour chaque `OQ` | P0-01..04 | P0 | Fait | `OQ-01` à `OQ-18` renseignées ; seuls des choix de conception restent à confirmer (non bloquants pour l'audit) |
+| P0-06 | Auditer le prototype v1 contre la spec transcrite et lister les écarts | P0-01..04 | P0 | Fait | Audit réalisé : récompense additive confirmée et explicite, table 75×4, 4 actions sans masquage, protocole principale/robustesse/extension ; écarts de doc corrigés ; réserve : `−20` non déclenché, tests unitaires autonomes à compléter |
+| P0-07 | Geler la spécification (supprimer les « à déterminer ») | P0-05, P0-06 | P0 | Fait | Docs 02–04 : règles confirmées sourcées (`subject.xlsx`) et choix de conception v1 distingués ; seuls points ouverts listés dans `open-questions.md` |
 
 ---
 
@@ -32,10 +32,10 @@
 | ID | Tâche | Dépend de | Priorité | Statut | Preuve / critère |
 |---|---|---|---|---|---|
 | P1-01 | Finaliser le MDP : états, actions, transition, récompense, `gamma`, fins d'épisode | P0-07 | P0 | Fait (v1) — à valider | `docs/03-problem-formalization.md` cohérent |
-| P1-02 | Finaliser `config_grille.json` : grille, cases, récompenses, limites, hyperparamètres | P0-07 | P0 | À faire | JSON valide et relu |
+| P1-02 | Finaliser `config_grille.json` : grille, cases, récompenses, limites, hyperparamètres | P0-07 | P0 | Fait | JSON valide, relu ; `recompenses.convention = "additive"` ajouté (sans changement de comportement) |
 | P1-03 | Valider les contrats `reset`/`step` et les cas limites | P0-07 | P0 | Fait (v1) — à valider | `docs/04-environment-specification.md` |
-| P1-04 | Mettre à jour les ADR si une décision change | P0-07 | P1 | À faire | `adr/ADR-001` à `005` à jour |
-| P1-05 | Mettre à jour la matrice de traçabilité | P1-01..04 | P1 | À faire | `docs/traceability-matrix.md` complet |
+| P1-04 | Mettre à jour les ADR si une décision change | P0-07 | P1 | Fait | `ADR-002` (75×4, 66/27 atteignables, 4 actions), `ADR-003` (ε, départage, 4 actions), `ADR-004` (graines 11/22/33 et 101–200) mis à jour |
+| P1-05 | Mettre à jour la matrice de traçabilité | P1-01..04 | P1 | Fait | `docs/traceability-matrix.md` relié exigence → conception → preuve concrète (cellule/T) et tests restant à écrire |
 | P1-06 | Produire les diagrammes Archify (architecture, règle de transition, pipeline, cycle de vie) | P1-01, P1-03 | P1 | Fait | `docs/diagrammes/` ; sources épinglées et contrôles Archify passés |
 
 ---
@@ -47,9 +47,9 @@
 | P2-01 | Implémenter la fonction de transition pure (blocage, transfert, décrément) | P1-01 | P0 | Fait (v1) — à valider | Fonction sans effet de bord |
 | P2-02 | Implémenter la classe Gymnasium : espaces, `reset`, `step`, `info` | P2-01 | P0 | Fait (v1) — à valider | API conforme |
 | P2-03 | Implémenter le rendu textuel | P2-02 | P2 | Fait (v1) — à valider | Grille lisible avec légende |
-| P2-04 | Tests de transition : entrée A à compteur 0/1/2, décrément, blocage | P2-01 | P0 | À faire | Tests déterministes passer |
-| P2-05 | Tests de fin d'épisode : réussite, réussite au 50ᵉ pas, troncature, contrat Gymnasium | P2-02 | P0 | À faire | `terminated`/`truncated` corrects |
-| P2-06 | Tests de configuration : 5×5, 3 murs, 2 départs, solubilité en 6–16 pas | P1-02 | P0 | À faire | Contrôles de config passer |
+| P2-04 | Tests de transition : entrée A à compteur 0/1/2, décrément, blocage | P2-01 | P0 | En cours | Contrôles T1–T7 existants dans le notebook (v1) ; à compléter : décrément lors d'un pas bloqué avec `c > 0`, quatre bords, test unitaire autonome |
+| P2-05 | Tests de fin d'épisode : réussite, réussite au 50ᵉ pas, troncature, contrat Gymnasium | P2-02 | P0 | Fait (v1) — à valider | T8, T9 (cellule 8) et `check_env` (cellule 6) ; à rejouer après réexécution P4-08 |
+| P2-06 | Tests de configuration : 5×5, 3 murs, 2 départs, solubilité en 6–16 pas | P1-02 | P0 | Fait (v1) — à valider | Assertions cellule 2, BFS et bornes 6–16 (cellule 4, 6/7 et 12/7 pas) ; compléter test de bornes des coordonnées |
 | P2-07 | Valider la Porte A | P2-04..06 | P0 | À faire | Tous les tests environnement passent |
 
 ---
@@ -77,7 +77,7 @@
 | P4-03 | Calculer les métriques : taux de réussite, récompense moyenne, pas moyens parmi réussites | P4-02 | P0 | Fait (v1) — à valider | Tableau par scénario |
 | P4-04 | Produire la courbe d'apprentissage et le tableau comparatif | P4-01 | P0 | Fait (v1) — à valider | `resultats/courbe_apprentissage.png` + tableau |
 | P4-05 | Expliquer un échec pas à pas (trajectoire annotée) | P4-02 | P1 | Fait (v1) — à revoir | Trajectoire commentée |
-| P4-06 | Interpréter l'effet de la variante et vérifier la solubilité (`reset 2 → 1`) | P4-02 | P0 | Fait (v1) — à revoir | Analyse par départ (0 % vs 100 %) |
+| P4-06 | Interpréter l'effet de la variante et vérifier la solubilité (`reset 2 → 1`) | P4-02 | P0 | Fait (v1) — à revoir | BFS 12/7 pas : les deux départs restent solubles ; politique figée échoue depuis S0 (0 %) et réussit depuis S1 (100 %) |
 | P4-07 | Produire et contrôler le journal de transitions CSV : colonnes, plages, complétude, clé unique, rejeu | P4-01 | P0 | Fait (v1) — à contrôler | `resultats/journal_transitions.csv` ; tous les contrôles passent |
 | P4-08 | Réexécuter tout le notebook et comparer aux résultats de référence | P4-01..07 | P0 | À faire | Résultats identiques sous mêmes graines |
 | P4-09 | Valider la Porte C | P4-08 | P0 | À faire | Runs complets et logs présents |
@@ -109,6 +109,6 @@
 
 ## Prochaines actions immédiates
 
-1. **P0-01 à P0-04** : rouvrir `docs/sujet/subject.xlsx` et transcrire toutes les valeurs.
-2. **P0-05 et P0-06** : mettre à jour `open-questions.md` et auditer le prototype v1.
-3. **P0-07** : geler la spécification avant toute nouvelle implémentation.
+1. **P2-04 / P3-06** : écrire les tests unitaires manquants (décrément sur blocage, bords, init/update Q, troncature numérique, reproductibilité).
+2. **P4-08** : installer les dépendances et réexécuter le notebook de bout en bout ; remplacer les résultats historiques par des résultats validés.
+3. **P5-01 / P5-02** : rédiger le rapport court et préparer la démonstration ; confirmer avec l'enseignant les choix v1 (`OQ-05`, `OQ-09`, `OQ-16`, `OQ-17`, `OQ-18`).
