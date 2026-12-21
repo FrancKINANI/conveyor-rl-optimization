@@ -1,71 +1,71 @@
-# 2. Requirements Specification
+# 2. Spécification des exigences
 
-## 2.1 Requirement labels
+## 2.1 Étiquettes des exigences
 
-- **ASSIGNMENT**: requirement reported from the professor's assignment and to be checked against the original workbook.
-- **AGREED**: design choice discussed and accepted during project preparation.
-- **TBD**: must be resolved from the original assignment or by an explicit documented design decision.
+- **ÉNONCÉ** : exigence rapportée depuis l'énoncé du professeur et à vérifier dans le classeur d'origine.
+- **CONVENU** : choix de conception discuté et accepté lors de la préparation du projet.
+- **À DÉTERMINER** : doit être résolu à partir de l'énoncé d'origine ou par une décision de conception explicite et documentée.
 
-## 2.2 Functional requirements
+## 2.2 Exigences fonctionnelles
 
-| ID | Requirement | Source / status |
+| ID | Exigence | Source / statut |
 |---|---|---|
-| FR-01 | Represent a 5 × 5 grid. | ASSIGNMENT |
-| FR-02 | Place exactly three wall cells. | ASSIGNMENT; coordinates TBD |
-| FR-03 | Support two possible starting cells. | ASSIGNMENT; coordinates TBD |
-| FR-04 | Represent conveyor entry cell `A`, transfer destination `B`, and goal/depot `G`. | ASSIGNMENT; coordinates TBD |
-| FR-05 | Expose four cardinal actions: north, south, east, west. | ASSIGNMENT |
-| FR-06 | Track the conveyor cooldown as part of the environment state. | AGREED / required by problem dynamics |
-| FR-07 | Trigger an automatic transfer from `A` to `B` only when the cooldown is zero, subject to confirmation of event ordering. | AGREED interpretation; verify |
-| FR-08 | Decrement a positive cooldown after a step that does not cause a transfer. | Reported assignment rule; verify exact ordering |
-| FR-09 | Reload cooldown to `2` after a transfer in the baseline environment. | ASSIGNMENT |
-| FR-10 | Support a variant that reloads cooldown to `1`. | ASSIGNMENT |
-| FR-11 | Implement environment reset and one-step transition interfaces. | Engineering requirement |
-| FR-12 | Implement tabular Q-learning. | ASSIGNMENT |
-| FR-13 | Compare fixed epsilon `0.20` and decaying epsilon from `1.00` to `0.05`. | ASSIGNMENT |
-| FR-14 | Compare against a random-action baseline. | ASSIGNMENT |
-| FR-15 | Support 1,500 training episodes per run. | ASSIGNMENT |
-| FR-16 | Support seeds `11`, `22`, and `33`. | ASSIGNMENT |
-| FR-17 | Evaluate success rate, mean cumulative reward, and mean steps among successful episodes. | ASSIGNMENT |
-| FR-18 | Enforce an episode cap of 50 steps as truncation, if confirmed by the workbook. | ASSIGNMENT memory; verify |
-| FR-19 | Export episode-level data to CSV and produce a learning curve. | ASSIGNMENT deliverable |
-| FR-20 | Demonstrate at least one trajectory and one Q-value update. | ASSIGNMENT deliverable |
+| FR-01 | Représenter une grille 5 × 5. | ÉNONCÉ |
+| FR-02 | Placer exactement trois cases de mur. | ÉNONCÉ ; coordonnées à déterminer |
+| FR-03 | Prendre en charge deux cases de départ possibles. | ÉNONCÉ ; coordonnées à déterminer |
+| FR-04 | Représenter la case d'entrée du convoyeur `A`, la destination de transfert `B` et la cible/dépôt `G`. | ÉNONCÉ ; coordonnées à déterminer |
+| FR-05 | Exposer quatre actions cardinales : nord, sud, est, ouest. | ÉNONCÉ |
+| FR-06 | Suivre la temporisation du convoyeur comme partie de l'état de l'environnement. | CONVENU / requis par la dynamique du problème |
+| FR-07 | Déclencher un transfert automatique de `A` vers `B` uniquement lorsque la temporisation est nulle, sous réserve de confirmation de l'ordre des événements. | Interprétation CONVENUE ; à vérifier |
+| FR-08 | Décrémenter une temporisation positive après un pas qui ne provoque pas de transfert. | Règle de l'énoncé rapportée ; vérifier l'ordre exact |
+| FR-09 | Recharger la temporisation à `2` après un transfert dans l'environnement de référence. | ÉNONCÉ |
+| FR-10 | Prendre en charge une variante qui recharge la temporisation à `1`. | ÉNONCÉ |
+| FR-11 | Implémenter les interfaces de reset et de transition d'un pas de l'environnement. | Exigence d'ingénierie |
+| FR-12 | Implémenter le Q-learning tabulaire. | ÉNONCÉ |
+| FR-13 | Comparer epsilon fixe `0,20` et epsilon décroissant de `1,00` à `0,05`. | ÉNONCÉ |
+| FR-14 | Comparer à une baseline à actions aléatoires. | ÉNONCÉ |
+| FR-15 | Prendre en charge 1 500 épisodes d'entraînement par run. | ÉNONCÉ |
+| FR-16 | Prendre en charge les graines `11`, `22` et `33`. | ÉNONCÉ |
+| FR-17 | Évaluer le taux de réussite, la récompense cumulée moyenne et le nombre moyen de pas parmi les épisodes réussis. | ÉNONCÉ |
+| FR-18 | Imposer une limite d'épisode de 50 pas comme troncature, si confirmé par le classeur. | Mémoire de l'énoncé ; à vérifier |
+| FR-19 | Exporter les données par épisode au format CSV et produire une courbe d'apprentissage. | Livrable de l'énoncé |
+| FR-20 | Démontrer au moins une trajectoire et une mise à jour de valeur Q. | Livrable de l'énoncé |
 
-## 2.3 Reward requirements
+## 2.3 Exigences de récompense
 
-The student recalls that a non-terminal movement receives `-1`. This is consistent with the stated objective of preferring shorter successful routes.
+L'étudiant se souvient qu'un déplacement non terminal reçoit `-1`. Cela est cohérent avec l'objectif annoncé de préférer les trajets réussis plus courts.
 
-The exact goal reward, any wall/boundary penalty, and whether special transitions have additional rewards are **TBD** and must be read from the workbook. Do not silently invent these values.
+La récompense exacte pour atteindre le dépôt, toute pénalité de mur/bord et l'existence éventuelle de récompenses supplémentaires pour les transitions spéciales sont **à déterminer** et doivent être lues dans le classeur. Ne pas inventer silencieusement ces valeurs.
 
-The implementation must centralize reward values in one configuration object rather than scatter numeric literals through the code.
+L'implémentation doit centraliser les valeurs de récompense dans un objet de configuration unique plutôt que de disperser des littéraux numériques dans le code.
 
-## 2.4 Non-functional requirements
+## 2.4 Exigences non fonctionnelles
 
-| ID | Requirement |
+| ID | Exigence |
 |---|---|
-| NFR-01 | Deterministic environment transitions for a fixed state and action, unless the assignment explicitly specifies stochasticity. |
-| NFR-02 | Reproducible random-number generation using explicit per-run seeds. |
-| NFR-03 | Environment logic must be independent from Q-learning logic. |
-| NFR-04 | Transition rules must be unit-tested before training. |
-| NFR-05 | Training and evaluation must be separate procedures. |
-| NFR-06 | Evaluation of a learned policy must use greedy action selection (`epsilon = 0`) unless the assignment specifies otherwise. |
-| NFR-07 | Every experiment must record configuration, seed and metrics. |
-| NFR-08 | Code and documentation must distinguish terminal success/failure from time-limit truncation. |
-| NFR-09 | Grid coordinates and rules must be configurable rather than hard-coded in multiple modules. |
-| NFR-10 | Conclusions must be supported by measured results. |
+| NFR-01 | Transitions d'environnement déterministes pour un état et une action fixés, sauf si l'énoncé spécifie explicitement une stochasticité. |
+| NFR-02 | Génération de nombres aléatoires reproductible à l'aide de graines explicites par run. |
+| NFR-03 | La logique de l'environnement doit être indépendante de la logique de Q-learning. |
+| NFR-04 | Les règles de transition doivent être testées unitairement avant l'entraînement. |
+| NFR-05 | L'entraînement et l'évaluation doivent être des procédures séparées. |
+| NFR-06 | L'évaluation d'une politique apprise doit utiliser une sélection d'action gloutonne (`epsilon = 0`) sauf si l'énoncé spécifie autre chose. |
+| NFR-07 | Chaque expérience doit enregistrer la configuration, la graine et les métriques. |
+| NFR-08 | Le code et la documentation doivent distinguer la terminaison (succès/échec) de la troncature par limite de temps. |
+| NFR-09 | Les coordonnées de la grille et les règles doivent être configurables plutôt que codées en dur dans plusieurs modules. |
+| NFR-10 | Les conclusions doivent être étayées par des résultats mesurés. |
 
-## 2.5 Deliverables checklist
+## 2.5 Liste de contrôle des livrables
 
-- [ ] Executable Python implementation or notebook.
-- [ ] Explicit grid configuration.
-- [ ] Environment implementation and tests.
-- [ ] Q-learning implementation.
-- [ ] Fixed-epsilon and decaying-epsilon agents.
-- [ ] Random baseline.
-- [ ] CSV example / experiment logs.
-- [ ] Learning curve.
-- [ ] Comparative results for both conveyor variants.
-- [ ] Written analysis.
-- [ ] Example trajectory.
-- [ ] Worked Q-learning update.
-- [ ] Oral explanation of design decisions and limitations.
+- [ ] Implémentation Python ou notebook exécutable.
+- [ ] Configuration explicite de la grille.
+- [ ] Implémentation et tests de l'environnement.
+- [ ] Implémentation du Q-learning.
+- [ ] Agents à epsilon fixe et à epsilon décroissant.
+- [ ] Baseline aléatoire.
+- [ ] Exemple de CSV / journaux d'expériences.
+- [ ] Courbe d'apprentissage.
+- [ ] Résultats comparatifs pour les deux variantes de convoyeur.
+- [ ] Analyse écrite.
+- [ ] Exemple de trajectoire.
+- [ ] Mise à jour Q calculée à la main.
+- [ ] Explication orale des décisions de conception et des limites.

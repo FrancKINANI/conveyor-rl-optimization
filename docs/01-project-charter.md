@@ -1,74 +1,74 @@
-# 1. Project Charter
+# 1. Charte de projet
 
-## 1.1 Context
+## 1.1 Contexte
 
-The project models a robot moving in a bounded grid-world. The robot must reach a depot. A special cell `A` can trigger an automatic transfer to cell `B`, but only when a conveyor cooldown counter indicates that the transfer mechanism is available.
+Le projet modélise un robot se déplaçant dans un gridworld borné. Le robot doit atteindre un dépôt. Une case spéciale `A` peut déclencher un transfert automatique vers la case `B`, mais uniquement lorsque le compteur de temporisation du convoyeur indique que le mécanisme de transfert est disponible.
 
-This small environment is useful for studying sequential decision-making under state-dependent transitions. A transfer may shorten a route in one situation and make it worse in another. The agent must learn a policy that accounts for both its location and the conveyor state.
+Ce petit environnement est utile pour étudier la prise de décision séquentielle sous des transitions dépendantes de l'état. Un transfert peut raccourcir un trajet dans une situation et le dégrader dans une autre. L'agent doit apprendre une politique qui tient compte à la fois de sa position et de l'état du convoyeur.
 
-## 1.2 Problem statement
+## 1.2 Énoncé du problème
 
-Design, implement, test and evaluate a tabular Q-learning agent that navigates a 5 × 5 grid containing obstacles, two possible start positions, a depot and a delayed conveyor transfer mechanism.
+Concevoir, implémenter, tester et évaluer un agent de Q-learning tabulaire qui navigue dans une grille 5 × 5 contenant des obstacles, deux positions de départ possibles, un dépôt et un mécanisme de transfert par convoyeur à temporisation.
 
-The project includes two conveyor variants:
-- Baseline: after a successful transfer, set the cooldown counter to `2`.
-- Variant: after a successful transfer, set the cooldown counter to `1`.
+Le projet comporte deux variantes de convoyeur :
+- Référence : après un transfert réussi, régler le compteur de temporisation à `2`.
+- Variante : après un transfert réussi, régler le compteur de temporisation à `1`.
 
-The agent must be evaluated against a random policy and the results compared across variants and exploration strategies.
+L'agent doit être évalué face à une politique aléatoire, et les résultats doivent être comparés entre variantes et stratégies d'exploration.
 
-## 1.3 Why this problem has value
+## 1.3 Pourquoi ce problème a de la valeur
 
-The educational value is not merely finding a path. It is learning a policy in an environment where:
-- the same physical position can correspond to different decision situations;
-- an action can trigger an automatic state transition;
-- a resource has a cooldown / availability state;
-- locally attractive actions can have poor long-term consequences;
-- the quality of a policy must be measured over repeated, controlled experiments.
+La valeur pédagogique ne réside pas seulement dans la recherche d'un chemin. Elle consiste à apprendre une politique dans un environnement où :
+- une même position physique peut correspondre à des situations de décision différentes ;
+- une action peut déclencher une transition d'état automatique ;
+- une ressource possède un état de disponibilité / temporisation ;
+- des actions localement attractives peuvent avoir de mauvaises conséquences à long terme ;
+- la qualité d'une politique doit être mesurée par des expériences répétées et contrôlées.
 
-This is a deliberately simplified model of routing around a resource with limited availability. It is not a validated industrial control system and must not be presented as one.
+Il s'agit d'un modèle volontairement simplifié de routage autour d'une ressource à disponibilité limitée. Ce n'est pas un système de contrôle industriel validé et il ne doit pas être présenté comme tel.
 
-## 1.4 Objectives
+## 1.4 Objectifs
 
-- Translate the assignment into an explicit MDP.
-- Implement the environment independently of the learning algorithm.
-- Verify transition rules with deterministic unit tests.
-- Implement tabular Q-learning and epsilon-greedy action selection.
-- Compare fixed-epsilon and decaying-epsilon training.
-- Compare the two cooldown variants.
-- Evaluate against a random baseline using common metrics.
-- Explain the learned policy, limitations and experimental evidence.
+- Traduire l'énoncé en un MDP explicite.
+- Implémenter l'environnement indépendamment de l'algorithme d'apprentissage.
+- Vérifier les règles de transition par des tests unitaires déterministes.
+- Implémenter le Q-learning tabulaire et la sélection d'action epsilon-greedy.
+- Comparer l'entraînement à epsilon fixe et à epsilon décroissant.
+- Comparer les deux variantes de temporisation.
+- Évaluer face à une baseline aléatoire à l'aide de métriques communes.
+- Expliquer la politique apprise, ses limites et les preuves expérimentales.
 
-## 1.5 Scope
+## 1.5 Périmètre
 
-### In scope
-- 5 × 5 discrete grid.
-- Exactly three walls, subject to confirmation against the assignment.
-- Two possible start cells.
-- Special cells `A`, `B`, and depot `G`.
-- Four cardinal actions.
-- Conveyor cooldown state.
-- Q-learning table.
-- Fixed and decaying epsilon schedules.
-- Random baseline.
-- Reproducible runs using the required seeds.
-- Metrics, CSV logs, plots and written analysis.
+### Dans le périmètre
+- Grille discrète 5 × 5.
+- Exactement trois murs, sous réserve de confirmation dans l'énoncé.
+- Deux cases de départ possibles.
+- Cases spéciales `A`, `B` et dépôt `G`.
+- Quatre actions cardinales.
+- État de temporisation du convoyeur.
+- Table de Q-learning.
+- Calendriers epsilon fixe et décroissant.
+- Baseline aléatoire.
+- Runs reproductibles avec les graines demandées.
+- Métriques, journaux CSV, graphiques et analyse écrite.
 
-### Out of scope unless the assignment explicitly requires it
-- Physical robot or conveyor hardware.
-- Real-time control or safety certification.
-- Deep Q-Networks or neural policies.
-- Multi-robot coordination.
-- Stochastic conveyor failures.
-- Generalization to arbitrary warehouse layouts.
-- Claims of industrial readiness.
+### Hors périmètre, sauf si l'énoncé l'exige explicitement
+- Robot ou convoyeur physique.
+- Contrôle temps réel ou certification de sûreté.
+- Deep Q-Networks ou politiques neuronales.
+- Coordination multi-robots.
+- Pannes stochastiques du convoyeur.
+- Généralisation à des agencements d'entrepôt arbitraires.
+- Revendications de maturité industrielle.
 
-## 1.6 Success criteria
+## 1.6 Critères de réussite
 
-The project is successful when:
-1. Every assignment requirement has a traceable implementation or documented reason for exclusion.
-2. Environment transition tests pass, including edge cases around `A`, cooldown values and walls.
-3. Q-learning runs for the required episode count and hyperparameters.
-4. Runs are reproducible under the same seed and software setup.
-5. The random baseline and learned policies are evaluated under the same protocol.
-6. Results include per-seed values and aggregate statistics.
-7. The report explains both successful behaviour and failure cases without overclaiming.
+Le projet est réussi lorsque :
+1. Chaque exigence de l'énoncé possède une implémentation traçable ou une raison documentée d'exclusion.
+2. Les tests de transition de l'environnement passent, y compris les cas limites autour de `A`, des valeurs de temporisation et des murs.
+3. Le Q-learning tourne pour le nombre d'épisodes et les hyperparamètres demandés.
+4. Les runs sont reproductibles avec la même graine et le même environnement logiciel.
+5. La baseline aléatoire et les politiques apprises sont évaluées selon le même protocole.
+6. Les résultats incluent les valeurs par graine et les statistiques agrégées.
+7. Le rapport explique à la fois les comportements réussis et les cas d'échec sans surestimer les conclusions.

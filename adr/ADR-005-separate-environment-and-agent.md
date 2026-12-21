@@ -1,19 +1,19 @@
-# ADR-005: Separate Environment Dynamics from the Learning Agent
+# ADR-005 : Séparer la dynamique de l'environnement de l'agent apprenant
 
-- **Status:** Accepted
-- **Date:** 2026-12-21
+- **Statut :** Accepté
+- **Date :** 2026-12-21
 
-## Context
+## Contexte
 
-The environment defines what physically happens after an action. The agent defines how actions are selected and how Q-values are updated. Mixing these responsibilities makes debugging and scientific validation difficult.
+L'environnement définit ce qui se passe physiquement après une action. L'agent définit comment les actions sont sélectionnées et comment les valeurs Q sont mises à jour. Mélanger ces responsabilités rend le débogage et la validation scientifique difficiles.
 
-## Decision
+## Décision
 
-Implement the grid/conveyor environment as an independent component. Keep Q-learning, policies, training, evaluation and logging in separate modules.
+Implémenter l'environnement grille/convoyeur comme un composant indépendant. Garder le Q-learning, les politiques, l'entraînement, l'évaluation et la journalisation dans des modules séparés.
 
-## Consequences
+## Conséquences
 
-- Environment rules can be tested without training.
-- Multiple agents can use the same environment.
-- The random baseline and Q-learning agent can be compared fairly.
-- Transition bugs can be isolated from learning bugs.
+- Les règles de l'environnement peuvent être testées sans entraînement.
+- Plusieurs agents peuvent utiliser le même environnement.
+- La baseline aléatoire et l'agent Q-learning peuvent être comparés équitablement.
+- Les bugs de transition peuvent être isolés des bugs d'apprentissage.

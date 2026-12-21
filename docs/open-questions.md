@@ -1,25 +1,25 @@
-# Open Questions and Verification Register
+# Questions ouvertes et registre de vérification
 
-This register prevents assumptions from silently becoming requirements. Resolve each item by checking the original assignment workbook or recording an explicit, justified design decision.
+Ce registre empêche des hypothèses de devenir silencieusement des exigences. Résoudre chaque point en vérifiant le classeur d'énoncé original ou en consignant une décision de conception explicite et justifiée.
 
-| ID | Question | Current status | Required action |
+| ID | Question | Statut actuel | Action requise |
 |---|---|---|---|
-| OQ-01 | Exact coordinates of the three walls, two starts, `A`, `B`, and depot | Not specified in current documentation | Re-open workbook; if free choice, design and validate map |
-| OQ-02 | Exact reward for reaching the depot | Unknown | Transcribe exact value |
-| OQ-03 | Is every non-goal movement rewarded `-1`? | Student recalls `-1` | Verify wording and exceptions |
-| OQ-04 | Penalty/reward for attempting to move into a wall or outside the grid | Unknown | Verify |
-| OQ-05 | Initial cooldown at episode reset | Unknown | Verify |
-| OQ-06 | Exact event ordering when entering `A` with cooldown `1` | Prior interpretation: test cooldown before decrement; no transfer, then decrement to zero | Verify explicitly |
-| OQ-07 | Does a successful transfer count as one movement/step or a separate step? | Working interpretation: one agent action/step; transfer is automatic within transition | Verify |
-| OQ-08 | Does cooldown decrement on a blocked movement? | Unknown | Verify |
-| OQ-09 | Exact epsilon decay formula | Endpoints known (1.00 to 0.05); schedule unknown | Verify or document chosen schedule |
-| OQ-10 | Exact evaluation episode count | Unknown | Verify |
-| OQ-11 | Are starts selected randomly, alternated, or evaluated separately? | Unknown | Verify |
-| OQ-12 | Is 50 steps an episode truncation limit? | Reported in prior project notes | Verify |
-| OQ-13 | Meaning of the 6–16 step route constraint | Reported as route-length requirement | Verify whether shortest path, selected path or all starts |
-| OQ-14 | Are invalid actions excluded or executed as blocked moves with penalty? | Design proposal: preserve all four actions and encode the specified blocked-move rule; earlier discussion considered masking | Decide from assignment |
-| OQ-15 | Is the environment deterministic? | Working assumption: yes | Verify |
+| OQ-01 | Coordonnées exactes des trois murs, des deux départs, de `A`, `B` et du dépôt | Non spécifiées dans la documentation actuelle | Rouvrir le classeur ; si le choix est libre, concevoir et valider la carte |
+| OQ-02 | Récompense exacte pour atteindre le dépôt | Inconnue | Transcrire la valeur exacte |
+| OQ-03 | Chaque déplacement non terminal est-il récompensé `-1` ? | L'étudiant se souvient de `-1` | Vérifier la formulation et les exceptions |
+| OQ-04 | Pénalité/récompense pour une tentative de déplacement dans un mur ou hors de la grille | Inconnue | Vérifier |
+| OQ-05 | Temporisation initiale au reset de l'épisode | Inconnue | Vérifier |
+| OQ-06 | Ordre exact des événements lors de l'entrée sur `A` avec temporisation `1` | Interprétation antérieure : tester la temporisation avant décrément ; pas de transfert, puis décrément à zéro | Vérifier explicitement |
+| OQ-07 | Un transfert réussi compte-t-il comme un déplacement/pas ou comme un pas séparé ? | Interprétation de travail : une action/pas de l'agent ; le transfert est automatique dans la transition | Vérifier |
+| OQ-08 | La temporisation se décrémente-t-elle lors d'un déplacement bloqué ? | Inconnu | Vérifier |
+| OQ-09 | Formule exacte de décroissance d'epsilon | Bornes connues (1,00 à 0,05) ; calendrier inconnu | Vérifier ou documenter le calendrier choisi |
+| OQ-10 | Nombre exact d'épisodes d'évaluation | Inconnu | Vérifier |
+| OQ-11 | Les départs sont-ils sélectionnés aléatoirement, alternés ou évalués séparément ? | Inconnu | Vérifier |
+| OQ-12 | La limite de 50 pas est-elle une limite de troncature d'épisode ? | Rapporté dans les notes antérieures du projet | Vérifier |
+| OQ-13 | Signification de la contrainte de trajet de 6–16 pas | Rapportée comme exigence de longueur de trajet | Vérifier s'il s'agit du plus court chemin, du chemin choisi ou de tous les départs |
+| OQ-14 | Les actions invalides sont-elles exclues ou exécutées comme déplacements bloqués avec pénalité ? | Proposition de conception : conserver les quatre actions et encoder la règle de déplacement bloqué spécifiée ; une discussion antérieure envisageait le masquage | Décider à partir de l'énoncé |
+| OQ-15 | L'environnement est-il déterministe ? | Hypothèse de travail : oui | Vérifier |
 
-## Freeze criteria
+## Critères de gel
 
-Do not freeze the environment specification or implement final transition logic until OQ-02 through OQ-08 and OQ-12 through OQ-14 are resolved. Map coordinates can be chosen only after all structural and path-length constraints are understood.
+Ne pas figer la spécification de l'environnement ni implémenter la logique de transition finale tant que OQ-02 à OQ-08 et OQ-12 à OQ-14 ne sont pas résolues. Les coordonnées de la carte ne peuvent être choisies qu'après compréhension de toutes les contraintes structurelles et de longueur de trajet.

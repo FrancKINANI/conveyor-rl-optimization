@@ -1,27 +1,27 @@
-# ADR-001: Use Tabular Q-Learning
+# ADR-001 : Utiliser le Q-learning tabulaire
 
-- **Status:** Accepted (assignment constraint)
-- **Date:** 2026-12-21
+- **Statut :** Accepté (contrainte de l'énoncé)
+- **Date :** 2026-12-21
 
-## Context
+## Contexte
 
-The assignment explicitly requires Q-learning. The environment is a small discrete grid with a compact state representation and four actions.
+L'énoncé impose explicitement le Q-learning. L'environnement est un petit gridworld discret avec une représentation d'état compacte et quatre actions.
 
-## Decision
+## Décision
 
-Implement tabular Q-learning with a Q-table.
+Implémenter le Q-learning tabulaire avec une table Q.
 
-## Consequences
+## Conséquences
 
-Positive:
-- Directly inspectable values.
-- Small memory footprint.
-- Straightforward hand calculations and debugging.
-- Strong fit for teaching and explaining temporal-difference learning.
+Positives :
+- Valeurs directement inspectables.
+- Empreinte mémoire faible.
+- Calculs à la main et débogage simples.
+- Très adapté à l'enseignement et à l'explication de l'apprentissage par différence temporelle.
 
-Trade-offs:
-- Does not scale well to large or continuous state spaces.
-- Values are specific to the chosen state representation and map.
-- Unvisited state-action pairs remain poorly estimated.
+Compromis :
+- Ne passe pas à l'échelle pour de grands espaces d'états ou continus.
+- Les valeurs sont spécifiques à la représentation d'état et à la carte choisies.
+- Les couples état-action non visités restent mal estimés.
 
-Deep Q-Networks and policy-gradient methods are not part of the required baseline. They may be discussed as future work, not substituted for the requested algorithm.
+Les Deep Q-Networks et les méthodes de gradient de politique ne font pas partie de la baseline demandée. Ils peuvent être évoqués comme travaux futurs, sans se substituer à l'algorithme requis.

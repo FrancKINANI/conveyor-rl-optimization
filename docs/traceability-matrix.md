@@ -1,9 +1,9 @@
-# Requirement Traceability Matrix
+# Matrice de traçabilité des exigences
 
-| Requirement | Design reference | Verification |
+| Exigence | Référence de conception | Vérification |
 |---|---|---|
-| 5×5 grid, walls, starts, A/B/G | `docs/02-requirements.md`, `docs/04-environment-specification.md` | Configuration tests |
-| Cooldown variants | `docs/03-problem-formalization.md`, `docs/04-environment-specification.md` | Transition tests |
-| Q-learning and policies | `docs/05-learning-agent.md` | Hand-calculated update tests |
-| Seeds and experiments | `docs/06-experimental-protocol.md` | Repeated-run test |
-| Metrics and deliverables | `docs/06-experimental-protocol.md`, `docs/08-report-and-defense.md` | Results review |
+| Grille 5×5, murs, départs, A/B/G | `docs/02-requirements.md`, `docs/04-environment-specification.md` | Tests de configuration |
+| Variantes de temporisation | `docs/03-problem-formalization.md`, `docs/04-environment-specification.md` | Tests de transition |
+| Q-learning et politiques | `docs/05-learning-agent.md` | Tests de mise à jour calculée à la main |
+| Graines et expériences | `docs/06-experimental-protocol.md` | Test de répétition de run |
+| Métriques et livrables | `docs/06-experimental-protocol.md`, `docs/08-report-and-defense.md` | Revue des résultats |

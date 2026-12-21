@@ -1,69 +1,69 @@
-# 5. Learning Agent Specification
+# 5. Spécification de l'agent apprenant
 
-## 5.1 Algorithm
+## 5.1 Algorithme
 
-Use tabular Q-learning as required by the assignment. The state-action value table stores an estimate for each state/action pair.
+Utiliser le Q-learning tabulaire comme exigé par l'énoncé. La table de valeurs état-action stocke une estimation pour chaque couple état/action.
 
-Proposed conceptual dimensions:
-- valid grid positions × valid cooldown values;
-- four action columns.
+Dimensions conceptuelles proposées :
+- positions valides de la grille × valeurs valides de temporisation ;
+- quatre colonnes d'actions.
 
-The exact table shape depends on the chosen state encoding. Do not assume every mathematically possible position/cooldown combination is reachable or needs a separate row.
+La forme exacte de la table dépend de l'encodage d'état choisi. Ne pas supposer que chaque combinaison mathématiquement possible position/temporisation est atteignable ou nécessite une ligne séparée.
 
-## 5.2 Hyperparameters
+## 5.2 Hyperparamètres
 
-| Parameter | Value | Meaning |
+| Paramètre | Valeur | Signification |
 |---|---:|---|
-| alpha | 0.10 | Learning rate |
-| gamma | 0.95 | Discount factor |
-| episodes | 1,500 | Training episodes per run |
-| fixed epsilon | 0.20 | Fixed exploration probability |
-| decaying epsilon start | 1.00 | Initial exploration |
-| decaying epsilon end | 0.05 | Minimum exploration |
-| seeds | 11, 22, 33 | Independent reproducibility runs |
+| alpha | 0,10 | Taux d'apprentissage |
+| gamma | 0,95 | Facteur d'actualisation |
+| episodes | 1 500 | Épisodes d'entraînement par run |
+| epsilon fixe | 0,20 | Probabilité d'exploration fixe |
+| début epsilon décroissant | 1,00 | Exploration initiale |
+| fin epsilon décroissant | 0,05 | Exploration minimale |
+| graines | 11, 22, 33 | Runs de reproductibilité indépendants |
 
-The exact decay schedule (linear, exponential, or another schedule) must be taken from the assignment. If the workbook only gives endpoints, document and justify the selected interpolation rather than implying the formula was prescribed.
+Le calendrier exact de décroissance (linéaire, exponentiel ou autre) doit être tiré de l'énoncé. Si le classeur ne donne que les bornes, documenter et justifier l'interpolation choisie plutôt que de laisser entendre que la formule était prescrite.
 
-## 5.3 Q-table initialization
+## 5.3 Initialisation de la table Q
 
-Initialize Q-values to zero unless the assignment says otherwise.
+Initialiser les valeurs Q à zéro sauf indication contraire de l'énoncé.
 
-When exploiting, if several actions share the maximum Q-value, choose randomly among the tied actions. This prevents a fixed action ordering from creating an arbitrary directional bias.
+Lors de l'exploitation, si plusieurs actions partagent la valeur Q maximale, en choisir une au hasard parmi celles à égalité. Cela évite qu'un ordre d'actions fixe crée un biais directionnel arbitraire.
 
-## 5.4 Epsilon-greedy policy
+## 5.4 Politique epsilon-greedy
 
-Training:
-- fixed-epsilon agent uses `epsilon = 0.20` throughout;
-- decaying-epsilon agent starts at `1.00` and decreases to `0.05` according to the documented schedule.
+Entraînement :
+- l'agent à epsilon fixe utilise `epsilon = 0,20` pendant tout l'entraînement ;
+- l'agent à epsilon décroissant commence à `1,00` et diminue jusqu'à `0,05` selon le calendrier documenté.
 
-Evaluation:
-- use `epsilon = 0` so evaluation measures the learned greedy policy rather than ongoing exploration.
+Évaluation :
+- utiliser `epsilon = 0` afin que l'évaluation mesure la politique gloutonne apprise plutôt que l'exploration en cours.
 
-## 5.5 Random baseline
+## 5.5 Baseline aléatoire
 
-The random baseline chooses among valid actions without consulting Q-values. It must use the same environment, starts, episode cap, reward rules and evaluation seeds as the learned agents wherever practical.
+La baseline aléatoire choisit parmi les actions valides sans consulter les valeurs Q. Elle doit utiliser le même environnement, les mêmes départs, la même limite d'épisode, les mêmes règles de récompense et les mêmes graines d'évaluation que les agents appris, dans la mesure du possible.
 
-Document whether the baseline is evaluated once per environment variant or separately per start. Do not compare agents under different task conditions.
+Documenter si la baseline est évaluée une fois par variante d'environnement ou séparément par départ. Ne pas comparer des agents dans des conditions de tâche différentes.
 
-## 5.6 Training loop responsibilities
+## 5.6 Responsabilités de la boucle d'entraînement
 
-The training loop should:
-1. create a fresh environment and Q-table for each seed/configuration;
-2. reset each episode using controlled random streams;
-3. choose actions with the behaviour policy;
-4. call the environment transition;
-5. update only the visited `(state, action)` value;
-6. stop the episode on termination or truncation;
-7. log episode return, length, success and epsilon;
-8. save the trained Q-table and run metadata.
+La boucle d'entraînement doit :
+1. créer un environnement et une table Q neufs pour chaque graine/configuration ;
+2. réinitialiser chaque épisode avec des flux aléatoires contrôlés ;
+3. choisir les actions avec la politique de comportement ;
+4. appeler la transition de l'environnement ;
+5. mettre à jour uniquement la valeur `(state, action)` visitée ;
+6. arrêter l'épisode en cas de terminaison ou de troncature ;
+7. journaliser le retour, la longueur, le succès et epsilon de l'épisode ;
+8. sauvegarder la table Q entraînée et les métadonnées du run.
 
-## 5.7 Separation of concerns
+## 5.7 Séparation des responsabilités
 
-Keep these components independent:
-- environment dynamics;
-- state/action encoding;
-- policy/action selection;
-- Q-learning update;
-- training orchestration;
-- evaluation;
-- logging and visualization.
+Garder ces composants indépendants :
+- dynamique de l'environnement ;
+- encodage état/action ;
+- politique/sélection d'action ;
+- mise à jour Q-learning ;
+- orchestration de l'entraînement ;
+- évaluation ;
+- journalisation et visualisation.

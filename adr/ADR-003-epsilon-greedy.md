@@ -1,23 +1,23 @@
-# ADR-003: Use Epsilon-Greedy Behaviour Policy
+# ADR-003 : Utiliser une politique de comportement epsilon-greedy
 
-- **Status:** Accepted
-- **Date:** 2026-12-21
+- **Statut :** Accepté
+- **Date :** 2026-12-21
 
-## Context
+## Contexte
 
-The agent must balance exploration of unfamiliar actions and exploitation of current Q-value estimates.
+L'agent doit équilibrer l'exploration d'actions inconnues et l'exploitation des estimations Q courantes.
 
-## Decision
+## Décision
 
-Use epsilon-greedy action selection during training. Compare:
-- fixed epsilon = 0.20;
-- decaying epsilon from 1.00 to 0.05.
+Utiliser la sélection d'action epsilon-greedy pendant l'entraînement. Comparer :
+- epsilon fixe = 0,20 ;
+- epsilon décroissant de 1,00 à 0,05.
 
-Break greedy ties randomly among all maximal actions. During evaluation, set epsilon to zero.
+Départager aléatoirement les égalités entre toutes les actions maximales. Pendant l'évaluation, fixer epsilon à zéro.
 
-## Consequences
+## Conséquences
 
-- Behaviour is simple to explain and inspect.
-- Fixed and decaying schedules can be compared experimentally.
-- Exact decay interpolation must be verified against the assignment.
-- Evaluation is not contaminated by deliberate exploratory actions.
+- Comportement simple à expliquer et à inspecter.
+- Les calendriers fixe et décroissant peuvent être comparés expérimentalement.
+- L'interpolation exacte de la décroissance doit être vérifiée dans l'énoncé.
+- L'évaluation n'est pas contaminée par des actions d'exploration délibérées.

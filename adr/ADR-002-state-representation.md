@@ -1,20 +1,20 @@
-# ADR-002: Represent State as Position Plus Conveyor Cooldown
+# ADR-002 : Représenter l'état comme position + temporisation du convoyeur
 
-- **Status:** Accepted provisionally; verify cooldown semantics
-- **Date:** 2026-12-21
+- **Statut :** Accepté provisoirement ; vérifier la sémantique de la temporisation
+- **Date :** 2026-12-21
 
-## Context
+## Contexte
 
-The transition from cell `A` depends on the conveyor cooldown. Two identical robot positions with different cooldown values can produce different next states after the same action.
+La transition depuis la case `A` dépend de la temporisation du convoyeur. Deux positions identiques du robot avec des valeurs de temporisation différentes peuvent produire des états suivants différents après la même action.
 
-## Decision
+## Décision
 
-Represent the state as `(row, column, cooldown)`.
+Représenter l'état par `(row, column, cooldown)`.
 
-Do not include the episode step count unless the remaining horizon changes the task dynamics or optimal decision, rather than acting only as an external truncation limit.
+Ne pas inclure le compteur de pas de l'épisode, sauf si l'horizon restant modifie la dynamique de la tâche ou la décision optimale, plutôt que de servir uniquement de limite externe de troncature.
 
-## Consequences
+## Conséquences
 
-- The state representation preserves the Markov property for the proposed dynamics.
-- The Q-table is larger than a position-only table but remains small.
-- If the time horizon is part of the state-dependent task, the state must be augmented with remaining steps and the table size recalculated.
+- La représentation préserve la propriété de Markov pour la dynamique proposée.
+- La table Q est plus grande qu'une table position seule, mais reste petite.
+- Si l'horizon temporel fait partie de la tâche dépendante de l'état, l'état doit être augmenté du nombre de pas restants et la taille de la table recalculée.

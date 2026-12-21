@@ -1,86 +1,86 @@
-# 4. Environment Specification
+# 4. Spécification de l'environnement
 
-## 4.1 Grid model
+## 4.1 Modèle de grille
 
-- Dimensions: 5 rows × 5 columns.
-- Exactly three wall cells.
-- Two allowed start cells.
-- One conveyor entry cell `A`.
-- One conveyor destination cell `B`.
-- One goal/depot cell `G`.
+- Dimensions : 5 lignes × 5 colonnes.
+- Exactement trois cases de mur.
+- Deux cases de départ autorisées.
+- Une case d'entrée de convoyeur `A`.
+- Une case de destination de convoyeur `B`.
+- Une case de cible/dépôt `G`.
 
-Coordinates are deliberately not assigned in this document. They must be selected only after checking all constraints in the original assignment and validating reachability.
+Les coordonnées ne sont volontairement pas attribuées dans ce document. Elles ne doivent être choisies qu'après vérification de toutes les contraintes de l'énoncé original et validation de l'atteignabilité.
 
 ## 4.2 Configuration
 
-The environment should receive a configuration object containing:
-- grid dimensions;
-- wall coordinates;
-- allowed start coordinates;
-- `A`, `B`, and `G` coordinates;
-- cooldown reload value (`2` or `1`);
-- maximum episode steps (reported as 50; verify);
-- reward configuration.
+L'environnement doit recevoir un objet de configuration contenant :
+- les dimensions de la grille ;
+- les coordonnées des murs ;
+- les coordonnées de départ autorisées ;
+- les coordonnées de `A`, `B` et `G` ;
+- la valeur de rechargement de la temporisation (`2` ou `1`) ;
+- le nombre maximal de pas par épisode (rapporté à 50 ; à vérifier) ;
+- la configuration des récompenses.
 
-Validate at construction time:
-- every coordinate is inside the grid;
-- walls are unique;
-- special cells do not overlap unless explicitly allowed;
-- start cells are traversable;
-- `A`, `B`, and `G` are traversable;
-- exactly three walls are configured;
-- both starts can reach the depot under the transition rules;
-- route-length constraints from the assignment are satisfied.
+Valider à la construction :
+- chaque coordonnée est dans la grille ;
+- les murs sont uniques ;
+- les cases spéciales ne se chevauchent pas sauf si explicitement autorisé ;
+- les cases de départ sont traversables ;
+- `A`, `B` et `G` sont traversables ;
+- exactement trois murs sont configurés ;
+- les deux départs peuvent atteindre le dépôt selon les règles de transition ;
+- les contraintes de longueur de trajet de l'énoncé sont satisfaites.
 
-## 4.3 Reset contract
+## 4.3 Contrat de reset
 
-`reset(seed)` should:
-1. initialize the random generator from the supplied seed;
-2. select one of the two permitted starts according to the assignment's rule;
-3. initialize cooldown to its specified initial value;
-4. reset the episode step counter;
-5. return the initial observation and diagnostic information.
+`reset(seed)` doit :
+1. initialiser le générateur aléatoire à partir de la graine fournie ;
+2. sélectionner l'un des deux départs autorisés selon la règle de l'énoncé ;
+3. initialiser la temporisation à sa valeur spécifiée ;
+4. réinitialiser le compteur de pas de l'épisode ;
+5. renvoyer l'observation initiale et les informations de diagnostic.
 
-The initial cooldown value and whether start selection is uniform are TBD until verified.
+La valeur initiale de la temporisation et le caractère uniforme ou non de la sélection du départ sont à déterminer tant qu'ils ne sont pas vérifiés.
 
-## 4.4 Step contract
+## 4.4 Contrat de step
 
-`step(action)` should:
-1. validate the action identifier;
-2. calculate the intended adjacent cell;
-3. apply the assignment's wall and boundary behaviour;
-4. determine whether the movement enters `A`;
-5. apply the conveyor availability and cooldown ordering;
-6. update the robot's position, including automatic transfer if triggered;
-7. calculate the reward;
-8. increment the episode step counter;
-9. set `terminated` for true task completion/failure;
-10. set `truncated` when the external step limit is reached without a terminal event;
-11. return observation, reward, `terminated`, `truncated`, and diagnostic info.
+`step(action)` doit :
+1. valider l'identifiant d'action ;
+2. calculer la case adjacente visée ;
+3. appliquer le comportement de mur et de bord de l'énoncé ;
+4. déterminer si le déplacement entre sur `A` ;
+5. appliquer la disponibilité du convoyeur et l'ordre de la temporisation ;
+6. mettre à jour la position du robot, y compris le transfert automatique s'il est déclenché ;
+7. calculer la récompense ;
+8. incrémenter le compteur de pas de l'épisode ;
+9. positionner `terminated` pour une vraie fin/échec de tâche ;
+10. positionner `truncated` lorsque la limite externe de pas est atteinte sans événement terminal ;
+11. renvoyer l'observation, la récompense, `terminated`, `truncated` et les informations de diagnostic.
 
-The exact behaviour for attempting to move into a wall or outside the grid is TBD.
+Le comportement exact en cas de tentative de déplacement dans un mur ou hors de la grille est à déterminer.
 
-## 4.5 Episode endings
+## 4.5 Fins d'épisode
 
-- `terminated=True`: the task reached a genuine terminal state, such as reaching the depot (and any explicitly specified failure state).
-- `truncated=True`: an external episode limit was reached before a terminal state.
+- `terminated=True` : la tâche a atteint un véritable état terminal, comme le dépôt (et tout état d'échec explicitement spécifié).
+- `truncated=True` : une limite externe d'épisode a été atteinte avant un état terminal.
 
-Do not collapse these two flags into one internal concept. The Q-learning target and evaluation logic must handle them deliberately.
+Ne pas fusionner ces deux drapeaux en un concept interne unique. La cible Q-learning et la logique d'évaluation doivent les traiter délibérément.
 
 ## 4.6 Observation
 
-The observation must encode `(row, column, cooldown)` without ambiguity. A tuple or a stable integer encoding is acceptable. During development, prefer the tuple because it is easier to inspect.
+L'observation doit encoder `(row, column, cooldown)` sans ambiguïté. Un tuple ou un encodage entier stable sont acceptables. Pendant le développement, préférer le tuple car il est plus facile à inspecter.
 
-If Gymnasium is used, define an observation space and action space that accurately describe the observations and actions. If the assignment expects a custom environment, retain a simple interface compatible with Gymnasium's `reset` and `step` conventions.
+Si Gymnasium est utilisé, définir un espace d'observation et un espace d'action qui décrivent fidèlement les observations et les actions. Si l'énoncé attend un environnement personnalisé, conserver une interface simple compatible avec les conventions `reset` et `step` de Gymnasium.
 
 ## 4.7 Diagnostics
 
-The `info` dictionary should optionally expose interpretable transition details for tests and debugging, for example:
-- previous position;
-- intended position;
-- whether movement was blocked;
-- whether transfer triggered;
-- cooldown before and after;
-- selected start identifier.
+Le dictionnaire `info` doit éventuellement exposer des détails de transition interprétables pour les tests et le débogage, par exemple :
+- position précédente ;
+- position visée ;
+- déplacement bloqué ou non ;
+- transfert déclenché ou non ;
+- temporisation avant et après ;
+- identifiant du départ sélectionné.
 
-Do not use diagnostic fields as hidden inputs to the agent.
+Ne pas utiliser les champs de diagnostic comme entrées cachées de l'agent.

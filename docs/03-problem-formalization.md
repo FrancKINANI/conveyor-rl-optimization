@@ -1,95 +1,95 @@
-# 3. Problem Formalization
+# 3. Formalisation du problème
 
-## 3.1 Agent-environment interaction
+## 3.1 Interaction agent-environnement
 
-At each decision step:
-1. The agent receives the current state `s_t`.
-2. It selects an action `a_t`.
-3. The environment applies the movement and conveyor rules.
-4. The environment returns the next state `s_(t+1)`, reward `r_(t+1)`, and episode-ending flags.
-5. The agent updates its estimate and selects the next action.
+À chaque pas de décision :
+1. L'agent reçoit l'état courant `s_t`.
+2. Il sélectionne une action `a_t`.
+3. L'environnement applique les règles de déplacement et de convoyeur.
+4. L'environnement renvoie l'état suivant `s_(t+1)`, la récompense `r_(t+1)` et les drapeaux de fin d'épisode.
+5. L'agent met à jour son estimation et sélectionne l'action suivante.
 
-The agent does not directly command the conveyor. It selects a cardinal movement; the environment applies any automatic transfer as part of the transition.
+L'agent ne commande pas directement le convoyeur. Il sélectionne un déplacement cardinal ; l'environnement applique tout transfert automatique dans le cadre de la transition.
 
-## 3.2 MDP definition
+## 3.2 Définition du MDP
 
-The task is represented as a Markov Decision Process:
+La tâche est représentée comme un processus de décision markovien (MDP) :
 
 `M = (S, A, P, R, gamma)`
 
-- `S`: set of valid environment states.
-- `A`: four cardinal movement actions.
-- `P(s' | s, a)`: transition model.
-- `R(s, a, s')`: reward rule.
-- `gamma`: discount factor.
+- `S` : ensemble des états valides de l'environnement.
+- `A` : quatre actions de déplacement cardinal.
+- `P(s' | s, a)` : modèle de transition.
+- `R(s, a, s')` : règle de récompense.
+- `gamma` : facteur d'actualisation.
 
-The environment is intended to be deterministic: for a fixed state and action, the next state and reward should be fixed. Confirm this against the assignment.
+L'environnement est censé être déterministe : pour un état et une action fixés, l'état suivant et la récompense doivent être fixes. Confirmer avec l'énoncé.
 
-## 3.3 State representation
+## 3.3 Représentation de l'état
 
-Proposed state:
+État proposé :
 
 ` s = (row, column, cooldown) `
 
-where:
-- `row` and `column` identify the robot's grid cell;
-- `cooldown ∈ {0, 1, 2}` in the baseline configuration.
+où :
+- `row` et `column` identifient la case du robot ;
+- `cooldown ∈ {0, 1, 2}` dans la configuration de référence.
 
-The cooldown must be part of the state because identical physical positions with different cooldown values can have different transition outcomes. Omitting it would merge situations with different future dynamics and violate the Markov representation.
+La temporisation doit faire partie de l'état, car des positions physiques identiques avec des valeurs de temporisation différentes peuvent produire des transitions différentes. L'omettre fusionnerait des situations aux dynamiques futures différentes et violerait la représentation de Markov.
 
-The episode step count is not automatically part of the state. If the 50-step limit is only an external time-limit truncation, it can remain episode bookkeeping. If the remaining time changes the optimal action or is part of the task's terminal rules, augment the state with remaining steps. This must be decided from the assignment's exact semantics.
+Le compteur de pas de l'épisode ne fait pas automatiquement partie de l'état. Si la limite de 50 pas n'est qu'une troncature externe de temps, elle peut rester une comptabilité d'épisode. Si le temps restant modifie l'action optimale ou fait partie des règles terminales de la tâche, augmenter l'état avec les pas restants. Cela doit être décidé à partir de la sémantique exacte de l'énoncé.
 
-## 3.4 Action space
+## 3.4 Espace d'actions
 
-Use stable action identifiers:
+Utiliser des identifiants d'action stables :
 
 | ID | Action | Delta |
 |---:|---|---|
-| 0 | North | (-1, 0) |
-| 1 | South | (+1, 0) |
-| 2 | East | (0, +1) |
-| 3 | West | (0, -1) |
+| 0 | Nord | (-1, 0) |
+| 1 | Sud | (+1, 0) |
+| 2 | Est | (0, +1) |
+| 3 | Ouest | (0, -1) |
 
-The final action encoding should be kept consistent across environment, Q-table, tests, plots and report.
+L'encodage final des actions doit rester cohérent entre l'environnement, la table Q, les tests, les graphiques et le rapport.
 
-## 3.5 Conveyor transition semantics — proposed interpretation
+## 3.5 Sémantique de transition du convoyeur — interprétation proposée
 
-The working interpretation discussed so far is:
+L'interprétation de travail discutée jusqu'ici est :
 
-- If the robot enters `A` while cooldown is `0`, it is immediately transferred to `B`; the cooldown is reloaded to the configured value (`2` baseline or `1` variant).
-- If the robot makes a non-transfer step while cooldown is positive, the cooldown decreases by one.
-- If cooldown is already `0` and a non-transfer step occurs, it remains `0`.
-- A transfer is automatic and does not require a second agent action.
+- Si le robot entre sur `A` alors que la temporisation est `0`, il est immédiatement transféré vers `B` ; la temporisation est rechargée à la valeur configurée (`2` en référence ou `1` en variante).
+- Si le robot effectue un pas sans transfert alors que la temporisation est positive, celle-ci diminue de un.
+- Si la temporisation est déjà `0` et qu'un pas sans transfert a lieu, elle reste à `0`.
+- Un transfert est automatique et ne nécessite pas une seconde action de l'agent.
 
-Important unresolved ordering question: when a movement enters `A` with cooldown `1`, does the environment first test availability (so no transfer, then cooldown becomes `0`), or decrement first (so the transfer triggers immediately)? Prior discussion adopted the first interpretation, but the workbook must be checked before implementation.
+Question d'ordre non résolue importante : lorsqu'un déplacement entre sur `A` avec une temporisation `1`, l'environnement teste-t-il d'abord la disponibilité (donc pas de transfert, puis la temporisation passe à `0`), ou décrémente-t-il d'abord (donc le transfert se déclenche immédiatement) ? La discussion antérieure a adopté la première interprétation, mais le classeur doit être vérifié avant l'implémentation.
 
-## 3.6 Reward and objective
+## 3.6 Récompense et objectif
 
-The student's recollection is that each non-goal movement incurs `-1`. Under that rule, shorter successful paths accumulate a smaller negative return and are preferred, all else equal.
+Le souvenir de l'étudiant est que chaque déplacement non terminal coûte `-1`. Sous cette règle, les trajets réussis plus courts accumulent un retour négatif plus faible et sont préférés, toutes choses égales par ailleurs.
 
-The exact reward for reaching the depot and any penalties for blocked actions must be transcribed from the assignment. The return for an episode is:
+La récompense exacte pour atteindre le dépôt et toute pénalité pour action bloquée doivent être transcrites depuis l'énoncé. Le retour d'un épisode est :
 
 `G = sum_t gamma^t * r_(t+1)`
 
-The agent seeks to maximize expected return, not to minimize steps directly. The reward design makes these objectives align if every extra step incurs a negative cost and terminal reward does not introduce a conflicting incentive.
+L'agent cherche à maximiser le retour espéré, pas à minimiser directement le nombre de pas. La conception de la récompense aligne ces objectifs si chaque pas supplémentaire a un coût négatif et si la récompense terminale n'introduit pas d'incitation contradictoire.
 
 ## 3.7 Q-learning
 
-For a non-terminal transition:
+Pour une transition non terminale :
 
 `Q(s,a) ← Q(s,a) + alpha [r + gamma max_a' Q(s',a') - Q(s,a)]`
 
-For a true terminal transition, do not bootstrap from a next-state Q-value:
+Pour une transition réellement terminale, ne pas bootstrapper à partir d'une valeur Q d'état suivant :
 
 `Q(s,a) ← Q(s,a) + alpha [r - Q(s,a)]`
 
-A time-limit truncation ends the current episode loop, but is conceptually different from reaching a terminal state. Whether bootstrapping is retained on truncation must follow the chosen Gymnasium semantics and assignment instructions.
+Une troncature par limite de temps termine la boucle d'épisode courante, mais est conceptuellement différente de l'atteinte d'un état terminal. Le maintien du bootstrap lors d'une troncature doit suivre la sémantique Gymnasium choisie et les instructions de l'énoncé.
 
-## 3.8 Policy
+## 3.8 Politique
 
-The behaviour policy during training is epsilon-greedy:
-- with probability `epsilon`, select a random valid action;
-- otherwise select an action with maximal Q-value;
-- break ties randomly among all maximal actions.
+La politique de comportement pendant l'entraînement est epsilon-greedy :
+- avec probabilité `epsilon`, sélectionner une action valide aléatoire ;
+- sinon, sélectionner une action de valeur Q maximale ;
+- départager aléatoirement les égalités entre toutes les actions maximales.
 
-For evaluation, use a greedy policy (`epsilon = 0`) with random tie-breaking if multiple actions remain tied.
+Pour l'évaluation, utiliser une politique gloutonne (`epsilon = 0`) avec départage aléatoire si plusieurs actions restent à égalité.

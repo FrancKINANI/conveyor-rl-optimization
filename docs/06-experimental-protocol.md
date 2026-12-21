@@ -1,94 +1,94 @@
-# 6. Experimental Protocol
+# 6. Protocole expérimental
 
-## 6.1 Research questions
+## 6.1 Questions de recherche
 
-- RQ1: Does Q-learning outperform a random policy in this environment?
-- RQ2: How does fixed epsilon compare with decaying epsilon?
-- RQ3: How does changing the conveyor cooldown reload from 2 to 1 affect navigation and performance?
-- RQ4: Does performance vary substantially across random seeds?
-- RQ5: What strategies does the learned greedy policy use around `A`, `B`, walls and the depot?
+- RQ1 : Le Q-learning surpasse-t-il une politique aléatoire dans cet environnement ?
+- RQ2 : Comment epsilon fixe se compare-t-il à epsilon décroissant ?
+- RQ3 : Comment le passage du rechargement de temporisation de 2 à 1 affecte-t-il la navigation et la performance ?
+- RQ4 : La performance varie-t-elle fortement selon les graines aléatoires ?
+- RQ5 : Quelles stratégies la politique gloutonne apprise utilise-t-elle autour de `A`, `B`, des murs et du dépôt ?
 
-## 6.2 Experimental factors
+## 6.2 Facteurs expérimentaux
 
-| Factor | Levels |
+| Facteur | Niveaux |
 |---|---|
-| Agent | Random, Q-learning fixed epsilon, Q-learning decaying epsilon |
-| Conveyor variant | Reload cooldown to 2; reload cooldown to 1 |
-| Training seed | 11, 22, 33 |
-| Training episodes | 1,500 |
-| Learning rate | 0.10 |
-| Discount factor | 0.95 |
+| Agent | Aléatoire, Q-learning epsilon fixe, Q-learning epsilon décroissant |
+| Variante de convoyeur | Rechargement à 2 ; rechargement à 1 |
+| Graine d'entraînement | 11, 22, 33 |
+| Épisodes d'entraînement | 1 500 |
+| Taux d'apprentissage | 0,10 |
+| Facteur d'actualisation | 0,95 |
 
-This gives six Q-learning training runs per conveyor variant if both exploration strategies are trained under all three seeds: 2 strategies × 3 seeds × 2 variants = 12 trained policies. Random baseline runs are separate and should be repeated sufficiently to estimate its variability.
+Cela donne six runs d'entraînement Q-learning par variante de convoyeur si les deux stratégies d'exploration sont entraînées sous les trois graines : 2 stratégies × 3 graines × 2 variantes = 12 politiques entraînées. Les runs de baseline aléatoire sont séparés et doivent être répétés suffisamment pour estimer leur variabilité.
 
-## 6.3 Reproducibility
+## 6.3 Reproductibilité
 
-Use explicit random-number generators rather than global uncontrolled randomness. Separate random streams where appropriate for:
-- policy exploration and tie-breaking;
-- environment start selection;
-- random baseline actions;
-- evaluation episodes.
+Utiliser des générateurs de nombres aléatoires explicites plutôt qu'un aléa global non contrôlé. Séparer les flux aléatoires lorsque c'est pertinent pour :
+- l'exploration de la politique et le départage ;
+- la sélection du départ par l'environnement ;
+- les actions de la baseline aléatoire ;
+- les épisodes d'évaluation.
 
-Record the seed and all relevant configuration values with every run. Same seed plus same code, dependencies and call order should reproduce the same run.
+Enregistrer la graine et toutes les valeurs de configuration pertinentes avec chaque run. Une même graine, avec le même code, les mêmes dépendances et le même ordre d'appels, doit reproduire le même run.
 
-## 6.4 Evaluation protocol
+## 6.4 Protocole d'évaluation
 
-After training, freeze the Q-table and evaluate its greedy policy with epsilon zero. Do not update Q during evaluation.
+Après l'entraînement, figer la table Q et évaluer sa politique gloutonne avec epsilon zéro. Ne pas mettre à jour Q pendant l'évaluation.
 
-Use the same evaluation conditions for all agents:
-- same environment map;
-- same conveyor variant;
-- same start-selection protocol;
-- same maximum episode length;
-- same reward function.
+Utiliser les mêmes conditions d'évaluation pour tous les agents :
+- même carte d'environnement ;
+- même variante de convoyeur ;
+- même protocole de sélection du départ ;
+- même longueur maximale d'épisode ;
+- même fonction de récompense.
 
-The number of evaluation episodes must be copied from the assignment or explicitly chosen and justified. It is currently TBD.
+Le nombre d'épisodes d'évaluation doit être copié depuis l'énoncé ou explicitement choisi et justifié. Il est actuellement à déterminer.
 
-## 6.5 Metrics
+## 6.5 Métriques
 
-1. **Success rate** = successful episodes / total evaluation episodes.
-2. **Mean episode return** = average cumulative reward over all evaluation episodes.
-3. **Mean successful episode length** = average number of steps among successful episodes only.
-4. Recommended additional diagnostic: failure/truncation rate.
-5. Recommended additional diagnostic: variability across seeds (standard deviation and, if useful, confidence interval).
+1. **Taux de réussite** = épisodes réussis / total des épisodes d'évaluation.
+2. **Retour moyen par épisode** = récompense cumulée moyenne sur tous les épisodes d'évaluation.
+3. **Longueur moyenne des épisodes réussis** = nombre moyen de pas parmi les épisodes réussis uniquement.
+4. Diagnostic supplémentaire recommandé : taux d'échec/troncature.
+5. Diagnostic supplémentaire recommandé : variabilité entre graines (écart-type et, si utile, intervalle de confiance).
 
-Always state the denominator. Mean successful steps must not silently include failed episodes.
+Toujours indiquer le dénominateur. Le nombre moyen de pas réussis ne doit pas inclure silencieusement les épisodes échoués.
 
-## 6.6 Logs
+## 6.6 Journaux
 
-At minimum, record per episode:
-- run identifier;
-- algorithm;
-- conveyor variant;
-- training seed;
-- episode index;
-- epsilon;
-- cumulative reward;
-- episode length;
-- success flag;
-- terminated flag;
-- truncated flag.
+Au minimum, enregistrer par épisode :
+- identifiant du run ;
+- algorithme ;
+- variante de convoyeur ;
+- graine d'entraînement ;
+- indice d'épisode ;
+- epsilon ;
+- récompense cumulée ;
+- longueur de l'épisode ;
+- drapeau de succès ;
+- drapeau `terminated` ;
+- drapeau `truncated`.
 
-Save a machine-readable CSV and preserve the configuration alongside it.
+Sauvegarder un CSV lisible par machine et conserver la configuration à côté.
 
-## 6.7 Plots
+## 6.7 Graphiques
 
-Recommended figures:
-- training return versus episode, with a moving average;
-- success rate over training windows if meaningful;
-- evaluation metric comparison by agent and conveyor variant;
-- per-seed points alongside aggregate mean;
-- one or more annotated learned trajectories.
+Figures recommandées :
+- retour d'entraînement en fonction de l'épisode, avec une moyenne mobile ;
+- taux de réussite par fenêtres d'entraînement si pertinent ;
+- comparaison des métriques d'évaluation par agent et par variante de convoyeur ;
+- points par graine à côté de la moyenne agrégée ;
+- une ou plusieurs trajectoires apprises annotées.
 
-Avoid drawing strong conclusions from a single seed or a smoothed curve alone.
+Éviter de tirer des conclusions fortes d'une seule graine ou d'une courbe lissée seule.
 
-## 6.8 Analysis discipline
+## 6.8 Discipline d'analyse
 
-For each research question:
-1. state the hypothesis before examining results;
-2. show the relevant metric or figure;
-3. compare the observed result with the hypothesis;
-4. discuss plausible mechanisms;
-5. mention uncertainty and limitations.
+Pour chaque question de recherche :
+1. énoncer l'hypothèse avant d'examiner les résultats ;
+2. montrer la métrique ou la figure pertinente ;
+3. comparer le résultat observé à l'hypothèse ;
+4. discuter les mécanismes plausibles ;
+5. mentionner l'incertitude et les limites.
 
-Do not claim that cooldown `1` is universally better than cooldown `2`: its effect depends on the geometry and how the transfer interacts with the route.
+Ne pas affirmer que la temporisation `1` est universellement meilleure que la temporisation `2` : son effet dépend de la géométrie et de la façon dont le transfert interagit avec le trajet.

@@ -1,19 +1,19 @@
-# ADR-004: Use Explicit Random Seeds and Run Metadata
+# ADR-004 : Utiliser des graines explicites et des métadonnées de run
 
-- **Status:** Accepted
-- **Date:** 2026-12-21
+- **Statut :** Accepté
+- **Date :** 2026-12-21
 
-## Context
+## Contexte
 
-Exploration, tie-breaking, start selection and random baseline actions may depend on random-number generators. A single run is insufficient to characterize performance.
+L'exploration, le départage, la sélection du départ et les actions de la baseline aléatoire peuvent dépendre de générateurs de nombres aléatoires. Un seul run ne suffit pas à caractériser la performance.
 
-## Decision
+## Décision
 
-Use seeds `11`, `22`, and `33` for independent runs as specified by the assignment notes. Use explicit generator objects and record the seed and configuration for every run.
+Utiliser les graines `11`, `22` et `33` pour des runs indépendants, comme spécifié dans les notes de l'énoncé. Utiliser des objets générateurs explicites et enregistrer la graine et la configuration de chaque run.
 
-## Consequences
+## Conséquences
 
-- A run can be reproduced under the same code, dependency versions and random-call order.
-- Multiple seeds expose sensitivity to stochastic experience.
-- Report individual-seed results as well as aggregate mean and standard deviation.
-- A seed does not guarantee reproducibility across arbitrary software changes or uncontrolled random sources.
+- Un run peut être reproduit avec le même code, les mêmes versions de dépendances et le même ordre d'appels aléatoires.
+- Plusieurs graines exposent la sensibilité à l'expérience stochastique.
+- Rapporter les résultats par graine ainsi que la moyenne et l'écart-type agrégés.
+- Une graine ne garantit pas la reproductibilité à travers des changements logiciels arbitraires ou des sources aléatoires non contrôlées.
