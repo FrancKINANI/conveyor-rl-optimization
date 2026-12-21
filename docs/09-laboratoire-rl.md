@@ -22,6 +22,7 @@ Les quatre blocs fonctionnels envisagés sont les suivants.
 - Modifier les paramètres : dimensions de la grille (5×5 par défaut), murs, `A`, `B`, dépôt, positions de départ, compteur (`max`, `initial`), valeur de reset (`2` ou `1`), récompenses et limite d'épisode.
 - Visualiser **immédiatement** la grille mise à jour (rendu canvas/SVG en direct).
 - Valider la configuration en continu : coordonnées dans les bornes, murs uniques, absence de chevauchement entre cases spéciales et murs, au moins un départ valide.
+- **Valider chaque nouvelle grille avant tout entraînement** : BFS sur le moteur RL partagé pour vérifier que chaque départ atteint `D`, calculer la distance minimale, contrôler la plage 6–16 pas en mode sujet strict et la solubilité sous `reset = 1` (méthodologie de référence : `docs/04-environment-specification.md` §4.2).
 - Signaler les avertissements utiles : départ insoluble, dépôt inatteignable, taille de la table Q recalculée (`n_positions × (max_compteur + 1) × 4`).
 - Proposer un **préréglage sujet** (carte 5×5, paramètres de l'énoncé) et une réinitialisation.
 

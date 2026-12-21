@@ -126,6 +126,8 @@ r4       A    .    B    .    .
 
 `S0` est enfermé dans une poche fermée par les murs (2,2), (3,1) et (3,3) ; sa seule sortie est `B`. `S1` est un départ témoin dont le chemin vers `D` ne touche pas `A`.
 
+**Statut de ces coordonnées.** Elles sont un **choix de conception** (`OQ-01`), pas une transcription du sujet : le classeur impose seulement la grille 5×5, trois murs, deux départs, le convoyeur `A → B`, le dépôt et une réussite en 6–16 pas. La construction de la carte, la méthode de choix des positions et la validation par recherche BFS sont détaillées dans `docs/04-environment-specification.md` §4.2 : distances minimales 6/7 pas en référence (`reset = 2`) et 12/7 pas en variante (`reset = 1`).
+
 ### 3.2 Règle de transfert différé
 
 À chaque pas, l'agent choisit une action cardinale. La transition est déterministe :
@@ -192,7 +194,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 
 - **État** : `s = (position, compteur)` encodé en entier, 75 valeurs encodées ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 66 combinaisons traversables, 27 états atteignables en référence).
 - **Actions** : `A = {0: nord, 1: sud, 2: est, 3: ouest}`, les 4 actions restent toujours sélectionnables (aucun masquage des actions bloquées).
-- **Transition** : `P(s' | s, a)` déterministe, définie en §3.2 ; table de vérité autour de `A` dans `docs/04-environment-specification.md` §4.4.
+- **Transition** : `P(s' | s, a)` déterministe, définie en §3.2 ; table de vérité autour de `A` dans `docs/04-environment-specification.md` §4.5.
 - **Récompense** : `R(s, a, s')` additive, définie en §3.5.
 - **Facteur d'actualisation** : `γ = 0,95`.
 - **Retour** : `G = Σ γ^t r_(t+1)`.

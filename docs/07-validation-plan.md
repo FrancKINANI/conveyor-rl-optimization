@@ -19,7 +19,7 @@ Le prototype v1 contient déjà des **contrôles exécutés dans le notebook** (
 
 ## 7.3 Tests unitaires de transition
 
-Créer des tests déterministes pour les cas suivants ; la table de vérité de référence autour de `A` est dans `docs/04-environment-specification.md` §4.4.
+Créer des tests déterministes pour les cas suivants ; la table de vérité de référence autour de `A` est dans `docs/04-environment-specification.md` §4.5.
 
 | Cas | Attendu | Preuve v1 | Statut |
 |---|---|---|---|
@@ -28,11 +28,11 @@ Créer des tests déterministes pour les cas suivants ; la table de vérité de 
 | Entrée sur `A` avec compteur `2` | `(A, 1)`, pas de transfert | T3 (cellule 8) | Existant (v1) |
 | Décrément `2 → 1 → 0` puis plancher | plancher à `0`, jamais négatif | T4 (cellule 8) | Existant (v1) |
 | Variante après transfert | `(B, 1)` | T5 (cellule 8) | Existant (v1) |
-| Sortie de `A` / déplacement ordinaire | compteur décrémenté (plancher 0) | T4, T6 ; table §4.4 | Existant (v1) — cas dédié à ajouter |
+| Sortie de `A` / déplacement ordinaire | compteur décrémenté (plancher 0) | T4, T6 ; table §4.5 | Existant (v1) — cas dédié à ajouter |
 | Trajectoire complète depuis chaque départ (référence) | `terminated=True`, aucune troncature, `r_total = −len + 20` | T6 (cellule 8), 6 et 7 pas | Existant (v1) |
 | Déplacement bloqué par un mur ou le bord | position inchangée, `blocked=True`, `r=−4`, 1 pas consommé | T7 (cellule 8) | Existant (v1) |
-| Décrément du compteur lors d'un pas bloqué | `max(0, c−1)` | table §4.4 ; branche `blocked` de `transition` | À ajouter (`P2-04`) |
-| Les quatre bords de la grille | blocage, `r=−4` | T7 couvre le bord est ; bord ouest via table §4.4 | À compléter (`P2-04`) |
+| Décrément du compteur lors d'un pas bloqué | `max(0, c−1)` | table §4.5 ; branche `blocked` de `transition` | À ajouter (`P2-04`) |
+| Les quatre bords de la grille | blocage, `r=−4` | T7 couvre le bord est ; bord ouest via table §4.5 | À compléter (`P2-04`) |
 | Limite de 50 pas | `truncated=True` au 50ᵉ pas seulement, `terminated=False` | T8 (cellule 8) | Existant (v1) |
 | Réussite au 50ᵉ pas | `terminated=True`, `truncated=False`, `r=+19` | T9 (cellule 8) | Existant (v1) |
 | Terminaison et troncature exclusives | jamais vraies simultanément | T8, T9, rejeu du journal cellule 19 | Existant (v1) |

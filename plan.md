@@ -103,7 +103,7 @@ Trois chaînes bloquent tout le reste :
 | ID | Risque | Parade |
 |---|---|---|
 | R-1 | Valeurs de l'énoncé mal transcrites | P0 : relire le classeur, tracer chaque valeur (source + preuve) dans `open-questions.md` |
-| R-2 | Confusion terminaison / troncature | Tests T8/T9, distinction documentée (`docs/03` §3.7, `docs/04` §4.5), rejeu du journal |
+| R-2 | Confusion terminaison / troncature | Tests T8/T9, distinction documentée (`docs/03` §3.7, `docs/04` §4.6), rejeu du journal |
 | R-3 | Départs différents entre politiques | `reset(seed)` identique, contrôle systématique |
 | R-4 | Surinterprétation de 3 graines | Limites explicites dans le rapport, pas de test inférentiel |
 | R-5 | Documentation désynchronisée du code | Matrice de traçabilité mise à jour à chaque changement |

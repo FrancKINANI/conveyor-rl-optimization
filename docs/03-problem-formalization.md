@@ -77,7 +77,7 @@ Règle appliquée par `step` et par la fonction pure `transition(state, action, 
 - entrer sur `A` avec un compteur `1` ne transfère pas : l'agent arrive sur `A`, puis le compteur passe à `0` ;
 - entrer sur `A` avec un compteur `2` ne transfère pas : l'agent arrive sur `A`, puis le compteur passe à `1`.
 
-Cette lecture est cohérente avec le test manuel `E2` (« une entrée par A avec un compteur à 1 ne transfère pas ») et la règle `D2` (« décrémenter le compteur lors de chaque pas sans transfert »). La table de vérité complète autour de `A` figure dans `docs/04-environment-specification.md` (§4.4).
+Cette lecture est cohérente avec le test manuel `E2` (« une entrée par A avec un compteur à 1 ne transfère pas ») et la règle `D2` (« décrémenter le compteur lors de chaque pas sans transfert »). La table de vérité complète autour de `A` figure dans `docs/04-environment-specification.md` (§4.5).
 
 ## 3.6 Récompense et objectif
 

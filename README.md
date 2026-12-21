@@ -169,7 +169,7 @@ Durée observée : environ 1 minute sur CPU. Le notebook écrit :
 | [`docs/01-project-charter.md`](docs/01-project-charter.md) | Charte : contexte, périmètre, objectifs, risques |
 | [`docs/02-requirements.md`](docs/02-requirements.md) | Exigences détaillées `FR-xx` / `NFR-xx` |
 | [`docs/03-problem-formalization.md`](docs/03-problem-formalization.md) | MDP, états, transitions, récompenses, solubilité |
-| [`docs/04-environment-specification.md`](docs/04-environment-specification.md) | Contrats `reset` / `step` et cas limites |
+| [`docs/04-environment-specification.md`](docs/04-environment-specification.md) | Modèle de grille, méthodologie de construction et de validation par BFS, contrats `reset` / `step`, cas limites |
 | [`docs/05-learning-agent.md`](docs/05-learning-agent.md) | Q-learning, exploration, hyperparamètres |
 | [`docs/06-experimental-protocol.md`](docs/06-experimental-protocol.md) | Graines, évaluation, métriques, analyses |
 | [`docs/07-validation-plan.md`](docs/07-validation-plan.md) | Tests, portes d'acceptation |

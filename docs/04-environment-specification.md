@@ -32,6 +32,8 @@ r4       A    .    B    .    .
 
 `S0` est enfermé dans une poche fermée par les murs `(2,2)`, `(3,1)` et `(3,3)` ; sa seule sortie est `B`. `S1` est un départ témoin dont le chemin vers `D` ne passe pas par `A`.
 
+La construction de cette carte (contraintes du sujet, choix de conception et validation par BFS) est détaillée en §4.2.
+
 **Vérification des longueurs de trajet (`H7`).** Par parcours en largeur dans l'espace `(position, compteur)` (notebook, cellule 4), les plus courts chemins depuis les départs sont :
 
 | Départ | Référence (`reset = 2`) | Variante (`reset = 1`) |
@@ -41,7 +43,96 @@ r4       A    .    B    .    .
 
 Les quatre valeurs sont dans la plage `6–16` et l'assertion du notebook vérifie cette contrainte pour les deux départs et les deux variantes.
 
-## 4.2 Configuration
+## 4.2 Méthodologie de conception et de validation de la grille
+
+La carte du prototype v1 n'est pas donnée dans le sujet : c'est une **construction** qui doit satisfaire les contraintes de l'énoncé. Cette section explique comment elle a été choisie et comment sa validité a été vérifiée. La même démarche devra être appliquée à toute grille modifiée dans le futur laboratoire interactif (voir §4.2.8 et `docs/09-laboratoire-rl.md`).
+
+### 4.2.1 Trois niveaux à distinguer
+
+| Niveau | Contenu | Statut |
+|---|---|---|
+| Contraintes imposées par le sujet | Grille 5×5, exactement trois murs, deux départs, convoyeur `A → B`, dépôt `D`, réussite en 6 à 16 pas depuis chaque départ (`H7`) | **Imposé** par `subject.xlsx` |
+| Choix de conception | Coordonnées des murs, de `A`, `B`, `D`, `S0` et `S1` ; compteur initial `0` ; valeur de reset `2` (référence) ou `1` (variante) | **Libre**, documenté (`OQ-01`, `OQ-05`) |
+| Validation | Vérification que les deux départs permettent une réussite en 6–16 pas, sur la référence et sur la variante, par recherche de plus court chemin | **Calculée**, reproductible par BFS |
+
+Cette séparation évite de présenter les coordonnées comme si elles étaient dictées par l'énoncé, et rend explicite ce qui relève de notre conception.
+
+### 4.2.2 Contraintes imposées par le sujet
+
+- Grille **5 × 5** ;
+- **exactement trois** murs ;
+- **deux** positions de départ ;
+- une case d'entrée de convoyeur `A`, une case de sortie `B`, un dépôt `D` ;
+- chaque départ doit permettre une réussite en **6 à 16 pas** ;
+- quatre actions cardinales, déplacement bloqué conservant la position et consommant un pas, récompenses additives (`H7`–`H10`).
+
+Le classeur ne fixe aucune coordonnée : il laisse le concepteur choisir la carte sous ces contraintes.
+
+### 4.2.3 Méthode de choix des positions
+
+Les positions ont été choisies pour obtenir deux départs aux rôles contrastés et rendre le convoyeur déterminant pour l'un d'eux :
+
+1. **Placer le convoyeur et le dépôt.** `A = (4,0)` et `B = (4,2)` occupent la rangée du bas, séparés par `(4,1)` ; `D = (3,0)` est placé directement au nord de `A`. Entrer sur `A` avec un compteur à `0` téléporte donc vers `B`, et la sortie finale vers le dépôt se fait depuis `A` par un pas au nord.
+2. **Construire un départ dépendant du convoyeur : `S0 = (3,2)`.** `S0` est placé juste au nord de `B`. Trois murs — `(3,1)`, `(3,3)` et `(2,2)` — ferment ses accès nord, ouest et est : **sa seule sortie est `B`**. Pour atteindre `D`, l'agent doit ensuite manœuvrer autour de `A` et exploiter la temporisation du convoyeur.
+3. **Construire un départ témoin : `S1 = (0,4)`.** `S1` est placé dans le coin opposé, avec un chemin direct vers `D` qui contourne `A` et `B`. Il sert de référence pour mesurer si l'effet de la variante dépend du départ.
+4. **Ajuster les murs.** Les trois murs sont exactement ceux nécessaires pour fermer la poche de `S0`, sans bloquer le détour oriental utilisé lorsque le reset passe de `2` à `1`.
+
+Laisser `(4,1)` libre entre `B` et `A` est essentiel : c'est le passage qui permet de revenir de `B` vers `A` et de rejouer l'entrée sur `A` après décrément du compteur.
+
+### 4.2.4 Règles utilisées pour simuler les déplacements
+
+La validation utilise **exactement la fonction de transition du prototype** (§4.5), pas une règle simplifiée. Pour un état `(position, compteur)` et une action :
+
+1. calculer la case cible ; si elle est hors grille ou mur, la position reste inchangée, le compteur devient `max(0, compteur − 1)` et le pas est compté ;
+2. sinon déplacer la position sur la cible ; si la cible est `A` et que le compteur **avant le pas** vaut `0`, la position devient `B` et le compteur est remis à `reset` (`2` référence, `1` variante) ;
+3. sinon (pas de transfert), le compteur devient `max(0, compteur − 1)` ;
+4. la réussite est atteinte lorsque la position vaut `D` ; une action coûte toujours **un pas**, qu'elle soit bloquée, transférée ou ordinaire ;
+5. l'état initial est `(départ, compteur initial 0)`.
+
+La recherche est menée dans le graphe d'états `(position, compteur)` (75 états encodés, dont 66 sur cases traversables), chaque arête correspondant à une action de coût `1`. La limite de 50 pas n'intervient pas dans le calcul des plus courts chemins puisqu'ils durent au plus 12 pas.
+
+### 4.2.5 Recherche BFS et vérification des distances minimales
+
+Le plus court chemin est calculé par **parcours en largeur** (BFS, file FIFO) depuis `(départ, 0)` :
+
+- chaque état visité est mémorisé avec sa distance ; un état n'est enfilé qu'une fois ;
+- les quatre actions sont explorées, y compris les actions bloquées (elles coûtent un pas et peuvent décrémenter le compteur) ;
+- le premier état dont la position est `D` donne la **distance minimale** ;
+- le parcours est exhaustif sur les états atteignables : il trouve une solution si et seulement si le départ est soluble.
+
+Le notebook (cellule 4) implémente ce BFS sous les deux valeurs de reset et vérifie l'assertion `6 <= d_init <= 16 and 6 <= d_var <= 16`. Un BFS complémentaire sur la grille v1 donne **27 états atteignables** en référence (`reset = 2`) et **22** en variante (`reset = 1`), sur les 66 combinaisons traversables.
+
+### 4.2.6 Résultats obtenus
+
+| Configuration | `S0` `(3,2)` | `S1` `(0,4)` | Contrainte `6–16` |
+|---|---:|---:|---|
+| Référence — compteur après transfert `2` | **6 pas** | **7 pas** | Respectée |
+| Variante — compteur après transfert `1` | **12 pas** | **7 pas** | Respectée ; solution toujours possible (`H16`) |
+
+Chemins minimaux (actions `N` nord, `S` sud, `E` est, `O` ouest) :
+
+- **`S0`, référence (6 pas)** : `S, O, O, O, O, N`. Le troisième pas (`(4,1) → A` avec compteur `0`) déclenche le transfert vers `B` (compteur remis à `2`) ; les pas suivants ramènent à `A` avec un compteur positif, puis `N` atteint `D`.
+- **`S0`, variante (12 pas)** : `S, E, E, N, N, N, O, O, O, S, O, S`. La manœuvre en deux entrées sur `A` boucle désormais (`A → B` avec compteur `1`, retour `(4,1)` à `0`, nouveau transfert) ; le BFS trouve un **détour par l'est et le nord** qui évite `A`.
+- **`S1`, référence et variante (7 pas)** : `S, O, O, O, S, O, S`, chemin direct vers `D` sans passer par `A` ni `B`.
+
+### 4.2.7 Hypothèses retenues et portée
+
+- **Coordonnées** : choix de conception (`OQ-01`), pas une donnée du sujet.
+- **Compteur initial `0`** (`OQ-05`) : un contrôle de sensibilité montre que les distances restent `6/7` et `12/7` pour un compteur initial `1` ou `2` ; la validation `6–16` ne dépend donc pas de cette hypothèse sur cette carte.
+- **Contrainte `6–16`** : interprétée comme la longueur du plus court chemin sous les règles de transition (`OQ-13`).
+- **Variante** : seul le reset change (`2 → 1`) ; les deux départs restent solubles, `S0` en 12 pas par un itinéraire différent.
+- **Portée** : ces résultats valident la carte v1, pas une carte arbitraire. Toute modification des murs ou des cases spéciales exige un nouveau BFS.
+
+### 4.2.8 Application au futur laboratoire interactif
+
+Lorsque le dashboard permettra de déplacer les murs et les cases (`docs/09-laboratoire-rl.md`), **chaque nouvelle grille devra être validée avant de lancer un entraînement**, côté backend avec le moteur RL partagé :
+
+1. validation syntaxique : dimensions, nombre de murs, coordonnées dans les bornes, cases distinctes, pas de chevauchement mur/case spéciale (LAB-FR-01, LAB-FR-03) ;
+2. BFS sur les deux départs et les deux valeurs de reset : réussite possible, distance minimale, avertissement ou refus si un départ est insoluble ;
+3. contrôle de la plage `6–16` en mode « sujet strict » ou avertissement en mode libre (`OQ-23`) ;
+4. refus de lancer un run si la validation échoue ; sinon, la configuration validée et les distances BFS sont enregistrées avec le run (`ADR-006`, `ADR-007`).
+
+## 4.3 Configuration
 
 L'environnement reçoit un objet de configuration centralisé (`config/config_grille.json`) contenant :
 - les dimensions de la grille (`grille.n = 5`) ;
@@ -61,7 +152,7 @@ L'environnement reçoit un objet de configuration centralisé (`config/config_gr
 - les composantes de récompense sont lues depuis la configuration dans `step` (cellule 6) et jamais codées en dur dans `transition` ;
 - le contrôle explicite des bornes de chaque coordonnée et le test des quatre bords restent à ajouter (`P2-04`, `P2-06`).
 
-## 4.3 Contrat de reset
+## 4.4 Contrat de reset
 
 `reset(seed=None, options=None)` :
 1. appelle `super().reset(seed=seed)` pour initialiser le générateur `self.np_random` de l'environnement ;
@@ -72,7 +163,7 @@ L'environnement reçoit un objet de configuration centralisé (`config/config_gr
 
 Conséquence : avec les mêmes graines d'évaluation `101..200`, toutes les politiques rencontrent exactement les mêmes départs (contrôle `assert starts_by_policy...` du notebook).
 
-## 4.4 Contrat de step
+## 4.5 Contrat de step
 
 `step(action)` :
 1. valide l'identifiant d'action (`0..3`) via `action_space` ;
@@ -106,7 +197,7 @@ Notes :
 - Une action bloquée consomme un pas et décrémente le compteur (`H10`, `D2`).
 - La table ci-dessus est vérifiée par les contrôles T1 à T9 du notebook (cellule 8).
 
-## 4.5 Fins d'épisode
+## 4.6 Fins d'épisode
 
 | Situation | `terminated` | `truncated` |
 |---|---|---|
@@ -119,13 +210,13 @@ La limite de 50 actions est une **troncature externe** (`H10`). La réussite est
 
 La composante `echec = −20` n'est jamais déclenchée par la règle actuelle du convoyeur ; aucune condition d'échec propre au sujet n'est listée dans `subject.xlsx`. Ce point reste à confirmer avec l'enseignant (`OQ-02`/`OQ-16`).
 
-## 4.6 Observation
+## 4.7 Observation
 
 L'observation est l'entier `etat = position × 3 + compteur`, de `0` à `74`, dans `spaces.Discrete(75)`. Le décodage `divmod(etat, 3)` redonne `(position, compteur)` ; `divmod(position, 5)` redonne `(row, column)`.
 
 Les lignes correspondant aux murs (`36–38`, `48–50`, `54–56`) ne sont jamais atteintes par `reset` ni par `step` : ce ne sont pas des états accessibles, même si elles existent dans l'espace d'observation direct. Les diagnostics `blocked`, `transferred` et `pas` sont fournis séparément dans `info`.
 
-## 4.7 Diagnostics
+## 4.8 Diagnostics
 
 `info` expose des détails interprétables pour les tests et le débogage :
 - `start_index` (dans `reset`) : `0` pour `S0`, `1` pour `S1` ;
