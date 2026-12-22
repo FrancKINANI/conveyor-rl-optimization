@@ -62,12 +62,12 @@ Il sert de référence pour l'implémentation, la validation et la soutenance.
 |---|---|
 | Gridworld | Monde à états discrets représenté par une grille. |
 | MDP | Processus de décision markovien : états, actions, transitions, récompenses, facteur d'actualisation. |
-| État | Ici, le couple `(position, compteur)` encodé en entier. |
+| État | Ici, le triplet `(x, y, c)` (`x` colonne, `y` ligne, `c` compteur), regroupé en `(position, compteur)` et encodé en entier. |
 | Épisode | Suite de pas allant d'un `reset` à une terminaison ou une troncature. |
 | Terminaison | Fin réelle de la tâche : atteinte du dépôt. |
 | Troncature | Coupure externe à 50 pas alors que la tâche n'est pas terminée. |
 | Temporisation | Compteur `0..2` qui autorise ou non le transfert `A → B`. |
-| Politique gloutonne | Politique qui choisit une action de valeur Q maximale (ε = 0). |
+| Politique gloutonne | Politique qui choisit une action de valeur Q maximale (ε = 0), avec départage aléatoire uniforme en cas d'égalité. |
 | Q-learning tabulaire | Apprentissage hors politique par différence temporelle avec une table `Q(s, a)`. |
 
 ---
@@ -104,27 +104,27 @@ Concevoir, implémenter, tester et évaluer un agent de Q-learning tabulaire cap
 
 ### 3.1 Grille
 
-Coordonnées `(ligne, colonne)`, origine en haut à gauche, grille 5×5.
+Coordonnées `(x, y)` (`x` colonne de gauche à droite, `y` ligne de haut en bas), origine en haut à gauche, grille 5×5 ; `position = y × 5 + x`.
 
 | Élément | Coordonnées | Indice `position` |
 |---|---|---|
-| Murs | (2,2), (3,1), (3,3) | 12, 16, 18 |
-| `A` — entrée du convoyeur | (4,0) | 20 |
-| `B` — sortie du convoyeur | (4,2) | 22 |
-| `D` — dépôt | (3,0) | 15 |
-| Départ `S0` | (3,2) | 17 |
-| Départ `S1` | (0,4) | 4 |
+| Murs | (2,2), (1,3), (3,3) | 12, 16, 18 |
+| `A` — entrée du convoyeur | (0,4) | 20 |
+| `B` — sortie du convoyeur | (2,4) | 22 |
+| `D` — dépôt | (0,3) | 15 |
+| Départ `S0` | (2,3) | 17 |
+| Départ `S1` | (4,0) | 4 |
 
 ```text
-        c0   c1   c2   c3   c4
-r0       .    .    .    .   S1
-r1       .    .    .    .    .
-r2       .    .    #    .    .
-r3       D    #   S0    #    .
-r4       A    .    B    .    .
+        x0   x1   x2   x3   x4
+y0       .    .    .    .   S1
+y1       .    .    .    .    .
+y2       .    .    #    .    .
+y3       D    #   S0    #    .
+y4       A    .    B    .    .
 ```
 
-`S0` est enfermé dans une poche fermée par les murs (2,2), (3,1) et (3,3) ; sa seule sortie est `B`. `S1` est un départ témoin dont le chemin vers `D` ne touche pas `A`.
+`S0` est enfermé dans une poche fermée par les murs (2,2), (1,3) et (3,3) ; sa seule sortie est `B`. `S1` est un départ témoin dont le chemin vers `D` ne touche pas `A`.
 
 **Statut de ces coordonnées.** Elles sont un **choix de conception** (`OQ-01`), pas une transcription du sujet : le classeur impose seulement la grille 5×5, trois murs, deux départs, le convoyeur `A → B`, le dépôt et une réussite en 6–16 pas. La construction de la carte, la méthode de choix des positions et la validation par recherche BFS sont détaillées dans `docs/04-environment-specification.md` §4.2 : distances minimales 6/7 pas en référence (`reset = 2`) et 12/7 pas en variante (`reset = 1`).
 
@@ -133,11 +133,11 @@ r4       A    .    B    .    .
 À chaque pas, l'agent choisit une action cardinale. La transition est déterministe :
 
 1. **Blocage** : si la case visée est un mur ou sort de la grille, la position ne change pas, le compteur est décrémenté (plancher 0) et la récompense est `−1 − 3 = −4`.
-2. **Transfert** : sinon, si la case visée est `A` et que le compteur vaut `0`, l'agent est transporté en `B` et le compteur est remis à `reset` (`2` en référence, `1` en variante).
+2. **Transfert** : sinon, si la case visée est `A` et que le compteur courant (avant le pas) vaut `0`, l'agent est transporté en `B` et le compteur est remis à `reset` (`2` en référence, `1` en variante).
 3. **Déplacement simple** : sinon (y compris entrer sur `A` avec un compteur positif, ou arriver sur `B`), l'agent se déplace normalement et le compteur est décrémenté (plancher 0).
 4. **Réussite** : si la position après transition est `D`, l'épisode se termine (`terminated = True`).
 
-**Encodage de l'état :** `etat = position × 3 + compteur`, soit 75 valeurs encodées (`0..74`), décodage `divmod(etat, 3)`. La table Q directe est de forme **`75 × 4`** ; 9 lignes correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont jamais atteintes. Les 66 autres combinaisons portent sur des cases traversables, dont **27 seulement sont atteignables** depuis les départs en référence (22 en variante).
+**Encodage de l'état :** `position = y × 5 + x`, `etat = position × 3 + compteur`, soit 75 valeurs encodées (`0..74`), décodage `divmod(etat, 3)`. La table Q directe est de forme **`75 × 4`** ; 9 lignes correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont jamais atteintes. Les 66 autres combinaisons portent sur des cases traversables, dont **27 seulement sont atteignables** depuis les départs en référence (22 en variante).
 
 ![Règle de transition d'un pas (step)](diagrammes/workflow-regle-transition.svg)
 
@@ -147,7 +147,7 @@ r4       A    .    B    .    .
 
 Seul le paramètre de reset change : après un transfert, le compteur est remis à **`1`** au lieu de `2`.
 
-Conséquence : depuis `S0`, après le transfert, un pas vers `(4,1)` fait retomber le compteur à `0` ; la seconde entrée sur `A` déclenche donc un nouveau transfert. La manœuvre en deux entrées sur `A` apprise sur la référence échoue alors en boucle `A → B`. **`S0` reste néanmoins soluble** grâce à un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. L'expérience de robustesse devra mesurer si une politique figée entraînée sur la référence exploite ce détour ou reste bloquée dans la manœuvre apprise.
+Conséquence : depuis `S0`, après le transfert, un pas vers `(1,4)` fait retomber le compteur à `0` ; la seconde entrée sur `A` déclenche donc un nouveau transfert. La manœuvre en deux entrées sur `A` apprise sur la référence échoue alors en boucle `A → B`. **`S0` reste néanmoins soluble** grâce à un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. L'expérience de robustesse devra mesurer si une politique figée entraînée sur la référence exploite ce détour ou reste bloquée dans la manœuvre apprise.
 
 ### 3.4 Fins d'épisode
 
@@ -192,7 +192,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 
 ## 4. Modélisation MDP
 
-- **État** : `s = (position, compteur)` encodé en entier, 75 valeurs encodées ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 66 combinaisons traversables, 27 états atteignables en référence).
+- **État** : `s = (x, y, c)` (`x` colonne, `y` ligne, `c` compteur) encodé en entier (`position = y × 5 + x`, `etat = position × 3 + compteur`), 75 valeurs encodées ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 66 combinaisons traversables, 264 valeurs Q utiles au plus, 27 états atteignables en référence).
 - **Actions** : `A = {0: nord, 1: sud, 2: est, 3: ouest}`, les 4 actions restent toujours sélectionnables (aucun masquage des actions bloquées).
 - **Transition** : `P(s' | s, a)` déterministe, définie en §3.2 ; table de vérité autour de `A` dans `docs/04-environment-specification.md` §4.5.
 - **Récompense** : `R(s, a, s')` additive, définie en §3.5.
@@ -215,11 +215,11 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 | ID | Exigence | Critère d'acceptation |
 |---|---|---|
 | FR-01 | Grille 5×5. | Dimensions exactes. |
-| FR-02 | Trois murs en (2,2), (3,1), (3,3). | Coordonnées dans la config et le rendu. |
-| FR-03 | Deux départs en (3,2) et (0,4). | `reset` peut tirer l'un ou l'autre ; `options` permet de forcer. |
-| FR-04 | `A` en (4,0), `B` en (4,2), dépôt en (3,0). | Coordonnées dans la config. |
+| FR-02 | Trois murs en (2,2), (1,3), (3,3). | Coordonnées dans la config et le rendu. |
+| FR-03 | Deux départs en (2,3) et (4,0). | `reset` peut tirer l'un ou l'autre ; `options` permet de forcer. |
+| FR-04 | `A` en (0,4), `B` en (2,4), dépôt en (0,3). | Coordonnées dans la config. |
 | FR-05 | Quatre actions : nord, sud, est, ouest. | `action_space = Discrete(4)`. |
-| FR-06 | État = `(position, compteur)` encodé en entier sur 75 valeurs ; table Q directe `75 × 4`. | `etat = position × 3 + compteur`, décodage bijectif ; 9 lignes de murs jamais atteintes. |
+| FR-06 | État = `(x, y, c)` (`x` colonne, `y` ligne, `c` compteur) encodé en entier sur 75 valeurs ; table Q directe `75 × 4`. | `position = y × 5 + x`, `etat = position × 3 + compteur`, décodage bijectif ; 9 lignes de murs jamais atteintes. |
 | FR-07 | Entrer sur `A` avec compteur 0 transfère vers `B` et remet le compteur à `reset` (`2`). | Transition testée ; `transferred = True`. |
 | FR-08 | Tout pas sans transfert décrémente le compteur (plancher 0), y compris un pas bloqué. | Tests de décrément. |
 | FR-09 | Entrer sur `A` avec compteur > 0 ne transfère pas et permet de traverser `A`. | Test de traversée puis réussite. |
@@ -228,9 +228,9 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 | FR-12 | Récompenses additives : composantes `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec du sujet (effectif : `−1`, `−4`, `+19`, `−21` non déclenché). | Barème centralisé dans la config avec convention `additive` ; tests T6, T7, T9. |
 | FR-13 | Réussite → `terminated` ; 50 pas → `truncated` ; réussite au 50ᵉ pas → `terminated`. | Tests de fin d'épisode. |
 | FR-14 | Q-learning tabulaire `(75 × 4)` initialisé à zéro, `α = 0,10`, `γ = 0,95`, 1 500 épisodes, graines `11`, `22`, `33`. | Valeurs dans la config et le code. |
-| FR-15 | Exploration : ε fixe `0,20` et ε décroissant de `1,00` à `0,05` (interpolation linéaire, choix de conception) ; départage aléatoire des égalités en entraînement. | Deux runs par graine ; calendrier documenté (`OQ-09`, `OQ-16` pour les choix de conception). |
+| FR-15 | Exploration : ε fixe `0,20` et ε décroissant de `1,00` à `0,05` (interpolation linéaire, choix de conception) ; départage aléatoire uniforme des égalités entre toutes les actions maximales, en entraînement et en évaluation. | Deux runs par graine ; calendrier documenté (`OQ-09` pour l'interpolation, `OQ-16` résolu). |
 | FR-16 | La mise à jour Q distingue `terminated` et `truncated`. | Test numérique des cibles. |
-| FR-17 | Évaluation : 3 politiques × 2 scénarios, 100 épisodes par politique et par graine, graines `101–200`, départs identiques, flux aléatoire séparé pour la baseline. | Protocole vérifié ; mêmes départs entre politiques. |
+| FR-17 | Évaluation : 3 politiques × 2 scénarios, 100 épisodes par politique et par graine, graines `101–200`, départs identiques, flux aléatoires séparés (actions de la baseline et départage en évaluation). | Protocole vérifié ; mêmes départs entre politiques. |
 | FR-18 | Variante : reset `2 → 1` uniquement ; réévaluation des 3 politiques avec le même protocole, sans ré-entraînement ; solution toujours possible. | Config variante ; tables figées ; BFS 12/7 pas sur la variante. |
 | FR-19 | Métriques : taux de réussite, récompense cumulée moyenne, pas moyens parmi les réussites ; courbe et tableau par scénario. | Métriques calculées et affichées. |
 | FR-20 | Journal CSV : `run, episode, pas, etat, action, recompense, etat_suivant, termine, tronque` ; contrôles de plage, complétude, unicité, continuité, rejeu. | Tous les contrôles passent. |
@@ -246,7 +246,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 | NFR-03 | Environnement indépendant de l'agent. |
 | NFR-04 | Règles de transition testées unitairement avant entraînement. |
 | NFR-05 | Entraînement et évaluation séparés. |
-| NFR-06 | Évaluation en politique gloutonne (ε = 0). |
+| NFR-06 | Évaluation d'une politique apprise en sélection gloutonne (ε = 0), avec tirage uniforme parmi les actions maximales en cas d'égalité et flux aléatoire d'actions dédié ; tables Q figées. |
 | NFR-07 | Configuration, graine et métriques enregistrées pour chaque run. |
 | NFR-08 | Distinction explicite terminaison / troncature. |
 | NFR-09 | Coordonnées et règles configurables, non codées en dur. |
@@ -267,7 +267,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 ### 5.4 Hypothèses et points à confirmer
 
 - **Confirmé par le classeur** : grille 5×5, 3 murs, 2 départs, 4 actions, compteur `0..2`, récompenses additives `−1`/`−3`/`+20`/`−20`, limite de 50 pas, 1 500 épisodes, graines `11/22/33`, ε `0,20` et `1,00 → 0,05`, 100 épisodes d'évaluation avec graines `101–200`, variante reset `2 → 1`, réévaluation des politiques figées sur la variante.
-- **Choix de conception à confirmer** : coordonnées de la carte, compteur initial `0`, tirage uniforme des départs, interpolation linéaire d'ε entre les bornes, départage `argmax` déterministe en évaluation (`OQ-05`, `OQ-09`, `OQ-11`, `OQ-16`).
+- **Choix de conception** : coordonnées de la carte (`OQ-01`, résolu), compteur initial `0` (`OQ-05`, à confirmer), tirage uniforme des départs (`OQ-11`), interpolation linéaire d'ε entre les bornes (`OQ-09`, à confirmer) ; départage aléatoire uniforme des égalités en entraînement et en évaluation (`OQ-16`, résolu), avec flux d'actions dédié en évaluation.
 - La condition d'échec qui déclencherait `−20` n'est pas définie pour ce thème → **à confirmer** (`OQ-17`).
 - Le protocole impose de **réévaluer** les politiques figées sur la variante ; le ré-entraînement sur la variante est une **extension** distincte (`OQ-18`).
 - Identité, dates et pondérations du barème : **à compléter** (voir §10).
@@ -310,7 +310,7 @@ Le classeur de l'énoncé liste les critères suivants, sur un total de 20 :
 
 | Phase | Contenu | Échéance | Statut |
 |---|---|---|---|
-| P0 — Vérification de l'énoncé | Résoudre les questions ouvertes, transcrire les valeurs | [À compléter] | Fait — points OQ-05/09/16/17/18 à confirmer |
+| P0 — Vérification de l'énoncé | Résoudre les questions ouvertes, transcrire les valeurs | [À compléter] | Fait — points OQ-05/09/17/18 à confirmer |
 | P1 — Gel de la spécification | MDP, grille, récompenses, contrats, ADR | [À compléter] | Fait (documentation) — à valider |
 | P2 — Environnement | Implémentation + tests (Porte A) | [À compléter] | À faire |
 | P3 — Agent Q-learning | Implémentation + tests (Porte B) | [À compléter] | À faire |
@@ -352,7 +352,7 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 - [ ] Dates de rendu et de soutenance.
 - [ ] Pondération détaillée du barème sur 20 (les 6 critères sont listés dans le classeur, sans poids visibles).
 - [ ] Condition d'échec éventuelle déclenchant la pénalité `−20` (`OQ-17`).
-- [ ] Choix de conception : coordonnées de la carte, compteur initial `0`, tirage uniforme des départs, interpolation linéaire d'ε, départage `argmax` en évaluation (`OQ-05`, `OQ-09`, `OQ-11`, `OQ-16`).
+- [ ] Choix de conception à confirmer : compteur initial `0` (`OQ-05`), interpolation linéaire d'ε (`OQ-09`). Choix documentés : coordonnées de la carte (`OQ-01`), tirage uniforme des départs (`OQ-11`).
 - [ ] Format et longueur attendus du rapport.
 - [ ] Modalités de la démonstration orale.
 - [ ] Décision sur l'extension « ré-entraînement sur la variante » (`OQ-18`).
@@ -367,12 +367,12 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 ### A. Grille
 
 ```text
-        c0   c1   c2   c3   c4
-r0       .    .    .    .   S1
-r1       .    .    .    .    .
-r2       .    .    #    .    .
-r3       D    #   S0    #    .
-r4       A    .    B    .    .
+        x0   x1   x2   x3   x4
+y0       .    .    .    .   S1
+y1       .    .    .    .    .
+y2       .    .    #    .    .
+y3       D    #   S0    #    .
+y4       A    .    B    .    .
 ```
 
 ### B. Paramètres clés
@@ -380,7 +380,7 @@ r4       A    .    B    .    .
 | Paramètre | Valeur |
 |---|---|
 | Taille de grille | 5 × 5 |
-| États encodés | 75 valeurs ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 27 états atteignables en référence, 22 en variante) |
+| États encodés | 75 valeurs ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 66 états utiles soit 264 valeurs Q utiles au plus, 27 états atteignables en référence, 22 en variante) |
 | Actions | 4, toujours sélectionnables (aucun masquage) |
 | Compteur | `0..2`, initial `0` (choix de conception) |
 | Reset après transfert | `2` (référence) / `1` (variante) |

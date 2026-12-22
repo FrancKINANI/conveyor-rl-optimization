@@ -4,12 +4,12 @@
 
 L'agent est un **Q-learning tabulaire hors politique** (`H14`). La table stocke une estimation `Q(s, a)` pour chaque état encodé et chacune des 4 actions.
 
-**Pourquoi cet algorithme.** Le choix est d'abord une contrainte de l'énoncé (`H14` : « entraînez une table Q »), et c'est aussi l'algorithme adapté à ce MDP : 75 états encodés et 4 actions (300 couples au plus) permettent une représentation exhaustive sans approximation ; l'état `(position, compteur)` est markovien ; le caractère hors politique apprend directement la politique gloutonne évaluée à `ε = 0` (`H15`) ; le bootstrap gère la troncature à 50 pas ; aucune approximation de fonction n'introduit de risque de divergence. Ses limites (passage à l'échelle, couverture des états, convergence non garantie avec `α` constant) et les alternatives écartées (SARSA, Monte Carlo, programmation dynamique, DQN, gradient de politique, bandit) sont analysées dans `adr/ADR-001` et le registre `docs/10-justification-des-choix.md` (`D-15`).
+**Pourquoi cet algorithme.** Le choix est d'abord une contrainte de l'énoncé (`H14` : « entraînez une table Q »), et c'est aussi l'algorithme adapté à ce MDP : 66 états utiles × 4 actions = 264 valeurs Q utiles au plus (table directe `75 × 4 = 300` entrées, dont 36 lignes de murs) permettent une représentation exhaustive sans approximation ; l'état `(x, y, c)` est markovien ; le caractère hors politique apprend directement la politique gloutonne évaluée à `ε = 0` (`H15`) ; le bootstrap gère la troncature à 50 pas ; aucune approximation de fonction n'introduit de risque de divergence. Ses limites (passage à l'échelle, couverture des états, convergence non garantie avec `α` constant) et les alternatives écartées (SARSA, Monte Carlo, programmation dynamique, DQN, gradient de politique, bandit) sont analysées dans `adr/ADR-001` et le registre `docs/10-justification-des-choix.md` (`D-15`).
 
 **Dimensions de la table : `Q` de forme `(75, 4)`**, initialisée à zéro :
 
-- 25 positions × 3 valeurs de compteur (`0, 1, 2`) = 75 lignes encodées `etat = position × 3 + compteur` ;
-- parmi ces 75 lignes, 9 correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont **jamais des états accessibles** ; 66 combinaisons portent sur des cases traversables, dont 27 seulement sont atteignables depuis les départs en référence (22 en variante) ;
+- 25 positions × 3 valeurs de compteur (`0, 1, 2`) = 75 lignes encodées `position = y × 5 + x`, `etat = position × 3 + compteur` ;
+- parmi ces 75 lignes, 9 correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont **jamais des états accessibles** ; 66 combinaisons portent sur des cases traversables, soit **66 × 4 = 264 valeurs Q utiles au plus** (la table directe `75 × 4 = 300` entrées en réserve 36 pour les murs) ; 27 seulement de ces états sont atteignables depuis les départs en référence (22 en variante), soit 108 puis 88 couples utiles en pratique ;
 - les lignes des murs restent à zéro et ne sont jamais mises à jour ;
 - 4 colonnes d'actions (`nord`, `sud`, `est`, `ouest`).
 
@@ -48,7 +48,16 @@ soit `eps(0) = 1,00` et `eps(1499) = 0,05`. Le calendrier exact reste à confirm
    `a = rng.choice(np.flatnonzero(q == q.max()))`.
    Le départage aléatoire des égalités utilise le même flux d'actions dédié que l'exploration et consomme un tirage aléatoire ; cela évite qu'un ordre d'actions fixe crée un biais directionnel arbitraire, particulièrement important au début où de nombreuses valeurs Q sont égales à zéro.
 
-**Sélection en évaluation.** La politique évaluée est gloutonne (`epsilon = 0`). Le choix par défaut est `greedy_policy = lambda s: int(np.argmax(Q[s]))` : en cas d'égalité, elle choisit de façon **déterministe la première action d'indice maximal**, sans tirage aléatoire. Un départage aléatoire avec un flux dédié éviterait un biais d'ordre ; ce point reste à trancher avant l'implémentation (`OQ-16`).
+Formule complète de la politique de comportement (`ε ∈ ]0, 1]`) :
+
+```text
+a_t = tirage uniforme parmi les 4 actions          avec probabilité ε
+a_t = tirage uniforme parmi argmax_a Q(s_t, a)      avec probabilité 1 − ε
+```
+
+Une action tirée parmi les 4 peut viser un mur ou le bord : elle est alors exécutée et traitée comme un pas bloqué (`−4`). Aucune action n'est exclue.
+
+**Sélection en évaluation.** La politique évaluée est gloutonne (`epsilon = 0`). En cas d'égalité, elle applique le **même départage aléatoire uniforme** parmi toutes les actions maximales : `a = rng.choice(np.flatnonzero(Q[s] == Q[s].max()))`, sur un flux d'actions d'évaluation dédié, distinct du générateur de l'environnement (`docs/06` §6.3). La politique évaluée est donc `π(s) = Uniform(argmax_a Q(s, a))`. Ce choix tranche `OQ-16` en faveur du départage aléatoire dans les deux modes et élimine le biais d'ordre d'un `argmax` déterministe.
 
 ## 5.4 Politique epsilon-greedy et flux aléatoires
 
@@ -61,6 +70,7 @@ Entraînement :
 Évaluation :
 - `epsilon = 0` afin que l'évaluation mesure la politique gloutonne apprise plutôt que l'exploration en cours ;
 - la table Q est figée : aucune mise à jour pendant l'évaluation ;
+- en cas d'égalité, tirage uniforme parmi les actions maximales avec un flux d'actions dédié `np.random.default_rng(20000 + graine_entraînement)`, recréé pour chaque évaluation de politique (politique, scénario, graine d'entraînement) et distinct du générateur de l'environnement (`docs/06` §6.3) ;
 - les départs proviennent de `env.reset(seed=sd)` pour `sd` de `101` à `200`, ce qui garantit les mêmes départs pour toutes les politiques comparées.
 
 ## 5.5 Baseline aléatoire

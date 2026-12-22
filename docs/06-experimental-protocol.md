@@ -42,6 +42,7 @@ Utiliser des générateurs explicites plutôt qu'un aléa global non contrôlé.
 | Usage | Flux |
 |---|---|
 | Exploration et départage des égalités en entraînement | `np.random.default_rng(graine_entraînement)` (`graine ∈ {11, 22, 33}`) |
+| Départage des égalités en évaluation (politiques apprises) | `np.random.default_rng(20000 + graine_entraînement)` (un générateur neuf par évaluation de politique, c'est-à-dire par couple politique/scénario/graine d'entraînement, consommé au fil des épisodes) |
 | Sélection du départ dans l'environnement | `env.reset(seed=graine)` au premier épisode d'entraînement, puis même générateur `self.np_random` de l'environnement |
 | Actions de la baseline aléatoire | `np.random.default_rng(10000 + graine_entraînement)`, soit `10011`, `10022`, `10033` |
 | Départs en évaluation | `env.reset(seed=sd)` pour `sd = 101, 102, ..., 200` |
@@ -49,7 +50,8 @@ Utiliser des générateurs explicites plutôt qu'un aléa global non contrôlé.
 Conséquences :
 - à graine, code, dépendances et ordre d'appels identiques, un run d'entraînement est reproductible ;
 - les politiques d'évaluation voient exactement les mêmes départs pour une graine d'évaluation donnée, ce qu'un test vérifiera par assertion ;
-- les actions de l'agent aléatoire ne partagent pas le flux de l'environnement.
+- les actions de l'agent aléatoire ne partagent pas le flux de l'environnement ;
+- le départage aléatoire des ex æquo en évaluation dispose d'un flux dédié, distinct à la fois du flux d'entraînement, du flux de l'environnement et du flux de la baseline.
 
 Enregistrer la graine et toutes les valeurs de configuration pertinentes avec chaque run.
 
@@ -63,7 +65,7 @@ Utiliser les mêmes conditions d'évaluation pour toutes les politiques :
 - même longueur maximale d'épisode (`50` actions) ;
 - même fonction de récompense additive ;
 - même nombre d'épisodes : **100 épisodes par politique et par graine d'entraînement** (`H15`), avec les **graines d'évaluation 101 à 200** (`H15`) ;
-- départage des égalités : en entraînement, tirage aléatoire parmi les actions maximales ; en évaluation, `np.argmax` déterministe par défaut (`OQ-16`, à trancher).
+- départage des égalités : tirage uniforme parmi les actions maximales dans les deux modes — entraînement avec le flux `default_rng(graine_entraînement)` ; évaluation gloutonne (`ε = 0`) avec un générateur neuf par évaluation de politique, initialisé par `default_rng(20000 + graine_entraînement)` et consommé au fil des épisodes (`OQ-16` résolu).
 
 Pour la baseline aléatoire, le flux d'actions est propre à chaque graine d'entraînement (`10000 + graine`) et les épisodes d'évaluation réutilisent les mêmes graines `101–200`.
 

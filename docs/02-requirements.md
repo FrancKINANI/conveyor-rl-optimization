@@ -17,7 +17,7 @@
 | FR-03 | Prendre en charge deux cases de départ possibles, chacune permettant une réussite en 6 à 16 pas. | ÉNONCÉ (`H7`) ; coordonnées CHOIX DE CONCEPTION |
 | FR-04 | Représenter la case d'entrée du convoyeur `A`, la sortie `B` et le dépôt `D`. | ÉNONCÉ (`H7`, `D2`) ; coordonnées CHOIX DE CONCEPTION |
 | FR-05 | Exposer quatre actions cardinales : nord, sud, est, ouest, toujours sélectionnables (aucun masquage des actions bloquées). | ÉNONCÉ (`H7`, `H9`, `H10`) |
-| FR-06 | Représenter l'état par `(position, compteur)` encodé en entier : `etat = position × 3 + compteur`, 75 valeurs (`0..74`) ; table Q directe `75 × 4`. | ÉNONCÉ (`C2`, `H8`) ; encodage/table CHOIX DE CONCEPTION |
+| FR-06 | Représenter l'état par `(x, y, c)` (`x` colonne, `y` ligne, `c` compteur) encodé en entier : `position = y × 5 + x`, `etat = position × 3 + compteur`, 75 valeurs (`0..74`) ; table Q directe `75 × 4`. | ÉNONCÉ (`C2`, `H8`) ; coordonnées et encodage/table CHOIX DE CONCEPTION |
 | FR-07 | Entrer sur `A` avec un compteur `0` transfère immédiatement en `B` et recharge le compteur à `2` en référence (la variante recharge à `1`). | ÉNONCÉ (`D2`, `E2`, `F2`) |
 | FR-08 | Décrémenter le compteur (plancher `0`) à chaque pas sans transfert, y compris un pas bloqué. | ÉNONCÉ (`D2`, `H10`) |
 | FR-09 | Entrer sur `A` avec un compteur strictement positif ne transfère pas et laisse l'agent sur `A`. | ÉNONCÉ (`E2`, `D2`) |
@@ -26,7 +26,7 @@
 | FR-12 | Récompense additive : composantes `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec défini par le sujet ; valeurs effectives `−1` (normal), `−4` (bloqué), `+19` (réussite), `−21` (échec, non déclenché ici). | ÉNONCÉ (`H9`) ; centralisation en configuration CHOIX DE CONCEPTION |
 | FR-13 | Fin d'épisode : réussite → `terminated = True` ; 50 actions sans réussite → `truncated = True` ; réussite au 50ᵉ pas → `terminated = True`, `truncated = False`. | ÉNONCÉ (`H10`) |
 | FR-14 | Q-learning tabulaire `(75 × 4)` initialisé à zéro, `alpha = 0,10`, `gamma = 0,95`, 1 500 épisodes par run, graines d'entraînement `11`, `22`, `33`. | ÉNONCÉ (`H14`), initialisation à zéro CHOIX DE CONCEPTION |
-| FR-15 | Exploration : ε fixe `0,20` et ε décroissant linéairement de `1,00` (premier épisode) à `0,05` (dernier épisode) ; départage aléatoire des égalités en entraînement. | Bornes/valeurs ÉNONCÉ (`H14`) ; interpolation linéaire et départage CHOIX DE CONCEPTION |
+| FR-15 | Exploration : ε fixe `0,20` et ε décroissant linéairement de `1,00` (premier épisode) à `0,05` (dernier épisode) ; départage aléatoire uniforme des égalités entre toutes les actions maximales, en entraînement comme en évaluation. | Bornes/valeurs ÉNONCÉ (`H14`) ; interpolation linéaire et départage CHOIX DE CONCEPTION |
 | FR-16 | Mise à jour Q : pas de bootstrap si `terminated`, bootstrap conservé si `truncated`. | ÉNONCÉ (`H14`) |
 | FR-17 | Évaluation : tables Q figées, politiques gloutonnes (`ε = 0`) comparées à un agent aléatoire sur 100 épisodes par politique, par scénario et par graine d'entraînement, graines `101–200`, mêmes départs, flux d'actions séparés. | ÉNONCÉ (`H15`) |
 | FR-18 | Variante : seul le reset après transfert passe de `2` à `1` ; les trois politiques figées sont réévaluées avec le même protocole ; une solution reste possible. | ÉNONCÉ (`H16`, `F2`) |
@@ -63,7 +63,7 @@ L'implémentation doit centraliser les valeurs dans `config/config_grille.json` 
 | NFR-03 | La logique de l'environnement doit être indépendante de la logique de Q-learning. |
 | NFR-04 | Les règles de transition doivent être testées unitairement avant l'entraînement. |
 | NFR-05 | L'entraînement et l'évaluation doivent être des procédures séparées. |
-| NFR-06 | L'évaluation d'une politique apprise utilise une sélection gloutonne (`ε = 0`) ; les tables Q sont figées. |
+| NFR-06 | L'évaluation d'une politique apprise utilise une sélection gloutonne (`ε = 0`), avec tirage uniforme parmi les actions maximales en cas d'égalité et un flux aléatoire d'actions dédié ; les tables Q sont figées. |
 | NFR-07 | Chaque expérience doit enregistrer la configuration, la graine et les métriques. |
 | NFR-08 | Le code et la documentation distinguent la terminaison (`terminated`) de la troncature (`truncated`). |
 | NFR-09 | Les coordonnées de la grille et les paramètres doivent être configurables plutôt que codés en dur dans plusieurs modules. |

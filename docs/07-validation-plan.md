@@ -16,7 +16,7 @@ Les tests ci-dessous constituent le **contrat de validation de l'implémentation
 | Départs et cases traversables | `A`, `B`, `D`, départs hors murs | Test dérivé de la configuration | À écrire |
 | Solubilité et longueur de trajet | chaque départ atteint `D` en 6–16 pas sur référence et variante | Test BFS (`6 <= d_init <= 16 and 6 <= d_var <= 16`) | À écrire |
 | Récompenses centralisées | composantes lues dans la config, jamais codées en dur | Test de configuration + revue de la fonction de transition | À écrire |
-| Condition d'échec | `echec = −20` présent mais non appliqué sans règle d'échec | Test explicite : aucune transition ne déclenche `−20` | À écrire |
+| Condition d'échec | `echec = −20` présent mais non appliqué sans règle d'échec | Test explicite : aucune transition ne produit la récompense effective `−21` (composante `−20` jamais appliquée) | À écrire |
 
 ## 7.3 Tests unitaires de transition
 
@@ -47,8 +47,8 @@ Créer des tests déterministes pour les cas suivants ; la table de vérité de 
 | Mise à jour non terminale | `Q(s,a) ← Q + α(r + γ max Q(s',·) − Q)` | Test numérique avec valeurs calculées à la main | À écrire |
 | Mise à jour terminale (`terminated`) | cible `r`, pas de bootstrap | Test numérique | À écrire |
 | Troncature (`truncated`) | bootstrap conservé sur l'état suivant | Test numérique | À écrire |
-| Sélection gloutonne | action de valeur maximale | Test de politique gloutonne | À écrire |
-| Départage des égalités en entraînement | tirage uniforme parmi **toutes** les actions maximales, y compris au début | Test de distribution | À écrire |
+| Sélection gloutonne | action de valeur maximale ; en cas d'égalité, tirage uniforme parmi **toutes** les actions maximales | Test de politique gloutonne | À écrire |
+| Départage des égalités (entraînement et évaluation) | tirage uniforme parmi les actions maximales, y compris au début ; flux dédié `20000 + graine` en évaluation | Test de distribution et test de reproductibilité | À écrire |
 | Exploration | tirage uniforme parmi les 4 actions, y compris bloquées | Test de distribution | À écrire |
 | Mise à jour localisée | seule `Q(s,a)` visitée change | Test unitaire | À écrire |
 | Reproductibilité | même graine → mêmes journaux, même Q, mêmes évaluations | Test de répétition | À écrire |
@@ -58,7 +58,7 @@ Créer des tests déterministes pour les cas suivants ; la table de vérité de 
 | Contrôle | Attendu | Test prévu | Statut |
 |---|---|---|---|
 | Mêmes départs entre politiques | listes de départs identiques par scénario/politique/graine | Assertion sur les évaluations | À écrire |
-| Flux aléatoires séparés | actions aléatoires sur `default_rng(10000 + graine)` ; environnement sur `reset(seed=...)` | Test de reproductibilité | À écrire |
+| Flux aléatoires séparés | actions baseline sur `default_rng(10000 + graine)` ; environnement sur `reset(seed=...)` ; départage en évaluation sur `default_rng(20000 + graine)` | Test de reproductibilité | À écrire |
 | Colonnes CSV | exactement les 9 colonnes exigées | Test du schéma du journal | À écrire |
 | Plages et champs manquants | `etat`/`etat_suivant` ∈ [0, 74], `action` ∈ [0, 3], aucun NaN | Test de validation du journal | À écrire |
 | Unicité de la clé | `(run, episode, pas)` unique | Test de validation du journal | À écrire |

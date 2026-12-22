@@ -14,15 +14,15 @@ Un robot évolue dans un **gridworld 5×5**. Pour atteindre le dépôt, il doit 
 ## Le problème
 
 ```text
-        c0   c1   c2   c3   c4
-r0       .    .    .    .   S1
-r1       .    .    .    .    .
-r2       .    .    #    .    .
-r3       D    #   S0    #    .
-r4       A    .    B    .    .
+        x0   x1   x2   x3   x4
+y0       .    .    .    .   S1
+y1       .    .    .    .    .
+y2       .    .    #    .    .
+y3       D    #   S0    #    .
+y4       A    .    B    .    .
 ```
 
-`#` mur · `A` entrée du convoyeur · `B` sortie du convoyeur · `D` dépôt · `S0`, `S1` départs.
+`#` mur · `A` entrée du convoyeur · `B` sortie du convoyeur · `D` dépôt · `S0`, `S1` départs. Coordonnées `(x, y)` avec `x` colonne (gauche → droite) et `y` ligne (haut → bas), origine en haut à gauche ; `position = y × 5 + x`.
 
 **Règle de transfert différé.**
 
@@ -45,7 +45,7 @@ r4       A    .    B    .    .
 
 Chaque décision est distinguée selon qu'elle est **imposée par l'énoncé** ou qu'elle relève d'un **choix d'ingénieur**, puis justifiée face à ses alternatives :
 
-- le **Q-learning tabulaire** est imposé par l'énoncé (`H14`) et techniquement adapté : 300 couples état-action au plus, état markovien discret, transitions déterministes, aucun besoin d'approximation de fonction, politique gloutonne directement apprise (hors politique) et chaque valeur vérifiable à la main (`H22`). Les alternatives (SARSA, Monte Carlo, programmation dynamique, DQN, gradient de politique, bandit) sont analysées dans [`adr/ADR-001`](adr/ADR-001-tabular-q-learning.md) ;
+- le **Q-learning tabulaire** est imposé par l'énoncé (`H14`) et techniquement adapté : 264 valeurs Q utiles au plus (66 états × 4 actions ; table directe `75 × 4 = 300` entrées dont 36 pour les murs), état markovien discret, transitions déterministes, aucun besoin d'approximation de fonction, politique gloutonne directement apprise (hors politique) et chaque valeur vérifiable à la main (`H22`). Les alternatives (SARSA, Monte Carlo, programmation dynamique, DQN, gradient de politique, bandit) sont analysées dans [`adr/ADR-001`](adr/ADR-001-tabular-q-learning.md) ;
 - les autres choix structurants — encodage d'état, table Q directe, quatre actions sans masquage, récompenses additives, carte validée par BFS, protocole d'évaluation apparié, flux aléatoires séparés, journal CSV, architecture du futur laboratoire — sont justifiés dans le **[registre des décisions](docs/10-justification-des-choix.md)** (`D-01` à `D-29`), avec pour chacun les alternatives écartées et les conséquences ;
 - les points non tranchés par le classeur restent des choix signalés dans [`docs/open-questions.md`](docs/open-questions.md).
 
@@ -53,14 +53,12 @@ Chaque décision est distinguée selon qu'elle est **imposée par l'énoncé** o
 
 ## Chiffres clés
 
-## Chiffres clés
-
 | Élément | Valeur |
 |---|---|
 | Environnement | Grille 5×5, 3 murs, 2 départs, cases `A`, `B`, `D` — carte de référence conforme aux contraintes de l'énoncé (trajets optimaux de 6 et 7 pas en référence, 12 et 7 en variante) |
-| État | `(position, compteur)` encodé en entier — `etat = position × 3 + compteur` (0..74) ; table Q directe **75 × 4**, dont 9 lignes de murs jamais atteintes (66 combinaisons sur cases traversables, dont 27 atteignables depuis les départs en référence et 22 en variante) |
+| État | `(x, y, c)` (`x` colonne, `y` ligne, `c` compteur) encodé en entier — `position = y × 5 + x`, `etat = position × 3 + compteur` (0..74) ; 22 positions non murales × 3 compteurs = 66 états utiles, soit **264 valeurs Q utiles au plus** ; table Q directe **75 × 4** (300 entrées, dont 36 pour les 9 lignes de murs jamais atteintes) ; 27 états atteignables en référence et 22 en variante |
 | Actions | 4 : nord, sud, est, ouest — toutes sélectionnables, aucune exclusion des actions bloquées |
-| Récompenses (composantes additives) | `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec du sujet. Effectif : `−1` normal, `−4` bloqué, `+19` réussite ; `−20` non déclenché |
+| Récompenses (composantes additives) | `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec du sujet. Effectif : `−1` normal, `−4` bloqué, `+19` réussite, `−21` si échec ; composante `−20` non déclenchée |
 | Fin d'épisode | Réussite → `terminated` ; 50 pas → `truncated` |
 | Algorithme | Q-learning tabulaire, `α = 0,10`, `γ = 0,95` |
 | Exploration | ε fixe `0,20` **et** ε décroissant `1,00 → 0,05` |
@@ -192,7 +190,7 @@ L'implémentation (environnement Gymnasium, agent Q-learning, harnais expérimen
 - Modèle volontairement simplifié : gridworld déterministe, pas un système de contrôle industriel.
 - Trois graines d'entraînement seulement : pas d'inférence statistique forte.
 - La condition d'échec à `−20` n'est pas définie par l'énoncé pour ce thème ; elle n'est jamais déclenchée et reste à confirmer avec l'enseignant.
-- Les coordonnées de la carte, le compteur initial `0`, le tirage uniforme des départs et l'interpolation linéaire d'ε sont des **choix de conception**, pas des valeurs imposées par le classeur.
+- Les coordonnées de la carte, le compteur initial `0`, le tirage uniforme des départs, l'interpolation linéaire d'ε et le départage aléatoire des ex æquo sont des **choix de conception**, pas des valeurs imposées par le classeur.
 - Les politiques apprises sont spécifiques à cette carte et à cet encodage.
 
 ---
