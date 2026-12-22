@@ -62,7 +62,7 @@ Il sert de référence pour l'implémentation, la validation et la soutenance.
 |---|---|
 | Gridworld | Monde à états discrets représenté par une grille. |
 | MDP | Processus de décision markovien : états, actions, transitions, récompenses, facteur d'actualisation. |
-| État | Ici, le triplet `(x, y, c)` (`x` colonne, `y` ligne, `c` compteur), regroupé en `(position, compteur)` et encodé en entier. |
+| État | Ici, le triplet `(x, y, c)` (`x` ligne, `y` colonne, `c` compteur), regroupé en `(position, compteur)` et encodé en entier. |
 | Épisode | Suite de pas allant d'un `reset` à une terminaison ou une troncature. |
 | Terminaison | Fin réelle de la tâche : atteinte du dépôt. |
 | Troncature | Coupure externe à 50 pas alors que la tâche n'est pas terminée. |
@@ -104,27 +104,27 @@ Concevoir, implémenter, tester et évaluer un agent de Q-learning tabulaire cap
 
 ### 3.1 Grille
 
-Coordonnées `(x, y)` (`x` colonne de gauche à droite, `y` ligne de haut en bas), origine en haut à gauche, grille 5×5 ; `position = y × 5 + x`.
+Coordonnées `(x, y)` (`x` ligne de haut en bas, `y` colonne de gauche à droite), origine en haut à gauche, grille 5×5 ; `position = x × 5 + y`.
 
 | Élément | Coordonnées | Indice `position` |
 |---|---|---|
-| Murs | (2,2), (1,3), (3,3) | 12, 16, 18 |
-| `A` — entrée du convoyeur | (0,4) | 20 |
-| `B` — sortie du convoyeur | (2,4) | 22 |
-| `D` — dépôt | (0,3) | 15 |
-| Départ `S0` | (2,3) | 17 |
-| Départ `S1` | (4,0) | 4 |
+| Murs | (2,2), (3,1), (3,3) | 12, 16, 18 |
+| `A` — entrée du convoyeur | (4,0) | 20 |
+| `B` — sortie du convoyeur | (4,2) | 22 |
+| `D` — dépôt | (3,0) | 15 |
+| Départ `S0` | (3,2) | 17 |
+| Départ `S1` | (0,4) | 4 |
 
 ```text
-        x0   x1   x2   x3   x4
-y0       .    .    .    .   S1
-y1       .    .    .    .    .
-y2       .    .    #    .    .
-y3       D    #   S0    #    .
-y4       A    .    B    .    .
+        y0   y1   y2   y3   y4
+x0       .    .    .    .   S1
+x1       .    .    .    .    .
+x2       .    .    #    .    .
+x3       D    #   S0    #    .
+x4       A    .    B    .    .
 ```
 
-`S0` est enfermé dans une poche fermée par les murs (2,2), (1,3) et (3,3) ; sa seule sortie est `B`. `S1` est un départ témoin dont le chemin vers `D` ne touche pas `A`.
+`S0` est enfermé dans une poche fermée par les murs (2,2), (3,1) et (3,3) ; sa seule sortie est `B`. `S1` est un départ témoin dont le chemin vers `D` ne touche pas `A`.
 
 **Statut de ces coordonnées.** Elles sont un **choix de conception** (`OQ-01`), pas une transcription du sujet : le classeur impose seulement la grille 5×5, trois murs, deux départs, le convoyeur `A → B`, le dépôt et une réussite en 6–16 pas. La construction de la carte, la méthode de choix des positions et la validation par recherche BFS sont détaillées dans `docs/04-environment-specification.md` §4.2 : distances minimales 6/7 pas en référence (`reset = 2`) et 12/7 pas en variante (`reset = 1`).
 
@@ -137,7 +137,7 @@ y4       A    .    B    .    .
 3. **Déplacement simple** : sinon (y compris entrer sur `A` avec un compteur positif, ou arriver sur `B`), l'agent se déplace normalement et le compteur est décrémenté (plancher 0).
 4. **Réussite** : si la position après transition est `D`, l'épisode se termine (`terminated = True`).
 
-**Encodage de l'état :** `position = y × 5 + x`, `etat = position × 3 + compteur`, soit 75 valeurs encodées (`0..74`), décodage `divmod(etat, 3)`. La table Q directe est de forme **`75 × 4`** ; 9 lignes correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont jamais atteintes. Les 66 autres combinaisons portent sur des cases traversables, dont **27 seulement sont atteignables** depuis les départs en référence (22 en variante).
+**Encodage de l'état :** `position = x × 5 + y`, `etat = position × 3 + compteur`, soit 75 valeurs encodées (`0..74`), décodage `divmod(etat, 3)`. La table Q directe est de forme **`75 × 4`** ; 9 lignes correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont jamais atteintes. Les 66 autres combinaisons portent sur des cases traversables, dont **27 seulement sont atteignables** depuis les départs en référence (22 en variante).
 
 ![Règle de transition d'un pas (step)](diagrammes/workflow-regle-transition.svg)
 
@@ -147,7 +147,7 @@ y4       A    .    B    .    .
 
 Seul le paramètre de reset change : après un transfert, le compteur est remis à **`1`** au lieu de `2`.
 
-Conséquence : depuis `S0`, après le transfert, un pas vers `(1,4)` fait retomber le compteur à `0` ; la seconde entrée sur `A` déclenche donc un nouveau transfert. La manœuvre en deux entrées sur `A` apprise sur la référence échoue alors en boucle `A → B`. **`S0` reste néanmoins soluble** grâce à un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. L'expérience de robustesse devra mesurer si une politique figée entraînée sur la référence exploite ce détour ou reste bloquée dans la manœuvre apprise.
+Conséquence : depuis `S0`, après le transfert, un pas vers `(4,1)` fait retomber le compteur à `0` ; la seconde entrée sur `A` déclenche donc un nouveau transfert. La manœuvre en deux entrées sur `A` apprise sur la référence échoue alors en boucle `A → B`. **`S0` reste néanmoins soluble** grâce à un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. L'expérience de robustesse devra mesurer si une politique figée entraînée sur la référence exploite ce détour ou reste bloquée dans la manœuvre apprise.
 
 ### 3.4 Fins d'épisode
 
@@ -192,7 +192,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 
 ## 4. Modélisation MDP
 
-- **État** : `s = (x, y, c)` (`x` colonne, `y` ligne, `c` compteur) encodé en entier (`position = y × 5 + x`, `etat = position × 3 + compteur`), 75 valeurs encodées ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 66 combinaisons traversables, 264 valeurs Q utiles au plus, 27 états atteignables en référence).
+- **État** : `s = (x, y, c)` (`x` ligne, `y` colonne, `c` compteur) encodé en entier (`position = x × 5 + y`, `etat = position × 3 + compteur`), 75 valeurs encodées ; table Q directe `75 × 4` (9 lignes de murs inutilisées, 66 combinaisons traversables, 264 valeurs Q utiles au plus, 27 états atteignables en référence).
 - **Actions** : `A = {0: nord, 1: sud, 2: est, 3: ouest}`, les 4 actions restent toujours sélectionnables (aucun masquage des actions bloquées).
 - **Transition** : `P(s' | s, a)` déterministe, définie en §3.2 ; table de vérité autour de `A` dans `docs/04-environment-specification.md` §4.5.
 - **Récompense** : `R(s, a, s')` additive, définie en §3.5.
@@ -215,11 +215,11 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 | ID | Exigence | Critère d'acceptation |
 |---|---|---|
 | FR-01 | Grille 5×5. | Dimensions exactes. |
-| FR-02 | Trois murs en (2,2), (1,3), (3,3). | Coordonnées dans la config et le rendu. |
-| FR-03 | Deux départs en (2,3) et (4,0). | `reset` peut tirer l'un ou l'autre ; `options` permet de forcer. |
-| FR-04 | `A` en (0,4), `B` en (2,4), dépôt en (0,3). | Coordonnées dans la config. |
+| FR-02 | Trois murs en (2,2), (3,1), (3,3). | Coordonnées dans la config et le rendu. |
+| FR-03 | Deux départs en (3,2) et (0,4). | `reset` peut tirer l'un ou l'autre ; `options` permet de forcer. |
+| FR-04 | `A` en (4,0), `B` en (4,2), dépôt en (3,0). | Coordonnées dans la config. |
 | FR-05 | Quatre actions : nord, sud, est, ouest. | `action_space = Discrete(4)`. |
-| FR-06 | État = `(x, y, c)` (`x` colonne, `y` ligne, `c` compteur) encodé en entier sur 75 valeurs ; table Q directe `75 × 4`. | `position = y × 5 + x`, `etat = position × 3 + compteur`, décodage bijectif ; 9 lignes de murs jamais atteintes. |
+| FR-06 | État = `(x, y, c)` (`x` ligne, `y` colonne, `c` compteur) encodé en entier sur 75 valeurs ; table Q directe `75 × 4`. | `position = x × 5 + y`, `etat = position × 3 + compteur`, décodage bijectif ; 9 lignes de murs jamais atteintes. |
 | FR-07 | Entrer sur `A` avec compteur 0 transfère vers `B` et remet le compteur à `reset` (`2`). | Transition testée ; `transferred = True`. |
 | FR-08 | Tout pas sans transfert décrémente le compteur (plancher 0), y compris un pas bloqué. | Tests de décrément. |
 | FR-09 | Entrer sur `A` avec compteur > 0 ne transfère pas et permet de traverser `A`. | Test de traversée puis réussite. |
@@ -278,10 +278,12 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 
 | Livrable | Format | Emplacement | Statut |
 |---|---|---|---|
-| Notebook exécutable | `.ipynb` | `implementation/projet_convoyeur_rl.ipynb` | À produire |
-| Configuration de la grille | JSON | `implementation/config/config_grille.json` | À produire |
-| Journal de transitions | CSV | `implementation/resultats/journal_transitions.csv` | À produire |
-| Courbe d'apprentissage | PNG | `implementation/resultats/courbe_apprentissage.png` | À produire |
+| Notebook exécutable | `.ipynb` | `notebooks/projet_convoyeur_rl.ipynb` | Squelette créé |
+| Configuration de la grille | JSON | `config/config_grille.json` | Créée |
+| Journal de transitions | CSV | `results/logs/journal_transitions.csv` | À produire |
+| Courbe d'apprentissage | PNG | `results/figures/courbe_apprentissage.png` | À produire |
+| Code source du moteur RL | Python | `src/conveyor_rl/` | Squelette créé |
+| Tests | Python | `tests/` | À écrire |
 | Bilan / rapport court | Markdown / PDF | `docs/08-report-and-defense.md` + rapport final | À rédiger |
 | Démonstration orale | Soutenance | — | À préparer |
 | Documentation de conception | Markdown | `docs/`, `adr/`, `plan.md`, `tasks.md` | Existe |
@@ -367,12 +369,12 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 ### A. Grille
 
 ```text
-        x0   x1   x2   x3   x4
-y0       .    .    .    .   S1
-y1       .    .    .    .    .
-y2       .    .    #    .    .
-y3       D    #   S0    #    .
-y4       A    .    B    .    .
+        y0   y1   y2   y3   y4
+x0       .    .    .    .   S1
+x1       .    .    .    .    .
+x2       .    .    #    .    .
+x3       D    #   S0    #    .
+x4       A    .    B    .    .
 ```
 
 ### B. Paramètres clés

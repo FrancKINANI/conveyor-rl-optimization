@@ -17,7 +17,7 @@
 | FR-03 | Prendre en charge deux cases de départ possibles, chacune permettant une réussite en 6 à 16 pas. | ÉNONCÉ (`H7`) ; coordonnées CHOIX DE CONCEPTION |
 | FR-04 | Représenter la case d'entrée du convoyeur `A`, la sortie `B` et le dépôt `D`. | ÉNONCÉ (`H7`, `D2`) ; coordonnées CHOIX DE CONCEPTION |
 | FR-05 | Exposer quatre actions cardinales : nord, sud, est, ouest, toujours sélectionnables (aucun masquage des actions bloquées). | ÉNONCÉ (`H7`, `H9`, `H10`) |
-| FR-06 | Représenter l'état par `(x, y, c)` (`x` colonne, `y` ligne, `c` compteur) encodé en entier : `position = y × 5 + x`, `etat = position × 3 + compteur`, 75 valeurs (`0..74`) ; table Q directe `75 × 4`. | ÉNONCÉ (`C2`, `H8`) ; coordonnées et encodage/table CHOIX DE CONCEPTION |
+| FR-06 | Représenter l'état par `(x, y, c)` (`x` ligne, `y` colonne, `c` compteur) encodé en entier : `position = x × 5 + y`, `etat = position × 3 + compteur`, 75 valeurs (`0..74`) ; table Q directe `75 × 4`. | ÉNONCÉ (`C2`, `H8`) ; coordonnées et encodage/table CHOIX DE CONCEPTION |
 | FR-07 | Entrer sur `A` avec un compteur `0` transfère immédiatement en `B` et recharge le compteur à `2` en référence (la variante recharge à `1`). | ÉNONCÉ (`D2`, `E2`, `F2`) |
 | FR-08 | Décrémenter le compteur (plancher `0`) à chaque pas sans transfert, y compris un pas bloqué. | ÉNONCÉ (`D2`, `H10`) |
 | FR-09 | Entrer sur `A` avec un compteur strictement positif ne transfère pas et laisse l'agent sur `A`. | ÉNONCÉ (`E2`, `D2`) |
@@ -72,7 +72,7 @@ L'implémentation doit centraliser les valeurs dans `config/config_grille.json` 
 ## 2.5 Liste de contrôle des livrables
 
 - [ ] Implémentation Python / notebook exécutable.
-- [ ] Configuration explicite de la grille — `config/config_grille.json`.
+- [x] Configuration explicite de la grille — `config/config_grille.json`.
 - [ ] Implémentation et contrôles de l'environnement — tests T1–T9 et `check_env`.
 - [ ] Implémentation du Q-learning — `train_q`.
 - [ ] Agents à epsilon fixe et à epsilon décroissant.

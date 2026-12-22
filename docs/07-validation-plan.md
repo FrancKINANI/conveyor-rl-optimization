@@ -10,13 +10,14 @@ Les tests ci-dessous constituent le **contrat de validation de l'implémentation
 
 | Contrôle | Attendu | Test prévu | Statut |
 |---|---|---|---|
-| Dimensions de la grille | 5 × 5 | Test de validation de `config_grille.json` | À écrire |
+| Dimensions de la grille | 5 × 5 | Test de validation de `config/config_grille.json` | À écrire |
 | Murs | exactement 3, uniques, pas sur cases spéciales | Test de configuration (`len(murs) == 3`, intersection avec les cases spéciales vide) | À écrire |
 | Cases spéciales | `A`, `B`, `D`, départs distincts et dans la grille | Test de distinction et de bornes | À écrire |
 | Départs et cases traversables | `A`, `B`, `D`, départs hors murs | Test dérivé de la configuration | À écrire |
 | Solubilité et longueur de trajet | chaque départ atteint `D` en 6–16 pas sur référence et variante | Test BFS (`6 <= d_init <= 16 and 6 <= d_var <= 16`) | À écrire |
 | Récompenses centralisées | composantes lues dans la config, jamais codées en dur | Test de configuration + revue de la fonction de transition | À écrire |
 | Condition d'échec | `echec = −20` présent mais non appliqué sans règle d'échec | Test explicite : aucune transition ne produit la récompense effective `−21` (composante `−20` jamais appliquée) | À écrire |
+| Encodage de l'état | bijection `(x, y, c) ↔ 0..74` avec `position = x × 5 + y`, `etat = position × 3 + c` ; rejet des booléens et hors-bornes ; entiers NumPy acceptés | `tests/test_state.py` | Fait |
 
 ## 7.3 Tests unitaires de transition
 

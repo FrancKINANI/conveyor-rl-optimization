@@ -9,7 +9,7 @@ La transition depuis la case `A` dépend de la temporisation du convoyeur. Deux 
 
 ## Décision
 
-Représenter l'état par `(x, y, c)` avec `x` colonne, `y` ligne (origine en haut à gauche) et `c = compteur ∈ {0, 1, 2}`, encodé en entier par `etat = position × 3 + compteur` (`position = y × 5 + x`).
+Représenter l'état par `(x, y, c)` avec `x` ligne (ligne `row`), `y` colonne (colonne `col`), origine en haut à gauche, et `c = compteur ∈ {0, 1, 2}`, encodé en entier par `etat = position × 3 + compteur` (`position = x × 5 + y`).
 
 Conserver la table Q **directe `75 × 4`** : 25 positions × 3 compteurs. Les 9 lignes des trois murs (`positions 12, 16, 18` × 3 compteurs) ne sont jamais atteintes ; 66 combinaisons portent sur des cases traversables, dont 27 seulement sont atteignables depuis les départs en référence (22 en variante). La table compacte `66 × 4` est une alternative écartée pour la première implémentation, qui privilégie la stabilité de l'identifiant de position et la simplicité d'encodage/débogage.
 

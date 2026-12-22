@@ -10,27 +10,27 @@
 - Une case d'entrée de convoyeur `A`, une case de sortie `B` et un dépôt `D` (`H7`, `D2`).
 - Chaque départ doit permettre une réussite en **6 à 16 pas** (`H7`).
 
-**Carte de référence** (coordonnées `(x, y)` : `x` colonne de gauche à droite, `y` ligne de haut en bas, origine en haut à gauche ; `position = y × 5 + x`) :
+**Carte de référence** (coordonnées `(x, y)` : `x` ligne de haut en bas, `y` colonne de gauche à droite, origine en haut à gauche ; `position = x × 5 + y`) :
 
 | Élément | Coordonnées | Indice `position` |
 |---|---|---:|
-| Murs | (2,2), (1,3), (3,3) | 12, 16, 18 |
-| `A` — entrée du convoyeur | (0,4) | 20 |
-| `B` — sortie du convoyeur | (2,4) | 22 |
-| `D` — dépôt | (0,3) | 15 |
-| Départ `S0` | (2,3) | 17 |
-| Départ `S1` | (4,0) | 4 |
+| Murs | (2,2), (3,1), (3,3) | 12, 16, 18 |
+| `A` — entrée du convoyeur | (4,0) | 20 |
+| `B` — sortie du convoyeur | (4,2) | 22 |
+| `D` — dépôt | (3,0) | 15 |
+| Départ `S0` | (3,2) | 17 |
+| Départ `S1` | (0,4) | 4 |
 
 ```text
-        x0   x1   x2   x3   x4
-y0       .    .    .    .   S1
-y1       .    .    .    .    .
-y2       .    .    #    .    .
-y3       D    #   S0    #    .
-y4       A    .    B    .    .
+        y0   y1   y2   y3   y4
+x0       .    .    .    .   S1
+x1       .    .    .    .    .
+x2       .    .    #    .    .
+x3       D    #   S0    #    .
+x4       A    .    B    .    .
 ```
 
-`S0` est enfermé dans une poche fermée par les murs `(2,2)`, `(1,3)` et `(3,3)` ; sa seule sortie est `B`. `S1` est un départ témoin dont le chemin vers `D` ne passe pas par `A`.
+`S0` est enfermé dans une poche fermée par les murs `(2,2)`, `(3,1)` et `(3,3)` ; sa seule sortie est `B`. `S1` est un départ témoin dont le chemin vers `D` ne passe pas par `A`.
 
 La construction de cette carte (contraintes du sujet, choix de conception et validation par BFS) est détaillée en §4.2.
 
@@ -38,8 +38,8 @@ La construction de cette carte (contraintes du sujet, choix de conception et val
 
 | Départ | Référence (`reset = 2`) | Variante (`reset = 1`) |
 |---|---:|---:|
-| `S0` `(2,3)` | 6 pas | 12 pas |
-| `S1` `(4,0)` | 7 pas | 7 pas |
+| `S0` `(3,2)` | 6 pas | 12 pas |
+| `S1` `(0,4)` | 7 pas | 7 pas |
 
 Les quatre valeurs sont dans la plage `6–16` ; le test BFS devra vérifier cette contrainte pour les deux départs et les deux variantes.
 
@@ -73,12 +73,12 @@ Le classeur ne fixe aucune coordonnée : il laisse le concepteur choisir la cart
 
 Les positions ont été choisies pour obtenir deux départs aux rôles contrastés et rendre le convoyeur déterminant pour l'un d'eux :
 
-1. **Placer le convoyeur et le dépôt.** `A = (0,4)` et `B = (2,4)` occupent la rangée du bas (`y = 4`), séparés par `(1,4)` ; `D = (0,3)` est placé directement au nord de `A`. Entrer sur `A` avec un compteur à `0` téléporte donc vers `B`, et la sortie finale vers le dépôt se fait depuis `A` par un pas au nord.
-2. **Construire un départ dépendant du convoyeur : `S0 = (2,3)`.** `S0` est placé juste au nord de `B`. Trois murs — `(2,2)`, `(1,3)` et `(3,3)` — ferment ses accès nord, ouest et est : **sa seule sortie est `B`**. Pour atteindre `D`, l'agent doit ensuite manœuvrer autour de `A` et exploiter la temporisation du convoyeur.
-3. **Construire un départ témoin : `S1 = (4,0)`.** `S1` est placé dans le coin opposé, avec un chemin direct vers `D` qui contourne `A` et `B`. Il sert de référence pour mesurer si l'effet de la variante dépend du départ.
+1. **Placer le convoyeur et le dépôt.** `A = (4,0)` et `B = (4,2)` occupent la ligne du bas (`x = 4`), séparés par `(4,1)` ; `D = (3,0)` est placé directement au nord de `A`. Entrer sur `A` avec un compteur à `0` téléporte donc vers `B`, et la sortie finale vers le dépôt se fait depuis `A` par un pas au nord.
+2. **Construire un départ dépendant du convoyeur : `S0 = (3,2)`.** `S0` est placé juste au nord de `B`. Trois murs — `(2,2)`, `(3,1)` et `(3,3)` — ferment ses accès nord, ouest et est : **sa seule sortie est `B`**. Pour atteindre `D`, l'agent doit ensuite manœuvrer autour de `A` et exploiter la temporisation du convoyeur.
+3. **Construire un départ témoin : `S1 = (0,4)`.** `S1` est placé dans le coin opposé, avec un chemin direct vers `D` qui contourne `A` et `B`. Il sert de référence pour mesurer si l'effet de la variante dépend du départ.
 4. **Ajuster les murs.** Les trois murs sont exactement ceux nécessaires pour fermer la poche de `S0`, sans bloquer le détour oriental utilisé lorsque le reset passe de `2` à `1`.
 
-Laisser `(1,4)` libre entre `B` et `A` est essentiel : c'est le passage qui permet de revenir de `B` vers `A` et de rejouer l'entrée sur `A` après décrément du compteur.
+Laisser `(4,1)` libre entre `B` et `A` est essentiel : c'est le passage qui permet de revenir de `B` vers `A` et de rejouer l'entrée sur `A` après décrément du compteur.
 
 ### 4.2.4 Règles utilisées pour simuler les déplacements
 
@@ -105,15 +105,15 @@ Le test BFS devra implémenter ce parcours sous les deux valeurs de reset et vé
 
 ### 4.2.6 Résultats obtenus
 
-| Configuration | `S0` `(2,3)` | `S1` `(4,0)` | Contrainte `6–16` |
+| Configuration | `S0` `(3,2)` | `S1` `(0,4)` | Contrainte `6–16` |
 |---|---:|---:|---|
 | Référence — compteur après transfert `2` | **6 pas** | **7 pas** | Respectée |
 | Variante — compteur après transfert `1` | **12 pas** | **7 pas** | Respectée ; solution toujours possible (`H16`) |
 
 Chemins minimaux (actions `N` nord, `S` sud, `E` est, `O` ouest) :
 
-- **`S0`, référence (6 pas)** : `S, O, O, O, O, N`. Le troisième pas (`(1,4) → A` avec compteur `0`) déclenche le transfert vers `B` (compteur remis à `2`) ; les pas suivants ramènent à `A` avec un compteur positif, puis `N` atteint `D`.
-- **`S0`, variante (12 pas)** : `S, E, E, N, N, N, O, O, O, S, O, S`. La manœuvre en deux entrées sur `A` boucle désormais (`A → B` avec compteur `1`, retour `(1,4)` à `0`, nouveau transfert) ; le BFS trouve un **détour par l'est et le nord** qui évite `A`.
+- **`S0`, référence (6 pas)** : `S, O, O, O, O, N`. Le troisième pas (`(4,1) → A` avec compteur `0`) déclenche le transfert vers `B` (compteur remis à `2`) ; les pas suivants ramènent à `A` avec un compteur positif, puis `N` atteint `D`.
+- **`S0`, variante (12 pas)** : `S, E, E, N, N, N, O, O, O, S, O, S`. La manœuvre en deux entrées sur `A` boucle désormais (`A → B` avec compteur `1`, retour `(4,1)` à `0`, nouveau transfert) ; le BFS trouve un **détour par l'est et le nord** qui évite `A`.
 - **`S1`, référence et variante (7 pas)** : `S, O, O, O, S, O, S`, chemin direct vers `D` sans passer par `A` ni `B`.
 
 ### 4.2.7 Hypothèses retenues et portée
@@ -144,6 +144,8 @@ L'environnement reçoit un objet de configuration centralisé (`config/config_gr
 - la limite d'épisode (`max_pas = 50`) ;
 - les paramètres de Q-learning et d'évaluation.
 
+**Représentation JSON.** Les coordonnées sont des paires `[x, y]` dans la convention de §4.1. Le fichier de référence contient les sections `grille`, `actions`, `compteur`, `recompenses`, `episode`, `q_learning` et `evaluation` ; `q_learning.graines_entrainement` vaut `[11, 22, 33]` et `evaluation.graines` énumère `101..200`. Les flux d'actions de la baseline et du départage en évaluation sont déclarés par `evaluation.offset_flux_actions = 10000` et `evaluation.offset_flux_departage = 20000`.
+
 **Contrôles de configuration à implémenter** (tests unitaires) :
 - les murs sont exactement au nombre de trois et uniques, et aucune case spéciale ne chevauche un mur : test de configuration ;
 - les cases spéciales (`A`, `B`, `D`, départs) sont distinctes et dans les bornes : test de configuration ;
@@ -151,7 +153,7 @@ L'environnement reçoit un objet de configuration centralisé (`config/config_gr
 - les deux départs atteignent le dépôt en 6 à 16 pas sur la référence et sur la variante : test BFS (6/7 pas en référence, 12/7 en variante) ;
 - l'API `reset`/`step` est conforme à Gymnasium : test `check_env` ;
 - les composantes de récompense sont lues depuis la configuration dans `step` et jamais codées en dur dans `transition` ;
-- le contrôle explicite des bornes de chaque coordonnée et le test des quatre bords restent à ajouter (`P2-04`, `P2-06`).
+- le contrôle explicite des bornes de chaque coordonnée et le test des quatre bords restent à ajouter (`P2-05`, `P2-07`).
 
 ## 4.4 Contrat de reset
 
@@ -179,18 +181,18 @@ Conséquence : avec les mêmes graines d'évaluation `101..200`, toutes les poli
 10. `terminated = True` si et seulement si la position après transition est le dépôt `D` ; `truncated = (not terminated) and steps >= max_pas` ;
 11. renvoie `(etat_suivant, float(reward), terminated, truncated, info)` avec `info = {"blocked": bool, "transferred": bool, "pas": int}`.
 
-**Table de vérité des transitions autour de `A` (`A = (0,4)`).** Les récompenses indiquées sont effectives ; `reset` vaut `2` en référence et `1` en variante.
+**Table de vérité des transitions autour de `A` (`A = (4,0)`).** Les récompenses indiquées sont effectives ; `reset` vaut `2` en référence et `1` en variante.
 
 | État initial `(position, c)` | Action | Cible | Bloqué | Transféré | Position suivante | `c` suivant | `r` | `terminated` |
 |---|---|---|---|---|---|---|---|---|
-| `(1,4), c=0` | Ouest | `A` | Non | Oui | `B = (2,4)` | `2` (réf.) / `1` (variante) | `−1` | `False` |
-| `(1,4), c=1` | Ouest | `A` | Non | Non | `A = (0,4)` | `0` | `−1` | `False` |
-| `(1,4), c=2` | Ouest | `A` | Non | Non | `A = (0,4)` | `1` | `−1` | `False` |
-| `(0,4), c=0` | Est | `(1,4)` | Non | Non | `(1,4)` | `0` | `−1` | `False` |
-| `(0,4), c=2` | Est | `(1,4)` | Non | Non | `(1,4)` | `1` | `−1` | `False` |
-| `(0,4), c=0` | Ouest | hors grille | Oui | Non | `A = (0,4)` | `0` | `−4` | `False` |
-| `(0,4), c=2` | Ouest | hors grille | Oui | Non | `A = (0,4)` | `1` | `−4` | `False` |
-| `(0,4), c=1` | Nord | `D = (0,3)` | Non | Non | `D = (0,3)` | `0` | `+19` | `True` |
+| `(4,1), c=0` | Ouest | `A` | Non | Oui | `B = (4,2)` | `2` (réf.) / `1` (variante) | `−1` | `False` |
+| `(4,1), c=1` | Ouest | `A` | Non | Non | `A = (4,0)` | `0` | `−1` | `False` |
+| `(4,1), c=2` | Ouest | `A` | Non | Non | `A = (4,0)` | `1` | `−1` | `False` |
+| `(4,0), c=0` | Est | `(4,1)` | Non | Non | `(4,1)` | `0` | `−1` | `False` |
+| `(4,0), c=2` | Est | `(4,1)` | Non | Non | `(4,1)` | `1` | `−1` | `False` |
+| `(4,0), c=0` | Ouest | hors grille | Oui | Non | `A = (4,0)` | `0` | `−4` | `False` |
+| `(4,0), c=2` | Ouest | hors grille | Oui | Non | `A = (4,0)` | `1` | `−4` | `False` |
+| `(4,0), c=1` | Nord | `D = (3,0)` | Non | Non | `D = (3,0)` | `0` | `+19` | `True` |
 
 Notes :
 - Entrer sur `A` avec `c = 1` ne transfère pas et laisse l'agent sur `A` avec `c = 0` : le pas suivant qui quitte `A` ne déclenche rien, mais une nouvelle entrée ultérieure sur `A` avec `c = 0` déclenchera le transfert.
@@ -213,7 +215,7 @@ La composante `echec = −20` n'est jamais déclenchée par la règle actuelle d
 
 ## 4.7 Observation
 
-L'observation est l'entier `etat = position × 3 + compteur`, de `0` à `74`, dans `spaces.Discrete(75)`, avec `position = y × 5 + x` (`x` colonne, `y` ligne). Le décodage `divmod(etat, 3)` redonne `(position, compteur)` ; `y = position // 5` et `x = position % 5` redonnent `(x, y)` (`divmod(position, 5)` donne `(y, x)`).
+L'observation est l'entier `etat = position × 3 + compteur`, de `0` à `74`, dans `spaces.Discrete(75)`, avec `position = x × 5 + y` (`x` ligne, `y` colonne). Le décodage `divmod(etat, 3)` redonne `(position, compteur)` ; `x = position // 5` et `y = position % 5` redonnent `(x, y)` (`divmod(position, 5)` donne `(x, y)`).
 
 Les lignes correspondant aux murs (`36–38`, `48–50`, `54–56`) ne sont jamais atteintes par `reset` ni par `step` : ce ne sont pas des états accessibles, même si elles existent dans l'espace d'observation direct. Les diagnostics `blocked`, `transferred` et `pas` sont fournis séparément dans `info`.
 

@@ -8,7 +8,7 @@ L'agent est un **Q-learning tabulaire hors politique** (`H14`). La table stocke 
 
 **Dimensions de la table : `Q` de forme `(75, 4)`**, initialisée à zéro :
 
-- 25 positions × 3 valeurs de compteur (`0, 1, 2`) = 75 lignes encodées `position = y × 5 + x`, `etat = position × 3 + compteur` ;
+- 25 positions × 3 valeurs de compteur (`0, 1, 2`) = 75 lignes encodées `position = x × 5 + y`, `etat = position × 3 + compteur` ;
 - parmi ces 75 lignes, 9 correspondent aux trois murs (`positions 12, 16, 18` × 3 compteurs) et ne sont **jamais des états accessibles** ; 66 combinaisons portent sur des cases traversables, soit **66 × 4 = 264 valeurs Q utiles au plus** (la table directe `75 × 4 = 300` entrées en réserve 36 pour les murs) ; 27 seulement de ces états sont atteignables depuis les départs en référence (22 en variante), soit 108 puis 88 couples utiles en pratique ;
 - les lignes des murs restent à zéro et ne sont jamais mises à jour ;
 - 4 colonnes d'actions (`nord`, `sud`, `est`, `ouest`).

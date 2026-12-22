@@ -9,7 +9,7 @@
 - Statut : `À faire`, `En cours`, `Fait`, `Bloqué`.
 - Les identifiants `FR-xx`, `NFR-xx`, `OQ-xx` renvoient aux documents `docs/`.
 
-> Les tâches documentaires (P0, P1) sont terminées : la spécification, les contrats, la configuration cible et les diagrammes sont écrits et cohérents avec le classeur. Les tâches d'implémentation (P2 à P4) restent entièrement à réaliser : aucun code d'environnement, d'agent ou de harnais n'existe encore dans le dépôt, et aucun résultat expérimental ne doit être considéré comme acquis avant l'exécution de P4.
+> Les tâches documentaires (P0, P1) sont terminées : la spécification, les contrats, la configuration et les diagrammes sont écrits et cohérents avec le classeur. La structure du dépôt (`src/conveyor_rl/`, `tests/`, `notebooks/`, `config/`, `experiments/`, `results/`) et la configuration `config/config_grille.json` existent. Les modules d'environnement, d'agent et de harnais restent à implémenter (P2–P4) : aucun résultat expérimental ne doit être considéré comme acquis avant l'exécution de P4.
 
 ---
 
@@ -32,7 +32,7 @@
 | ID | Tâche | Dépend de | Priorité | Statut | Preuve / critère |
 |---|---|---|---|---|---|
 | P1-01 | Finaliser le MDP : états, actions, transition, récompense, `gamma`, fins d'épisode | P0-07 | P0 | Fait | `docs/03-problem-formalization.md` cohérent |
-| P1-02 | Spécifier `config_grille.json` : grille, cases, récompenses, limites, hyperparamètres | P0-07 | P0 | Fait | Contenu et clés spécifiés dans `docs/04` §4.3 et `docs/05` §5.2 ; fichier à créer en P2-01 |
+| P1-02 | Spécifier `config/config_grille.json` : grille, cases, récompenses, limites, hyperparamètres | P0-07 | P0 | Fait | Contenu et clés spécifiés dans `docs/04` §4.3 et `docs/05` §5.2 ; fichier créé en P2-01 |
 | P1-03 | Valider les contrats `reset`/`step` et les cas limites | P0-07 | P0 | Fait | `docs/04-environment-specification.md` §4.4–4.8 |
 | P1-04 | Mettre à jour les ADR si une décision change | P0-07 | P1 | Fait | `ADR-002` (75×4, 66/27 atteignables, 4 actions), `ADR-003` (ε, départage, 4 actions), `ADR-004` (graines 11/22/33 et 101–200, flux séparés dont départage en évaluation) |
 | P1-05 | Mettre à jour la matrice de traçabilité | P1-01..04 | P1 | Fait | `docs/traceability-matrix.md` : exigence → conception → vérification prévue |
@@ -45,13 +45,13 @@
 
 | ID | Tâche | Dépend de | Priorité | Statut | Preuve / critère |
 |---|---|---|---|---|---|
-| P2-01 | Créer `config/config_grille.json` conforme à `docs/04` §4.3 | P1-02 | P0 | À faire | JSON valide, valeurs conformes au classeur et aux choix documentés |
-| P2-02 | Implémenter la fonction de transition pure (blocage, transfert, décrément) | P1-01, P2-01 | P0 | À faire | Fonction sans effet de bord, récompenses lues depuis la configuration |
-| P2-03 | Implémenter la classe Gymnasium : espaces, `reset`, `step`, `info` | P2-02 | P0 | À faire | API conforme, `check_env` sans erreur |
-| P2-04 | Implémenter le rendu textuel | P2-03 | P2 | À faire | Grille lisible avec légende |
-| P2-05 | Tests de transition : entrée sur `A` à compteur 0/1/2, décrément, blocage | P2-02 | P0 | À faire | T1–T7 ; inclure décrément lors d'un pas bloqué avec `c > 0` et les quatre bords |
-| P2-06 | Tests de fin d'épisode : réussite, réussite au 50ᵉ pas, troncature, contrat Gymnasium | P2-03 | P0 | À faire | T8, T9 et `check_env` |
-| P2-07 | Tests de configuration et BFS : 5×5, 3 murs, 2 départs, solubilité en 6–16 pas | P2-01 | P0 | À faire | Bornes des coordonnées, unicité des murs, BFS 6/7 et 12/7 pas, états atteignables 27/22 |
+| P2-01 | Créer `config/config_grille.json` conforme à `docs/04` §4.3 | P1-02 | P0 | Fait | JSON valide, valeurs conformes au classeur et aux choix documentés |
+| P2-02 | Implémenter la fonction de transition pure dans `src/conveyor_rl/transition.py` (blocage, transfert, décrément) | P1-01, P2-01 | P0 | À faire | Fonction sans effet de bord, récompenses lues depuis la configuration |
+| P2-03 | Implémenter `src/conveyor_rl/environment.py` : espaces, `reset`, `step`, `info` | P2-02 | P0 | À faire | API conforme, `check_env` sans erreur |
+| P2-04 | Implémenter le rendu textuel dans `src/conveyor_rl/visualization.py` | P2-03 | P2 | À faire | Grille lisible avec légende |
+| P2-05 | Tests de transition dans `tests/test_transition.py` : entrée sur `A` à compteur 0/1/2, décrément, blocage | P2-02 | P0 | À faire | T1–T7 ; inclure décrément lors d'un pas bloqué avec `c > 0` et les quatre bords |
+| P2-06 | Tests de fin d'épisode dans `tests/test_environment.py` : réussite, réussite au 50ᵉ pas, troncature, contrat Gymnasium | P2-03 | P0 | À faire | T8, T9 et `check_env` |
+| P2-07 | Tests de configuration et BFS dans `tests/test_config.py` et `tests/test_bfs.py` : 5×5, 3 murs, 2 départs, solubilité en 6–16 pas | P2-01 | P0 | À faire | Bornes des coordonnées, unicité des murs, BFS 6/7 et 12/7 pas, états atteignables 27/22 |
 | P2-08 | Valider la Porte A | P2-05..07 | P0 | À faire | Tous les tests environnement passent |
 
 ---
@@ -60,12 +60,12 @@
 
 | ID | Tâche | Dépend de | Priorité | Statut | Preuve / critère |
 |---|---|---|---|---|---|
-| P3-01 | Table Q `(75 × 4)` initialisée à zéro | P1-01 | P0 | À faire | Dimensions et initialisation vérifiées ; 9 lignes de murs jamais visitées |
+| P3-01 | Table Q `(75 × 4)` initialisée à zéro dans `src/conveyor_rl/agent.py` | P1-01 | P0 | À faire | Dimensions et initialisation vérifiées ; 9 lignes de murs jamais visitées |
 | P3-02 | Politique epsilon-greedy avec départage aléatoire des égalités en entraînement et en évaluation | P3-01 | P0 | À faire | Test de sélection d'action ; les 4 actions restent tirables ; `π(s) = Uniform(argmax Q(s,a))` à l'évaluation |
 | P3-03 | Deux calendriers : epsilon fixe 0,20 et décroissant 1,00 → 0,05 | P3-02 | P0 | À faire | Calendrier documenté et testé (`eps(0)`, `eps(1499)`) |
 | P3-04 | Mise à jour Q avec distinction `terminated` / `truncated` | P3-01 | P0 | À faire | Cibles calculées à la main, test numérique terminal et tronqué |
-| P3-05 | Boucle d'entraînement : 1 500 épisodes, graines 11/22/33, flux aléatoires séparés | P3-02..04 | P0 | À faire | Runs reproductibles |
-| P3-06 | Tests unitaires Q-learning : mise à jour, glouton, égalités (entraînement et évaluation), exploration, reproductibilité | P3-04 | P0 | À faire | Tests passer ; flux d'évaluation `default_rng(20000 + graine)` distinct de l'environnement |
+| P3-05 | Boucle d'entraînement dans `src/conveyor_rl/training.py` : 1 500 épisodes, graines 11/22/33, flux aléatoires séparés | P3-02..04 | P0 | À faire | Runs reproductibles |
+| P3-06 | Tests unitaires Q-learning dans `tests/test_agent.py` : mise à jour, glouton, égalités (entraînement et évaluation), exploration, reproductibilité | P3-04 | P0 | À faire | Tests passer ; flux d'évaluation `default_rng(20000 + graine)` distinct de l'environnement |
 | P3-07 | Valider la Porte B | P3-06 | P0 | À faire | Mises à jour Q conformes |
 
 ---
@@ -77,10 +77,10 @@
 | P4-01 | Lancer les runs d'entraînement : 2 configs × 3 graines × 1 500 épisodes | P3-07 | P0 | À faire | 6 tables Q sauvegardées |
 | P4-02 | Évaluer 3 politiques × 2 scénarios, 100 épisodes/graine, graines 101–200, départs identiques, flux séparé | P4-01 | P0 | À faire | Mêmes départs pour toutes les politiques |
 | P4-03 | Calculer les métriques : taux de réussite, récompense moyenne, pas moyens parmi réussites | P4-02 | P0 | À faire | Tableau par scénario |
-| P4-04 | Produire la courbe d'apprentissage et le tableau comparatif | P4-01 | P0 | À faire | `resultats/courbe_apprentissage.png` + tableau |
+| P4-04 | Produire la courbe d'apprentissage et le tableau comparatif | P4-01 | P0 | À faire | `results/figures/courbe_apprentissage.png` + `results/tables/` |
 | P4-05 | Expliquer un échec pas à pas (trajectoire annotée) | P4-02 | P1 | À faire | Trajectoire commentée |
 | P4-06 | Interpréter l'effet de la variante et vérifier la solubilité (`reset 2 → 1`) | P4-02 | P0 | À faire | BFS 12/7 pas ; mesurer si la politique figée exploite le détour ou boucle `A → B` |
-| P4-07 | Produire et contrôler le journal de transitions CSV : colonnes, plages, complétude, clé unique, rejeu | P4-01 | P0 | À faire | `resultats/journal_transitions.csv` ; tous les contrôles passent |
+| P4-07 | Produire et contrôler le journal de transitions CSV : colonnes, plages, complétude, clé unique, rejeu | P4-01 | P0 | À faire | `results/logs/journal_transitions.csv` ; tous les contrôles passent |
 | P4-08 | Rejouer l'ensemble des runs et vérifier la reproductibilité | P4-01..07 | P0 | À faire | Résultats identiques sous mêmes graines |
 | P4-09 | Valider la Porte C | P4-08 | P0 | À faire | Runs complets et journaux présents |
 

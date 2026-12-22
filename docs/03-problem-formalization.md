@@ -30,7 +30,7 @@ L'environnement est **déterministe par construction** : pour un état et une ac
 ## 3.3 Représentation de l'état
 
 L'état est le triplet `(x, y, c)` :
-- `x`, `y` : coordonnées de la case du robot dans la grille 5×5 (`x` colonne de gauche à droite, `y` ligne de haut en bas, origine en haut à gauche) ;
+- `x`, `y` : coordonnées de la case du robot dans la grille 5×5 (`x` ligne de haut en bas, `y` colonne de gauche à droite, origine en haut à gauche) ;
 - `c` (ou `compteur`) `∈ {0, 1, 2}` : temporisation du convoyeur.
 
 La temporisation doit faire partie de l'état, car deux positions identiques avec des temporisations différentes produisent des transitions différentes après la même action. L'omettre fusionnerait des situations aux dynamiques futures différentes et violerait la propriété de Markov.
@@ -38,15 +38,15 @@ La temporisation doit faire partie de l'état, car deux positions identiques ave
 **Encodage entier retenu** (`H8`) :
 
 ```text
-position  = y * 5 + x                     (0..24)
+position  = x * 5 + y                     (0..24)
 etat      = position * 3 + compteur       (0..74)
 ```
 
-`decode(etat)` redonne `(position, compteur)` par `divmod(etat, 3)` ; `y = position // 5` et `x = position % 5` redonnent `(x, y)`.
+`decode(etat)` redonne `(position, compteur)` par `divmod(etat, 3)` ; `x = position // 5` et `y = position % 5` redonnent `(x, y)`.
 
 **Table Q directe 75 × 4 (choix de conception).** Chaque position possède un identifiant stable et la table a une forme fixe `(75, 4)`. Les trois murs occupent les positions `12`, `16` et `18`, soit **9 lignes inutilisées** (`36–38`, `48–50`, `54–56`) : ces couples position-compteur ne sont pas des états accessibles et ne sont jamais visités. Les **66 autres combinaisons** `(position traversable × compteur)` constituent les états physiquement possibles ; un parcours en largeur montre que **27 seulement sont atteignables** depuis les départs en référence (`reset = 2`) et **22** en variante (`reset = 1`). Les lignes restantes ne sont jamais visitées, ce qui est sans effet sur l'apprentissage. Une table compacte `66 × 4` serait possible, mais la table directe `75 × 4` est conservée pour la première implémentation (encodage et débogage plus simples).
 
-**Choix de conception :** la valeur initiale du compteur est `0` (`CONFIG["compteur"]["initial"] = 0`, `config_grille.json`). Le classeur indique la plage `0..2` (`C2`) et le test manuel avec compteur `0` (`E2`), sans imposer explicitement la valeur de départ ; `0` est retenu comme choix de conception et reste à confirmer avec l'enseignant.
+**Choix de conception :** la valeur initiale du compteur est `0` (`CONFIG["compteur"]["initial"] = 0`, `config/config_grille.json`). Le classeur indique la plage `0..2` (`C2`) et le test manuel avec compteur `0` (`E2`), sans imposer explicitement la valeur de départ ; `0` est retenu comme choix de conception et reste à confirmer avec l'enseignant.
 
 Le compteur de pas de l'épisode ne fait pas partie de l'état : la limite de 50 actions (`H10`) est une troncature externe, pas une règle terminale dépendant du temps restant.
 
@@ -54,10 +54,10 @@ Le compteur de pas de l'épisode ne fait pas partie de l'état : la limite de 50
 
 | ID | Action | Delta `(Δx, Δy)` |
 |---:|---|---|
-| 0 | Nord | (0, -1) |
-| 1 | Sud | (0, +1) |
-| 2 | Est | (+1, 0) |
-| 3 | Ouest | (-1, 0) |
+| 0 | Nord | (-1, 0) |
+| 1 | Sud | (+1, 0) |
+| 2 | Est | (0, +1) |
+| 3 | Ouest | (0, -1) |
 
 **Les quatre actions restent toujours sélectionnables.** Il n'y a pas de masquage des actions qui visent un mur ou sortent de la grille : l'agent peut les choisir, la transition est alors bloquée et la pénalité s'applique. C'est la lecture retenue de `H7`, `H9` et `H10` (une action bloquée garde la position et consomme un pas). Exclure ces actions de la politique serait une autre stratégie, incompatible avec la pénalité de déplacement bloqué.
 

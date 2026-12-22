@@ -14,15 +14,15 @@ Un robot évolue dans un **gridworld 5×5**. Pour atteindre le dépôt, il doit 
 ## Le problème
 
 ```text
-        x0   x1   x2   x3   x4
-y0       .    .    .    .   S1
-y1       .    .    .    .    .
-y2       .    .    #    .    .
-y3       D    #   S0    #    .
-y4       A    .    B    .    .
+        y0   y1   y2   y3   y4
+x0       .    .    .    .   S1
+x1       .    .    .    .    .
+x2       .    .    #    .    .
+x3       D    #   S0    #    .
+x4       A    .    B    .    .
 ```
 
-`#` mur · `A` entrée du convoyeur · `B` sortie du convoyeur · `D` dépôt · `S0`, `S1` départs. Coordonnées `(x, y)` avec `x` colonne (gauche → droite) et `y` ligne (haut → bas), origine en haut à gauche ; `position = y × 5 + x`.
+`#` mur · `A` entrée du convoyeur · `B` sortie du convoyeur · `D` dépôt · `S0`, `S1` départs. Coordonnées `(x, y)` avec `x` ligne (haut → bas) et `y` colonne (gauche → droite), origine en haut à gauche ; `position = x × 5 + y`.
 
 **Règle de transfert différé.**
 
@@ -35,7 +35,7 @@ y4       A    .    B    .    .
 
 **Convention de récompense (additive).** L'énoncé attribue `−1` par action, `−3` supplémentaires pour un déplacement bloqué, `+20` supplémentaires en cas de réussite et `−20` supplémentaires en cas d'échec défini par le sujet. La configuration stocke ces **composantes** (`recompenses.pas`, `bloque`, `reussite`, `echec`) et le code les additionne. Valeurs effectives : `−1` pour un pas normal, `−4` pour un pas bloqué (`−1 − 3`), `+19` pour un pas de réussite (`−1 + 20`). Aucune condition d'échec n'étant définie par le sujet, la composante `−20` n'est jamais appliquée.
 
-`S0` est enclavé (seule sortie : `B`) et l'accès au dépôt `D` depuis la rangée inférieure passe par `A`. Comme entrer sur `A` avec un compteur nul renvoie en `B`, la solution consiste à **entrer deux fois sur `A`** : une première fois pour déclencher le transfert et armer le compteur, une seconde fois pendant que le compteur est encore positif pour franchir `A` et monter vers le dépôt.
+`S0` est enclavé (seule sortie : `B`) et l'accès au dépôt `D` depuis la ligne inférieure passe par `A`. Comme entrer sur `A` avec un compteur nul renvoie en `B`, la solution consiste à **entrer deux fois sur `A`** : une première fois pour déclencher le transfert et armer le compteur, une seconde fois pendant que le compteur est encore positif pour franchir `A` et monter vers le dépôt.
 
 **Variante.** Après transfert, le compteur est remis à `1` au lieu de `2`. La manœuvre en deux entrées sur `A` ne fonctionne plus : depuis `S0`, le compteur retombe à `0` avant la seconde entrée sur `A`, ce qui déclenche un nouveau transfert en boucle. `S0` reste cependant **soluble** par un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. Une politique entraînée sur la référence n'exploite pas spontanément ce détour : l'évaluation de robustesse mesure précisément cet écart.
 
@@ -56,7 +56,7 @@ Chaque décision est distinguée selon qu'elle est **imposée par l'énoncé** o
 | Élément | Valeur |
 |---|---|
 | Environnement | Grille 5×5, 3 murs, 2 départs, cases `A`, `B`, `D` — carte de référence conforme aux contraintes de l'énoncé (trajets optimaux de 6 et 7 pas en référence, 12 et 7 en variante) |
-| État | `(x, y, c)` (`x` colonne, `y` ligne, `c` compteur) encodé en entier — `position = y × 5 + x`, `etat = position × 3 + compteur` (0..74) ; 22 positions non murales × 3 compteurs = 66 états utiles, soit **264 valeurs Q utiles au plus** ; table Q directe **75 × 4** (300 entrées, dont 36 pour les 9 lignes de murs jamais atteintes) ; 27 états atteignables en référence et 22 en variante |
+| État | `(x, y, c)` (`x` ligne, `y` colonne, `c` compteur) encodé en entier — `position = x × 5 + y`, `etat = position × 3 + compteur` (0..74) ; 22 positions non murales × 3 compteurs = 66 états utiles, soit **264 valeurs Q utiles au plus** ; table Q directe **75 × 4** (300 entrées, dont 36 pour les 9 lignes de murs jamais atteintes) ; 27 états atteignables en référence et 22 en variante |
 | Actions | 4 : nord, sud, est, ouest — toutes sélectionnables, aucune exclusion des actions bloquées |
 | Récompenses (composantes additives) | `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec du sujet. Effectif : `−1` normal, `−4` bloqué, `+19` réussite, `−21` si échec ; composante `−20` non déclenchée |
 | Fin d'épisode | Réussite → `terminated` ; 50 pas → `truncated` |
@@ -106,9 +106,40 @@ Les schémas du projet sont produits avec **Archify** ; les versions interactive
 
 ```text
 conveyor-rl-optimization/
-├── README.md                       ← présentation du projet
-├── plan.md                         ← phases, jalons, risques, Definition of Done
-├── tasks.md                        ← tâches priorisées et suivi
+├── README.md
+├── plan.md
+├── tasks.md
+├── pyproject.toml
+├── .gitignore
+├── config/
+│   └── config_grille.json          ← source unique de la configuration
+├── src/
+│   └── conveyor_rl/
+│       ├── __init__.py
+│       ├── config.py               ← chargement et validation de la configuration
+│       ├── state.py                ← encodage / décodage de l'état
+│       ├── transition.py           ← règle de transition pure
+│       ├── environment.py          ← environnement Gymnasium
+│       ├── agent.py                ← politique et mise à jour Q
+│       ├── training.py             ← boucle d'entraînement
+│       ├── evaluation.py           ← évaluation comparative
+│       ├── validation.py           ← validation de grille et BFS
+│       └── visualization.py        ← rendu et figures
+├── tests/
+│   ├── test_config.py
+│   ├── test_state.py
+│   ├── test_transition.py
+│   ├── test_environment.py
+│   ├── test_bfs.py
+│   └── test_agent.py
+├── notebooks/
+│   └── projet_convoyeur_rl.ipynb   ← notebook exécutable du projet
+├── experiments/
+│   └── runs/                       ← runs d'entraînement et artefacts intermédiaires
+├── results/
+│   ├── figures/                    ← courbes et trajectoires
+│   ├── tables/                     ← tableaux comparatifs
+│   └── logs/                       ← journaux CSV
 ├── docs/
 │   ├── cahier-des-charges.md       ← document de référence pour l'enseignant
 │   ├── 01-project-charter.md
@@ -128,7 +159,7 @@ conveyor-rl-optimization/
 └── adr/                            ← décisions d'architecture (ADR-001 à ADR-007, 006–007 proposés)
 ```
 
-L'implémentation (environnement Gymnasium, agent Q-learning, harnais expérimental et tests) sera ajoutée dans un dossier dédié, avec sa configuration et ses artefacts de run.
+Le dépôt contient le **squelette** de l'implémentation : configuration, paquet `src/conveyor_rl/`, tests, notebook et dossiers de résultats. Les modules et les tests sont à compléter en P2–P4 ; aucun résultat expérimental n'est encore produit.
 
 ---
 

@@ -21,7 +21,7 @@
 | Phase | Objectif | Entrées | Sorties | Critère de sortie |
 |---|---|---|---|---|
 | **P0 — Vérification de l'énoncé** | Résoudre les questions ouvertes `OQ-01` à `OQ-18` | `subject.xlsx`, `open-questions.md` | Registre mis à jour, valeurs transcrites et sourcées | Tous les `OQ` bloquants résolus ; choix de conception signalés |
-| **P1 — Gel de la spécification** | MDP, grille, récompenses, contrats et ADR cohérents | Sorties P0 | `02-requirements`, `03-problem-formalization`, `04-environment-specification`, `config_grille.json` | Aucun « à déterminer » dans la spec |
+| **P1 — Gel de la spécification** | MDP, grille, récompenses, contrats et ADR cohérents | Sorties P0 | `02-requirements`, `03-problem-formalization`, `04-environment-specification`, `config/config_grille.json` | Aucun « à déterminer » dans la spec |
 | **P2 — Environnement** | Implémenter et tester la dynamique | Spec gelée | Module environnement + tests | Porte A franchie |
 | **P3 — Agent Q-learning** | Implémenter et tester l'apprentissage | Environnement validé | Module agent + tests | Porte B franchie |
 | **P4 — Expériences** | Entraîner, évaluer, journaliser, interpréter | Agent validé, protocole figé | Courbe, tableaux, CSV, analyse d'échec, effet variante | Porte C franchie |
@@ -83,10 +83,13 @@ Trois chaînes bloquent tout le reste :
 
 | Livrable | Chemin | Phase |
 |---|---|---|
-| Code ou notebook exécutable | `implementation/projet_convoyeur_rl.ipynb` | P2–P4 |
-| Configuration de la grille | `implementation/config/config_grille.json` | P1–P2 |
-| Journal de transitions | `implementation/resultats/journal_transitions.csv` | P4 |
-| Courbe d'apprentissage | `implementation/resultats/courbe_apprentissage.png` | P4 |
+| Code source du moteur RL | `src/conveyor_rl/` | P2–P4 |
+| Notebook exécutable | `notebooks/projet_convoyeur_rl.ipynb` | P2–P4 |
+| Configuration de la grille | `config/config_grille.json` | P1–P2 |
+| Journal de transitions | `results/logs/journal_transitions.csv` | P4 |
+| Courbe d'apprentissage | `results/figures/courbe_apprentissage.png` | P4 |
+| Tableaux comparatifs | `results/tables/` | P4 |
+| Tests | `tests/` | P2–P4 |
 | Rapport court | `docs/08-report-and-defense.md` + livrable final | P5 |
 | Documentation de conception | `docs/`, `adr/` | P0–P1 |
 | Registre des décisions et justification des choix | `docs/10-justification-des-choix.md` | P0–P1 |
