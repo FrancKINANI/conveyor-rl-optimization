@@ -2,6 +2,8 @@
 
 Chaque exigence de `docs/02-requirements.md` et `docs/cahier-des-charges.md` est reliée à une conception et à une vérification concrète. Les tests `T1`–`T9` et les contrôles de configuration/journal sont définis dans `docs/07-validation-plan.md` ; ils sont à écrire avec l'implémentation.
 
+Les décisions et leurs alternatives sont justifiées dans `docs/10-justification-des-choix.md` et les ADR (`adr/`).
+
 | Exigence | Conception / source | Vérification prévue | Statut |
 |---|---|---|---|
 | FR-01 grille 5×5 | `docs/04` §4.1 ; `config.grille.n` | Test de configuration + rendu de la carte | À écrire |

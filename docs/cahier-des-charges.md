@@ -326,6 +326,7 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 
 - **Questions ouvertes** : `docs/open-questions.md` (`OQ-01` à `OQ-18`).
 - **Traçabilité** : `docs/traceability-matrix.md`.
+- **Justification des choix** : `docs/10-justification-des-choix.md` (décisions `D-01` à `D-29`, alternatives et conséquences).
 - **Décisions d'architecture** : `adr/ADR-001` à `ADR-005` (acceptées) ; `ADR-006` et `ADR-007` (proposées pour le laboratoire futur).
 - **Plan et tâches** : `plan.md`, `tasks.md`.
 - **Diagrammes** : `docs/diagrammes/README.md` (SVG et HTML interactif ; sources Archify locales non versionnées).

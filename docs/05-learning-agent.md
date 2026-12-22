@@ -4,6 +4,8 @@
 
 L'agent est un **Q-learning tabulaire hors politique** (`H14`). La table stocke une estimation `Q(s, a)` pour chaque état encodé et chacune des 4 actions.
 
+**Pourquoi cet algorithme.** Le choix est d'abord une contrainte de l'énoncé (`H14` : « entraînez une table Q »), et c'est aussi l'algorithme adapté à ce MDP : 75 états encodés et 4 actions (300 couples au plus) permettent une représentation exhaustive sans approximation ; l'état `(position, compteur)` est markovien ; le caractère hors politique apprend directement la politique gloutonne évaluée à `ε = 0` (`H15`) ; le bootstrap gère la troncature à 50 pas ; aucune approximation de fonction n'introduit de risque de divergence. Ses limites (passage à l'échelle, couverture des états, convergence non garantie avec `α` constant) et les alternatives écartées (SARSA, Monte Carlo, programmation dynamique, DQN, gradient de politique, bandit) sont analysées dans `adr/ADR-001` et le registre `docs/10-justification-des-choix.md` (`D-15`).
+
 **Dimensions de la table : `Q` de forme `(75, 4)`**, initialisée à zéro :
 
 - 25 positions × 3 valeurs de compteur (`0, 1, 2`) = 75 lignes encodées `etat = position × 3 + compteur` ;

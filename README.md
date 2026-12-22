@@ -35,11 +35,23 @@ r4       A    .    B    .    .
 
 **Convention de récompense (additive).** L'énoncé attribue `−1` par action, `−3` supplémentaires pour un déplacement bloqué, `+20` supplémentaires en cas de réussite et `−20` supplémentaires en cas d'échec défini par le sujet. La configuration stocke ces **composantes** (`recompenses.pas`, `bloque`, `reussite`, `echec`) et le code les additionne. Valeurs effectives : `−1` pour un pas normal, `−4` pour un pas bloqué (`−1 − 3`), `+19` pour un pas de réussite (`−1 + 20`). Aucune condition d'échec n'étant définie par le sujet, la composante `−20` n'est jamais appliquée.
 
-Le départ `S0` est enfermé dans une poche dont la seule sortie est `B`. La solution consiste à **entrer deux fois sur `A`** : une première fois pour déclencher le transfert et armer le compteur, une seconde fois pendant que le compteur est encore positif pour franchir `A` et rejoindre le dépôt.
+`S0` est enclavé (seule sortie : `B`) et l'accès au dépôt `D` depuis la rangée inférieure passe par `A`. Comme entrer sur `A` avec un compteur nul renvoie en `B`, la solution consiste à **entrer deux fois sur `A`** : une première fois pour déclencher le transfert et armer le compteur, une seconde fois pendant que le compteur est encore positif pour franchir `A` et monter vers le dépôt.
 
 **Variante.** Après transfert, le compteur est remis à `1` au lieu de `2`. La manœuvre en deux entrées sur `A` ne fonctionne plus : depuis `S0`, le compteur retombe à `0` avant la seconde entrée sur `A`, ce qui déclenche un nouveau transfert en boucle. `S0` reste cependant **soluble** par un détour de 12 pas qui contourne `A` (vérifié par BFS) ; `S1` reste soluble en 7 pas. Une politique entraînée sur la référence n'exploite pas spontanément ce détour : l'évaluation de robustesse mesure précisément cet écart.
 
 ---
+
+## Démarche de conception
+
+Chaque décision est distinguée selon qu'elle est **imposée par l'énoncé** ou qu'elle relève d'un **choix d'ingénieur**, puis justifiée face à ses alternatives :
+
+- le **Q-learning tabulaire** est imposé par l'énoncé (`H14`) et techniquement adapté : 300 couples état-action au plus, état markovien discret, transitions déterministes, aucun besoin d'approximation de fonction, politique gloutonne directement apprise (hors politique) et chaque valeur vérifiable à la main (`H22`). Les alternatives (SARSA, Monte Carlo, programmation dynamique, DQN, gradient de politique, bandit) sont analysées dans [`adr/ADR-001`](adr/ADR-001-tabular-q-learning.md) ;
+- les autres choix structurants — encodage d'état, table Q directe, quatre actions sans masquage, récompenses additives, carte validée par BFS, protocole d'évaluation apparié, flux aléatoires séparés, journal CSV, architecture du futur laboratoire — sont justifiés dans le **[registre des décisions](docs/10-justification-des-choix.md)** (`D-01` à `D-29`), avec pour chacun les alternatives écartées et les conséquences ;
+- les points non tranchés par le classeur restent des choix signalés dans [`docs/open-questions.md`](docs/open-questions.md).
+
+---
+
+## Chiffres clés
 
 ## Chiffres clés
 
@@ -110,6 +122,7 @@ conveyor-rl-optimization/
 │   ├── 07-validation-plan.md
 │   ├── 08-report-and-defense.md
 │   ├── 09-laboratoire-rl.md        ← conception du labo interactif (extension future)
+│   ├── 10-justification-des-choix.md ← registre des décisions et alternatives
 │   ├── diagrammes/                 ← schémas Archify (SVG + HTML + README)
 │   ├── open-questions.md
 │   ├── traceability-matrix.md
@@ -135,10 +148,11 @@ L'implémentation (environnement Gymnasium, agent Q-learning, harnais expérimen
 | [`docs/07-validation-plan.md`](docs/07-validation-plan.md) | Tests, portes d'acceptation |
 | [`docs/08-report-and-defense.md`](docs/08-report-and-defense.md) | Rapport et soutenance |
 | [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI), exigences et découpage — extension future non implémentée (`OQ-19` à `OQ-23`) |
+| [`docs/10-justification-des-choix.md`](docs/10-justification-des-choix.md) | Registre des décisions `D-01` à `D-29` : décision, alternatives écartées, justification, conséquences |
 | [`docs/diagrammes/README.md`](docs/diagrammes/README.md) | Diagrammes Archify : inventaire, sources et régénération |
 | [`docs/open-questions.md`](docs/open-questions.md) | Questions ouvertes et registre de vérification |
 | [`docs/traceability-matrix.md`](docs/traceability-matrix.md) | Traçabilité exigence → conception → vérification |
-| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-005 acceptées ; ADR-006 et ADR-007 proposées pour le laboratoire futur |
+| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-005 acceptées (ADR-001 : justification complète du Q-learning tabulaire) ; ADR-006 et ADR-007 proposées pour le laboratoire futur |
 | [`plan.md`](plan.md) | Plan de projet P0–P6 et jalons M0–M6 |
 | [`tasks.md`](tasks.md) | Liste de tâches priorisées avec statut |
 
@@ -161,6 +175,7 @@ L'implémentation (environnement Gymnasium, agent Q-learning, harnais expérimen
 - [x] Sujet analysé et formalisé.
 - [x] Spécification de l'environnement, de l'agent et du protocole.
 - [x] Documentation de conception, ADR, plan et liste de tâches.
+- [x] Registre des décisions et justification des choix (`docs/10`).
 - [ ] Implémentation de l'environnement Gymnasium et de ses tests.
 - [ ] Implémentation du Q-learning, de la baseline et du harnais expérimental.
 - [ ] Exécution des 6 runs, évaluation principale et évaluation de robustesse.

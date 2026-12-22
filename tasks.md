@@ -37,6 +37,7 @@
 | P1-04 | Mettre à jour les ADR si une décision change | P0-07 | P1 | Fait | `ADR-002` (75×4, 66/27 atteignables, 4 actions), `ADR-003` (ε, départage, 4 actions), `ADR-004` (graines 11/22/33 et 101–200) |
 | P1-05 | Mettre à jour la matrice de traçabilité | P1-01..04 | P1 | Fait | `docs/traceability-matrix.md` : exigence → conception → vérification prévue |
 | P1-06 | Produire les diagrammes Archify (architecture, règle de transition, pipeline, cycle de vie) | P1-01, P1-03 | P1 | Fait | `docs/diagrammes/` ; sources épinglées et contrôles Archify passés |
+| P1-07 | Documenter la justification de tous les choix (algorithmes, modélisation, protocole, architecture) | P1-01..06 | P1 | Fait | `docs/10-justification-des-choix.md` (`D-01` à `D-29`) et `adr/ADR-001` approfondi (options, critères, limites, conditions de réexamen) |
 
 ---
 

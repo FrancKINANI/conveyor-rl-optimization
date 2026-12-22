@@ -208,7 +208,7 @@ Notes :
 
 La limite de 50 actions est une **troncature externe** (`H10`). La réussite est testée avant la troncature : réussir au 50ᵉ pas donne `terminated = True` et `truncated = False` (test T9). Les deux drapeaux ne sont jamais simultanément vrais dans l'implémentation.
 
-La composante `echec = −20` n'est jamais déclenchée par la règle actuelle du convoyeur ; aucune condition d'échec propre au sujet n'est listée dans `subject.xlsx`. Ce point reste à confirmer avec l'enseignant (`OQ-02`/`OQ-16`).
+La composante `echec = −20` n'est jamais déclenchée par la règle actuelle du convoyeur ; aucune condition d'échec propre au sujet n'est listée dans `subject.xlsx`. Ce point reste à confirmer avec l'enseignant (`OQ-17`).
 
 ## 4.7 Observation
 

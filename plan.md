@@ -89,6 +89,7 @@ Trois chaînes bloquent tout le reste :
 | Courbe d'apprentissage | `implementation/resultats/courbe_apprentissage.png` | P4 |
 | Rapport court | `docs/08-report-and-defense.md` + livrable final | P5 |
 | Documentation de conception | `docs/`, `adr/` | P0–P1 |
+| Registre des décisions et justification des choix | `docs/10-justification-des-choix.md` | P0–P1 |
 | Conception du laboratoire RL | `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007` | P7 (documenté, non implémenté) |
 | Laboratoire RL (backend + frontend) | dossier `lab/` à créer (FastAPI + React) | P7 future, après rendu |
 | Plan et suivi | `plan.md`, `tasks.md` | Transverse |

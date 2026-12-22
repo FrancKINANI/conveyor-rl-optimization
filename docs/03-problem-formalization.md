@@ -115,6 +115,8 @@ L'agent cherche à maximiser le retour espéré. Le coût par pas favorise les t
 
 ## 3.7 Q-learning
 
+Le choix du Q-learning tabulaire — imposé par `H14` et justifié face à ses alternatives — est documenté dans `adr/ADR-001` et le registre `docs/10-justification-des-choix.md` (`D-15`).
+
 Pour une transition non terminale :
 
 `Q(s,a) ← Q(s,a) + alpha [r + gamma max_a' Q(s',a') - Q(s,a)]`
