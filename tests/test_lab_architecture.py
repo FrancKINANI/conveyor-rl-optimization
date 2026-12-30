@@ -39,3 +39,19 @@ def test_lab_python_files_do_not_duplicate_engine_rules():
                 assert node.name not in FORBIDDEN_DEFINITIONS, (
                     f"{path} redéfinit {node.name} : utiliser conveyor_rl.engine."
                 )
+
+
+def test_lab_python_files_import_engine_through_single_facade():
+    for path in LAB_DIR.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                if node.module.startswith("conveyor_rl."):
+                    assert node.module == "conveyor_rl.engine", (
+                        f"{path} importe {node.module} : passer par conveyor_rl.engine."
+                    )
+                elif node.module == "conveyor_rl":
+                    names = {alias.name for alias in node.names}
+                    assert names <= {"engine"}, (
+                        f"{path} importe {sorted(names)} : passer par conveyor_rl.engine."
+                    )

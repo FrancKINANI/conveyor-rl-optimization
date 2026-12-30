@@ -1,6 +1,6 @@
 # 9. Laboratoire RL interactif — conception cible (extension future)
 
-> **Statut : conception cadrée et acceptée pour P7 ; P7.1 implémenté le 30 décembre 2026, P7.2 à P7.5 à faire.** Ce document décrit le laboratoire RL prévu **après le rendu du projet principal**. Il ne modifie ni le périmètre, ni les livrables, ni le projet principal. La pile technique (React, FastAPI, persistance) et les choix `OQ-19` à `OQ-23` sont tranchés (`adr/ADR-006` et `adr/ADR-007` acceptés pour P7). P6 est clôturé le 30 décembre 2026 ; le moteur partagé est exposé par `conveyor_rl.engine` et la validation structurelle/conformité sujet (`strict`/`libre`) par `conveyor_rl.lab_config`.
+> **Statut : conception cadrée et acceptée pour P7 ; P7.1 et P7.2 implémentés le 30 décembre 2026, P7.3 à P7.5 à faire.** Ce document décrit le laboratoire RL prévu **après le rendu du projet principal**. Il ne modifie ni le périmètre, ni les livrables, ni le projet principal. La pile technique (React, FastAPI, persistance) et les choix `OQ-19` à `OQ-23` sont tranchés (`adr/ADR-006` et `adr/ADR-007` acceptés pour P7). P6 est clôturé le 30 décembre 2026 ; le moteur partagé est exposé par `conveyor_rl.engine`, la validation structurelle/conformité sujet (`strict`/`libre`) par `conveyor_rl.lab_config`, et le backend FastAPI (`lab/backend/app`) expose les schémas Pydantic et les routes de configuration `/api/v1`.
 
 ## 9.1 Vision et positionnement
 
@@ -119,7 +119,11 @@ Les identifiants `LAB-FR-xx` et `LAB-NFR-xx` sont distincts de ceux du projet pr
 - **Moteur RL Python** : encapsule les règles validées du sujet et reste partagé avec le projet principal (même module) pour éviter deux implémentations divergentes ; non-régression obligatoire sur T1–T9 et les vecteurs de référence.
 - **Persistance** : métadonnées de runs dans SQLite et artéfacts volumineux (tables Q, journaux, trajectoires) dans des fichiers JSON/NPZ/CSV versionnés par run (`OQ-20` tranchée, `adr/ADR-007` accepté). Le schéma et les migrations sont figés en L3, avec préservation de la lecture des runs existants. En déploiement Docker local, SQLite et artéfacts sont montés sur des volumes persistants.
 
-**Contrat API cible (à figer en P7.2) :** API REST JSON versionnée `/api/v1`, schémas Pydantic et documentation OpenAPI générée. Les erreurs sont structurées (code stable, champ concerné, message) ; l'interface affiche des messages compréhensibles en français. Aucun endpoint ne demande au client de calculer une transition, une récompense, un BFS, une évaluation ou une mise à jour Q : le serveur renvoie directement les configurations validées, métriques, politiques et trajectoires prêtes à afficher.
+**Contrat API (figé en P7.2 pour les routes de configuration) :** API REST JSON versionnée `/api/v1`, schémas Pydantic (`lab/backend/app/schemas.py`) et documentation OpenAPI générée (`/openapi.json`, `/docs`). Les erreurs sont structurées `{"errors": [{"code", "champ", "message"}]}`, avec des messages en français ; l'interface affiche ces messages. Aucun endpoint ne demande au client de calculer une transition, une récompense, un BFS, une évaluation ou une mise à jour Q : le serveur renvoie directement les configurations validées, métriques, politiques et trajectoires prêtes à afficher.
+
+- `GET /api/v1/config/preset` renvoie l'objet `ConfigPayload` du préréglage sujet (grille 5×5, mode `strict`).
+- `POST /api/v1/config/validate` accepte un `ConfigPayload` et renvoie `ConfigValidationResponse` : `mode`, `valid`, `subject_compliant`, `errors`, `warnings`, `reference_distances`, `variant_distances`. Les erreurs de schéma ou de type renvoient HTTP `422` avec `ErrorResponse` ; les erreurs métier (bornes, chevauchements, insolubilité, conformité sujet) renvoient HTTP `200` avec `valid=false` et la liste `errors`.
+- Le mode `strict` est la valeur par défaut ; `libre` produit des avertissements BFS non bloquants et `subject_compliant=false`.
 
 | Méthode | Route cible | Rôle |
 |---|---|---|
@@ -165,7 +169,7 @@ Ordre d'exécution : **P6 (clôture du projet principal) → P7.1 → P7.2 → P
 |---|---|---|---|
 | P7.0 | L0 — Cadrage | Valider ce document, `ADR-006`, `ADR-007` et les questions `OQ-19` à `OQ-23` — **fait le 30 décembre 2026** | Périmètre, pile et décisions validés |
 | P7.1 | L1 — Moteur partagé | Extraire/encapsuler le moteur RL Python et ses tests (T1–T9 + tests unitaires) ; séparer validation structurelle et conformité sujet — **fait le 30 décembre 2026** : `conveyor_rl.engine`, `conveyor_rl.lab_config`, tests `test_lab_config`/`test_lab_architecture` | Moteur importable, non-régression sur les 192 tests et les vecteurs de référence (251 tests passants au total) |
-| P7.2 | L2 — Contrats API et backend | Schémas Pydantic, OpenAPI, routes de configuration/validation et erreurs structurées avec messages utilisateur en français | Contrats OpenAPI testés ; frontend peut consommer l'API sans règle locale |
+| P7.2 | L2 — Contrats API et backend | Schémas Pydantic, OpenAPI, routes de configuration/validation et erreurs structurées avec messages utilisateur en français — **fait le 30 décembre 2026** : `lab/backend/app/{schemas,main}.py`, tests `test_lab_api.py` | Contrats OpenAPI testés (267 tests avec dépendances lab) ; frontend peut consommer l'API sans règle locale |
 | P7.3 | L3 — Jobs asynchrones, persistance et résultats | Jobs annulables, statuts, SQLite + artéfacts JSON/NPZ/CSV, volumes Docker, endpoints métriques/politique/trajectoire/export | Run relançable, historique durable après redémarrage, résultats conformes au moteur |
 | P7.4 | L4–L6 — Frontend React | Éditeur de configuration, lanceur/progression par polling, historique/courbes, politique et rejeu pas à pas | Toutes les vues consomment uniquement l'API ; aucune règle du convoyeur ni Q-learning côté client |
 | P7.5 | L7 — Recette | Tests E2E, lancement Docker local documenté, revue sécurité/performance, non-régression du projet principal | Critères d'acceptation ci-dessous satisfaits |

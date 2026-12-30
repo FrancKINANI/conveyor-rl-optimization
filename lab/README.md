@@ -20,5 +20,8 @@ calcule ni transition, ni récompense, ni BFS, ni terminaison/troncature, ni
 - **P7.1 (fait)** : moteur partagé exposé par `conveyor_rl.engine` ;
   validation structurelle et conformité sujet (`strict`/`libre`) dans
   `conveyor_rl.lab_config`.
-- **P7.2 à P7.5** : à venir (contrats API/backend, jobs et persistance,
+- **P7.2 (fait)** : backend FastAPI `lab/backend/app` — schémas Pydantic,
+  OpenAPI `/api/v1`, routes `config/preset` et `config/validate`, erreurs
+  structurées `{code, champ, message}`.
+- **P7.3 à P7.5** : à venir (jobs et persistance, endpoints résultats,
   frontend React, recette Docker).

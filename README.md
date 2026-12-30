@@ -192,13 +192,13 @@ Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-lear
 | [`docs/06-experimental-protocol.md`](docs/06-experimental-protocol.md) | Graines, évaluation, métriques, analyses |
 | [`docs/07-validation-plan.md`](docs/07-validation-plan.md) | Tests, portes d'acceptation |
 | [`docs/08-report-and-defense.md`](docs/08-report-and-defense.md) | Rapport et soutenance |
-| [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI, frontend sans règles métier), exigences et découpage P7.1–P7.5 — cadrage `OQ-19` à `OQ-23` tranché, P7.1 moteur partagé/validation implémenté, backend/frontend à venir |
+| [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI, frontend sans règles métier), exigences et découpage P7.1–P7.5 — cadrage `OQ-19` à `OQ-23` tranché, P7.1 moteur/validation et P7.2 backend de configuration implémentés, jobs/frontend à venir |
 | [`docs/10-justification-des-choix.md`](docs/10-justification-des-choix.md) | Registre des décisions `D-01` à `D-29` : décision, alternatives écartées, justification, conséquences |
 | [`docs/diagrammes/README.md`](docs/diagrammes/README.md) | Diagrammes Archify : inventaire, sources et régénération |
 | [`docs/open-questions.md`](docs/open-questions.md) | Questions ouvertes et registre de vérification |
 | [`docs/traceability-matrix.md`](docs/traceability-matrix.md) | Traçabilité exigence → conception → vérification |
 | [`rapport.md`](rapport.md) | Rapport court : problème, MDP, méthode, protocole, résultats mesurés, discussion et limites |
-| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-007 acceptées pour leur périmètre (ADR-001 : justification complète du Q-learning tabulaire ; ADR-006 et ADR-007 : laboratoire P7, P7.1 moteur partagé/validation implémenté, backend/frontend à venir) |
+| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-007 acceptées pour leur périmètre (ADR-001 : justification complète du Q-learning tabulaire ; ADR-006 et ADR-007 : laboratoire P7, P7.1 moteur/validation et P7.2 backend de configuration implémentés, jobs/frontend à venir) |
 | [`plan.md`](plan.md) | Plan de projet P0–P6 et jalons M0–M6 |
 | [`tasks.md`](tasks.md) | Liste de tâches priorisées avec statut |
 
@@ -222,6 +222,8 @@ Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-lear
 ```bash
 # Tests (192 tests)
 uv run --no-project --with pytest --with numpy --with pandas --with matplotlib --with gymnasium pytest -q
+# Avec les dépendances du laboratoire (tests API FastAPI) :
+uv run --no-project --with pytest --with numpy --with pandas --with matplotlib --with gymnasium --with fastapi --with httpx pytest -q
 
 # Pipeline complet : 6 entraînements, 1 800 évaluations, extension, sensibilité, journal, tableaux et figures
 uv run --no-project --with numpy --with pandas --with matplotlib --with gymnasium python experiments/run_experiments.py
@@ -256,7 +258,7 @@ Le notebook `notebooks/projet_convoyeur_rl.ipynb` s'exécute de bout en bout ave
 - [x] Commit technique et poussée sur `origin/main` (`6da4b1d`).
 - [x] Cadrage du laboratoire tranché (`OQ-19` à `OQ-23` : grille fixe 5×5, API FastAPI seule source des règles, frontend sans règle métier, SQLite + fichiers, polling, Docker local, modes strict/libre ; ADR-006/007 acceptés pour P7).
 - [x] Clôture P6 : relecture finale, cahier des charges finalisé et dépôt propre et poussé le 30 décembre 2026.
-- [ ] Laboratoire RL interactif React + FastAPI (extension P7 documentée dans `docs/09-laboratoire-rl.md` : P7.1 moteur partagé `conveyor_rl.engine` et validation `strict`/`libre` livrés ; backend FastAPI et frontend React restent à développer — aucun dashboard dans le rendu P6).
+- [ ] Laboratoire RL interactif React + FastAPI (extension P7 documentée dans `docs/09-laboratoire-rl.md` : P7.1 moteur partagé/validation et P7.2 backend FastAPI des routes de configuration livrés ; jobs/persistance et frontend React restent à développer — aucun dashboard dans le rendu P6).
 
 ---
 
@@ -268,7 +270,7 @@ Le notebook `notebooks/projet_convoyeur_rl.ipynb` s'exécute de bout en bout ave
 - Les coordonnées de la carte, le compteur initial `0`, le tirage uniforme des départs, l'interpolation linéaire d'ε et le départage aléatoire des ex æquo sont des **choix de conception** documentés et justifiés (`docs/10`), pas des valeurs imposées par le classeur.
 - La sensibilité au compteur initial est limitée à cette carte, trois valeurs et trois graines ; elle ne prouve pas une invariance générale.
 - Les politiques apprises sont spécifiques à cette carte et à cet encodage.
-- Le dashboard React + FastAPI n'est pas encore implémenté : le cadrage P7 est tranché (`OQ-19` à `OQ-23` : grille fixe 5×5, frontend consommant exclusivement l'API, SQLite + fichiers, polling, Docker local, modes strict/libre) et P7.1 (moteur partagé `conveyor_rl.engine` + validation `conveyor_rl.lab_config`) est livré ; P7.2 à P7.5 restent à développer (`docs/09`, `ADR-006`, `ADR-007`).
+- Le dashboard React + FastAPI n'est pas encore implémenté : le cadrage P7 est tranché (`OQ-19` à `OQ-23` : grille fixe 5×5, frontend consommant exclusivement l'API, SQLite + fichiers, polling, Docker local, modes strict/libre), P7.1 (moteur partagé `conveyor_rl.engine` + validation `conveyor_rl.lab_config`) et P7.2 (backend FastAPI `lab/backend/app`, routes `config/preset` et `config/validate`) sont livrés ; P7.3 à P7.5 restent à développer (`docs/09`, `ADR-006`, `ADR-007`).
 
 ---
 
