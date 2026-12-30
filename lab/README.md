@@ -30,7 +30,12 @@ calcule ni transition, ni récompense, ni BFS, ni terminaison/troncature, ni
   FastAPI minces (`main.py`), erreurs métier (`errors.py`), endpoints
   `POST/GET /api/v1/runs`, détail, annulation, métriques, politique,
   trajectoire rejouable et export JSON/CSV.
-- **P7.4 à P7.5** : à venir (frontend React, recette Docker).
+- **P7.4 (fait)** : frontend React + TypeScript (Vite) dans `lab/frontend/` —
+  éditeur de configuration 5×5 avec validation serveur, lanceur d'entraînement
+  et polling, historique/courbes/métriques, politique gloutonne et rejeu pas à
+  pas ; consommation exclusive de l'API `/api/v1`, garde-fou d'architecture et
+  tests Vitest.
+- **P7.5** : à venir (recette Docker locale).
 
 ## Architecture du backend
 
@@ -83,3 +88,15 @@ Tests du backend (avec les dépendances lab) :
 uv run --no-project --with pytest --with numpy --with pandas \
   --with matplotlib --with gymnasium --with fastapi --with httpx pytest -q
 ```
+
+## Lancer le frontend (P7.4)
+
+```bash
+cd lab/frontend
+npm install
+npm run dev
+```
+
+L'interface est servie sur `http://127.0.0.1:5173` et redirige `/api` vers le
+backend `127.0.0.1:8000`. Tests et build : `npm test` et `npm run build`
+(détails dans `lab/frontend/README.md`).

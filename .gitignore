@@ -9,3 +9,5 @@ __pycache__/
 build/
 dist/
 lab/data/
+lab/frontend/node_modules/
+lab/frontend/dist/
