@@ -41,7 +41,7 @@ La construction de cette carte (contraintes du sujet, choix de conception et val
 | `S0` `(3,2)` | 6 pas | 12 pas |
 | `S1` `(0,4)` | 7 pas | 7 pas |
 
-Les quatre valeurs sont dans la plage `6–16` ; le test BFS devra vérifier cette contrainte pour les deux départs et les deux variantes.
+Les quatre valeurs sont dans la plage `6–16` ; le test BFS vérifie cette contrainte pour les deux départs et les deux variantes (`tests/test_bfs.py`).
 
 ## 4.2 Méthodologie de conception et de validation de la grille
 
@@ -101,7 +101,7 @@ Le plus court chemin est calculé par **parcours en largeur** (BFS, file FIFO) d
 - le premier état dont la position est `D` donne la **distance minimale** ;
 - le parcours est exhaustif sur les états atteignables : il trouve une solution si et seulement si le départ est soluble.
 
-Le test BFS devra implémenter ce parcours sous les deux valeurs de reset et vérifier `6 <= d_init <= 16 and 6 <= d_var <= 16`. Sur la carte de référence, il donne **27 états atteignables** en référence (`reset = 2`) et **22** en variante (`reset = 1`), sur les 66 combinaisons traversables.
+Le module `src/conveyor_rl/validation.py` implémente ce parcours ; `tests/test_bfs.py` le vérifie sous les deux valeurs de reset et contrôle `6 <= d_init <= 16 and 6 <= d_var <= 16`. Sur la carte de référence, il donne **27 états atteignables** en référence (`reset = 2`) et **22** en variante (`reset = 1`), sur les 66 combinaisons traversables.
 
 ### 4.2.6 Résultats obtenus
 
@@ -119,14 +119,14 @@ Chemins minimaux (actions `N` nord, `S` sud, `E` est, `O` ouest) :
 ### 4.2.7 Hypothèses retenues et portée
 
 - **Coordonnées** : choix de conception (`OQ-01`), pas une donnée du sujet.
-- **Compteur initial `0`** (`OQ-05`) : un contrôle de sensibilité montre que les distances restent `6/7` et `12/7` pour un compteur initial `1` ou `2` ; la validation `6–16` ne dépend donc pas de cette hypothèse sur cette carte.
+- **Compteur initial `0`** (`OQ-05`, choix documenté) : l'étude de sensibilité `0/1/2` (`results/tables/sensibilite_compteur_initial*`) montre que les distances restent `6/7` en référence et `12/7` en variante ; les états atteignables (union des départs) passent à `27/28/32` en référence et `22/24/28` en variante. La validation `6–16` ne dépend donc pas de cette hypothèse sur cette carte, et les taux de réussite principaux restent identiques.
 - **Contrainte `6–16`** : interprétée comme la longueur du plus court chemin sous les règles de transition (`OQ-13`).
 - **Variante** : seul le reset change (`2 → 1`) ; les deux départs restent solubles, `S0` en 12 pas par un itinéraire différent.
 - **Portée** : ces résultats valident la carte de référence, pas une carte arbitraire. Toute modification des murs ou des cases spéciales exige un nouveau BFS.
 
 ### 4.2.8 Application au futur laboratoire interactif
 
-Lorsque le dashboard permettra de déplacer les murs et les cases (`docs/09-laboratoire-rl.md`), **chaque nouvelle grille devra être validée avant de lancer un entraînement**, côté backend avec le moteur RL partagé :
+Le laboratoire interactif (dashboard React + backend FastAPI) n'est pas implémenté dans ce rendu ; il reste décrit comme extension future P7 dans `docs/09-laboratoire-rl.md`. Lorsqu'il permettra de déplacer les murs et les cases, **chaque nouvelle grille devra être validée avant de lancer un entraînement**, côté backend avec le moteur RL partagé :
 
 1. validation syntaxique : dimensions, nombre de murs, coordonnées dans les bornes, cases distinctes, pas de chevauchement mur/case spéciale (LAB-FR-01, LAB-FR-03) ;
 2. BFS sur les deux départs et les deux valeurs de reset : réussite possible, distance minimale, avertissement ou refus si un départ est insoluble ;
@@ -146,14 +146,14 @@ L'environnement reçoit un objet de configuration centralisé (`config/config_gr
 
 **Représentation JSON.** Les coordonnées sont des paires `[x, y]` dans la convention de §4.1. Le fichier de référence contient les sections `grille`, `actions`, `compteur`, `recompenses`, `episode`, `q_learning` et `evaluation` ; `q_learning.graines_entrainement` vaut `[11, 22, 33]` et `evaluation.graines` énumère `101..200`. Les flux d'actions de la baseline et du départage en évaluation sont déclarés par `evaluation.offset_flux_actions = 10000` et `evaluation.offset_flux_departage = 20000`.
 
-**Contrôles de configuration à implémenter** (tests unitaires) :
+**Contrôles de configuration et d'environnement** (tests unitaires) :
 - les murs sont exactement au nombre de trois et uniques, et aucune case spéciale ne chevauche un mur : test de configuration ;
 - les cases spéciales (`A`, `B`, `D`, départs) sont distinctes et dans les bornes : test de configuration ;
 - `A`, `B`, `D` et les deux départs sont traversables : test dérivé de la configuration ;
 - les deux départs atteignent le dépôt en 6 à 16 pas sur la référence et sur la variante : test BFS (6/7 pas en référence, 12/7 en variante) ;
 - l'API `reset`/`step` est conforme à Gymnasium : test `check_env` ;
 - les composantes de récompense sont lues depuis la configuration dans `step` et jamais codées en dur dans `transition` ;
-- le contrôle explicite des bornes de chaque coordonnée et le test des quatre bords restent à ajouter (`P2-05`, `P2-07`).
+- les contrôles de configuration (dimensions, murs, cases spéciales, bornes, unicité) et les tests de transition (dont les quatre bords et le décrément sur pas bloqué) sont couverts par `tests/test_config.py` et `tests/test_transition.py` ; le BFS et l'API Gymnasium sont couverts par `tests/test_bfs.py` et `tests/test_environment.py` (`P2-03`, `P2-06`, `P2-07`).
 
 ## 4.4 Contrat de reset
 
@@ -198,7 +198,7 @@ Notes :
 - Entrer sur `A` avec `c = 1` ne transfère pas et laisse l'agent sur `A` avec `c = 0` : le pas suivant qui quitte `A` ne déclenche rien, mais une nouvelle entrée ultérieure sur `A` avec `c = 0` déclenchera le transfert.
 - Le transfert vers `B` ne termine jamais l'épisode (`B ≠ D`) et ne coûte qu'un seul pas (`−1`).
 - Une action bloquée consomme un pas et décrémente le compteur (`H10`, `D2`).
-- La table ci-dessus sera vérifiée par les tests T1 à T9.
+- La table ci-dessus est vérifiée par les tests T1 à T7 (`tests/test_transition.py`) ; les tests T8 et T9 et le contrat Gymnasium sont vérifiés par `tests/test_environment.py`.
 
 ## 4.6 Fins d'épisode
 
@@ -211,7 +211,7 @@ Notes :
 
 La limite de 50 actions est une **troncature externe** (`H10`). La réussite est testée avant la troncature : réussir au 50ᵉ pas donne `terminated = True` et `truncated = False` (test T9). Les deux drapeaux ne sont jamais simultanément vrais dans l'implémentation.
 
-La composante `echec = −20` n'est jamais déclenchée par la règle actuelle du convoyeur ; aucune condition d'échec propre au sujet n'est listée dans `subject.xlsx`. Ce point reste à confirmer avec l'enseignant (`OQ-17`).
+La composante `echec = −20` n'est jamais déclenchée par la règle actuelle du convoyeur ; aucune condition d'échec propre au sujet n'est listée dans `subject.xlsx`. Choix documenté (`OQ-17` résolu) : ne pas inventer de condition d'échec ; la troncature à 50 pas reste une fin externe sans `−20` et conserve le bootstrap Q-learning.
 
 ## 4.7 Observation
 

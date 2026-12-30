@@ -1,0 +1,7 @@
+policy,scenario,training_seeds,episodes_total,mean_success_rate,std_success_rate,mean_return,std_return,mean_steps_success,truncation_rate
+aleatoire,reference,3,300,0.14,0.03741657386773942,-102.7,3.420906312660435,29.222672064777328,0.86
+fixe,reference,3,300,1.0,0.0,13.51,0.0,6.489999999999999,0.0
+decroissant,reference,3,300,1.0,0.0,13.51,0.0,6.489999999999999,0.0
+aleatoire,variante,3,300,0.09333333333333334,0.018856180831641263,-107.61000000000001,1.226077757186168,33.458333333333336,0.9066666666666667
+fixe,variante,3,300,0.49,0.0,-19.13,0.0,7.0,0.51
+decroissant,variante,3,300,0.49,0.0,-19.13,0.0,7.0,0.51

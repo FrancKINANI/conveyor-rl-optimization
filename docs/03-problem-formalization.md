@@ -46,7 +46,7 @@ etat      = position * 3 + compteur       (0..74)
 
 **Table Q directe 75 × 4 (choix de conception).** Chaque position possède un identifiant stable et la table a une forme fixe `(75, 4)`. Les trois murs occupent les positions `12`, `16` et `18`, soit **9 lignes inutilisées** (`36–38`, `48–50`, `54–56`) : ces couples position-compteur ne sont pas des états accessibles et ne sont jamais visités. Les **66 autres combinaisons** `(position traversable × compteur)` constituent les états physiquement possibles ; un parcours en largeur montre que **27 seulement sont atteignables** depuis les départs en référence (`reset = 2`) et **22** en variante (`reset = 1`). Les lignes restantes ne sont jamais visitées, ce qui est sans effet sur l'apprentissage. Une table compacte `66 × 4` serait possible, mais la table directe `75 × 4` est conservée pour la première implémentation (encodage et débogage plus simples).
 
-**Choix de conception :** la valeur initiale du compteur est `0` (`CONFIG["compteur"]["initial"] = 0`, `config/config_grille.json`). Le classeur indique la plage `0..2` (`C2`) et le test manuel avec compteur `0` (`E2`), sans imposer explicitement la valeur de départ ; `0` est retenu comme choix de conception et reste à confirmer avec l'enseignant.
+**Choix de conception :** la valeur initiale du compteur est `0` (`CONFIG["compteur"]["initial"] = 0`, `config/config_grille.json`). Le classeur indique la plage `0..2` (`C2`) et le test manuel avec compteur `0` (`E2`), sans imposer explicitement la valeur de départ ; `0` est retenu comme choix de conception documenté (`OQ-05`). Une étude de sensibilité (`results/tables/sensibilite_compteur_initial*`) vérifie que les distances BFS `6/7` (référence) et `12/7` (variante) et les taux de réussite principaux restent inchangés pour `initial = 0`, `1` ou `2`.
 
 Le compteur de pas de l'épisode ne fait pas partie de l'état : la limite de 50 actions (`H10`) est une troncature externe, pas une règle terminale dépendant du temps restant.
 
@@ -63,7 +63,7 @@ Le compteur de pas de l'épisode ne fait pas partie de l'état : la limite de 50
 
 ## 3.5 Sémantique de transition du convoyeur
 
-Règle appliquée par `step` et par la fonction pure `transition(state, action, reset_value)` (`C2`, `D2`, `E2`, `F2`, `H10`) :
+Règle appliquée par `step` et par la fonction pure `transition(state, action, reset_value, config)` (`C2`, `D2`, `E2`, `F2`, `H10`) :
 
 1. Calculer la case visée à partir de la position courante et du delta de l'action.
 2. **Blocage** : si la case visée est un mur ou sort de la grille, la position reste inchangée, le compteur devient `max(0, compteur − 1)`, la transition est marquée `blocked = True` et la récompense effective vaut `−4`.
@@ -125,7 +125,7 @@ Pour une transition réellement terminale (`terminated = True`), l'état suivant
 
 `Q(s,a) ← Q(s,a) + alpha [r - Q(s,a)]`
 
-Une troncature (`truncated = True`) arrête la boucle d'épisode mais l'état suivant conserve une valeur : le bootstrap `r + gamma max_a' Q(s',a')` est conservé. C'est la distinction demandée par `H14` ; elle sera illustrée par un exemple de mise à jour et couverte par un test numérique unitaire (`P3-06`).
+Une troncature (`truncated = True`) arrête la boucle d'épisode mais l'état suivant conserve une valeur : le bootstrap `r + gamma max_a' Q(s',a')` est conservé. C'est la distinction demandée par `H14` ; elle est illustrée par un exemple de mise à jour (`scripts/demo.py`) et couverte par les tests numériques unitaires (`tests/test_agent.py`).
 
 Paramètres : `alpha = 0,10`, `gamma = 0,95`, 1 500 épisodes par run ; table Q initialisée à zéro (`np.zeros((75, 4))`).
 
@@ -134,7 +134,7 @@ Paramètres : `alpha = 0,10`, `gamma = 0,95`, 1 500 épisodes par run ; table Q 
 La politique de comportement pendant l'entraînement est epsilon-greedy sur les **quatre actions** (aucune exclusion) :
 - avec probabilité `epsilon`, sélectionner une action au hasard uniformément parmi les 4 actions, y compris celles qui visent un mur ou le bord ;
 - sinon, calculer la valeur Q maximale de l'état et sélectionner une action parmi les actions maximales ;
-- départager les égalités uniformément au hasard parmi toutes les actions maximales (l'implémentation utilisera `rng.choice(np.flatnonzero(q == q.max()))` ; flux d'actions dédié en entraînement, flux distinct dédié en évaluation, `docs/06` §6.3).
+- départager les égalités uniformément au hasard parmi toutes les actions maximales (`greedy_action` utilise `rng.choice(np.flatnonzero(q == q.max()))` ; flux d'actions dédié en entraînement, flux distinct dédié en évaluation, `docs/06` §6.3).
 
 Calendriers d'exploration (`H14`) :
 - ε fixe : `0,20` pendant tous les épisodes ;

@@ -1,6 +1,6 @@
 # ADR-002 : Représenter l'état comme position + temporisation du convoyeur
 
-- **Statut :** Accepté (encodage direct `75 × 4` retenu ; valeur initiale du compteur `0` à confirmer, `OQ-05`)
+- **Statut :** Accepté (encodage direct `75 × 4` retenu ; valeur initiale du compteur `0` documentée, sensibilité `0/1/2` mesurée, `OQ-05` résolu)
 - **Date :** 2026-12-21
 
 ## Contexte

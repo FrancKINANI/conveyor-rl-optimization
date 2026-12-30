@@ -34,7 +34,7 @@ Formule d'ε décroissant retenue, pour `ep = 0 .. 1499` :
 eps(ep) = eps_debut + (eps_fin - eps_debut) * ep / (n_episodes - 1)
 ```
 
-soit `eps(0) = 1,00` et `eps(1499) = 0,05`. Le calendrier exact reste à confirmer avec l'enseignant si une autre interpolation était attendue (`OQ-09`).
+soit `eps(0) = 1,00`, `eps(750) ≈ 0,525` (au milieu de l'entraînement) et `eps(1499) = 0,05`. L'interpolation linéaire signifie que l'exploration diminue d'une quantité **constante** à chaque épisode (`(0,05 − 1,00) / 1499 ≈ −0,000634`), et non de façon multiplicative : le budget d'exploration est ainsi réparti uniformément sur les 1 500 épisodes, avec les bornes exactes imposées par `H14`. Les bornes sont renvoyées exactement par `epsilon_at` (sans dérive flottante) ; les identifiants de mode sont `fixe` et `decroissant`. Choix documenté et assumé (`OQ-09` résolu, `D-18`).
 
 ## 5.3 Initialisation de la table Q et départage
 
@@ -57,7 +57,7 @@ a_t = tirage uniforme parmi argmax_a Q(s_t, a)      avec probabilité 1 − ε
 
 Une action tirée parmi les 4 peut viser un mur ou le bord : elle est alors exécutée et traitée comme un pas bloqué (`−4`). Aucune action n'est exclue.
 
-**Sélection en évaluation.** La politique évaluée est gloutonne (`epsilon = 0`). En cas d'égalité, elle applique le **même départage aléatoire uniforme** parmi toutes les actions maximales : `a = rng.choice(np.flatnonzero(Q[s] == Q[s].max()))`, sur un flux d'actions d'évaluation dédié, distinct du générateur de l'environnement (`docs/06` §6.3). La politique évaluée est donc `π(s) = Uniform(argmax_a Q(s, a))`. Ce choix tranche `OQ-16` en faveur du départage aléatoire dans les deux modes et élimine le biais d'ordre d'un `argmax` déterministe.
+**Sélection en évaluation.** La politique évaluée est gloutonne (`epsilon = 0`). En cas d'égalité, elle applique le **même départage aléatoire uniforme** parmi toutes les actions maximales : `a = rng.choice(np.flatnonzero(Q[s] == Q[s].max()))`, sur un flux d'actions d'évaluation dédié, distinct du générateur de l'environnement (`docs/06` §6.3). La politique évaluée est donc `π(s) = Uniform(argmax_a Q(s, a))`. Ce choix tranche `OQ-16` en faveur du départage aléatoire dans les deux modes et élimine le biais d'ordre d'un `argmax` déterministe. L'implémentation appelle directement `greedy_action` en évaluation, afin que le flux dédié `20000 + graine` ne consomme que les tirages de départage, sans tirage d'exploration inutile.
 
 ## 5.4 Politique epsilon-greedy et flux aléatoires
 
@@ -101,8 +101,8 @@ La boucle d'entraînement :
 Garder ces composants indépendants :
 - dynamique de l'environnement (`transition`, `ConveyorGridEnv`) ;
 - encodage état/action (`encode`, `decode`) ;
-- politique/sélection d'action (`epsilon-greedy`, `greedy_policy`, `random_policy`) ;
-- mise à jour Q-learning (`train_q`) ;
-- orchestration de l'entraînement ;
-- évaluation (`run_policy`, `summarize`) ;
-- journalisation et visualisation.
+- politique/sélection d'action (`epsilon_greedy_action`, `greedy_action`, baseline aléatoire dans `evaluation`) ;
+- mise à jour Q-learning (`create_q_table`, `q_learning_target`, `update_q`) ;
+- orchestration de l'entraînement (`train_q`) ;
+- évaluation (`evaluate_policy`, `summarize`) ;
+- journalisation et visualisation (`write_transition_journal`, `validate_transition_journal`, `visualization`).

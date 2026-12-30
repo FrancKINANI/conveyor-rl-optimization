@@ -1,0 +1,4 @@
+policy,scenario,training_seed,episodes,success_rate,mean_return,mean_steps_success,truncation_rate
+decroissant,variante,11,100,1.0,10.45,9.55,0.0
+decroissant,variante,22,100,1.0,10.45,9.55,0.0
+decroissant,variante,33,100,1.0,10.45,9.55,0.0

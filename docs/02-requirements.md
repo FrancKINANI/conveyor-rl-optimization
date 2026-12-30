@@ -23,7 +23,7 @@
 | FR-09 | Entrer sur `A` avec un compteur strictement positif ne transfère pas et laisse l'agent sur `A`. | ÉNONCÉ (`E2`, `D2`) |
 | FR-10 | Exposer l'API Gymnasium : `reset(seed, options)` renvoie `(etat, info)` ; `step(action)` renvoie un 5-uplet. | ÉNONCÉ (`H11`) |
 | FR-11 | Action bloquée (mur ou bord) : position inchangée, compteur décrémenté, un pas consommé, récompense effective `−4`. | ÉNONCÉ (`H10`, `H9`) |
-| FR-12 | Récompense additive : composantes `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec défini par le sujet ; valeurs effectives `−1` (normal), `−4` (bloqué), `+19` (réussite), `−21` (échec, non déclenché ici). | ÉNONCÉ (`H9`) ; centralisation en configuration CHOIX DE CONCEPTION |
+| FR-12 | Récompense additive : composantes `−1` par action, `−3` si bloqué, `+20` si réussite, `−20` si échec défini par le sujet ; valeurs effectives `−1` (normal), `−4` (bloqué), `+19` (réussite) ; aucune condition d'échec n'est définie, donc `−20` n'est jamais déclenché (`OQ-17`). | ÉNONCÉ (`H9`) ; non-invention d'une condition d'échec CHOIX DE CONCEPTION ; centralisation en configuration CHOIX DE CONCEPTION |
 | FR-13 | Fin d'épisode : réussite → `terminated = True` ; 50 actions sans réussite → `truncated = True` ; réussite au 50ᵉ pas → `terminated = True`, `truncated = False`. | ÉNONCÉ (`H10`) |
 | FR-14 | Q-learning tabulaire `(75 × 4)` initialisé à zéro, `alpha = 0,10`, `gamma = 0,95`, 1 500 épisodes par run, graines d'entraînement `11`, `22`, `33`. | ÉNONCÉ (`H14`), initialisation à zéro CHOIX DE CONCEPTION |
 | FR-15 | Exploration : ε fixe `0,20` et ε décroissant linéairement de `1,00` (premier épisode) à `0,05` (dernier épisode) ; départage aléatoire uniforme des égalités entre toutes les actions maximales, en entraînement comme en évaluation. | Bornes/valeurs ÉNONCÉ (`H14`) ; interpolation linéaire et départage CHOIX DE CONCEPTION |
@@ -50,7 +50,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 | Supplément réussite | `recompenses.reussite` | `+20` | ÉNONCÉ (`H9`) |
 | Supplément échec défini par le sujet | `recompenses.echec` | `−20` | ÉNONCÉ (`H9`) — aucune condition d'échec définie pour ce sujet |
 
-Valeurs effectives : `−1` pour un pas normal, `−1 + (−3) = −4` pour un pas bloqué, `−1 + 20 = +19` pour le pas terminal de réussite. La composante `−20` reste dans la configuration mais n'est jamais déclenchée ; l'existence éventuelle d'une condition d'échec est suivie en `OQ-17`.
+Valeurs effectives : `−1` pour un pas normal, `−1 + (−3) = −4` pour un pas bloqué, `−1 + 20 = +19` pour le pas terminal de réussite. La composante `−20` reste dans la configuration mais n'est jamais déclenchée : aucune condition d'échec n'est définie pour ce thème et il a été décidé de ne pas en inventer (`OQ-17` résolu, `docs/10` `D-10`). La troncature à 50 pas reste une fin externe sans pénalité `−20`.
 
 L'implémentation doit centraliser les valeurs dans `config/config_grille.json` avec une convention additive explicite, plutôt que de disperser des littéraux dans le code.
 
@@ -71,20 +71,20 @@ L'implémentation doit centraliser les valeurs dans `config/config_grille.json` 
 
 ## 2.5 Liste de contrôle des livrables
 
-- [ ] Implémentation Python / notebook exécutable.
+- [x] Implémentation Python / notebook exécutable (`src/conveyor_rl/`, `notebooks/projet_convoyeur_rl.ipynb` exécuté par `nbconvert`).
 - [x] Configuration explicite de la grille — `config/config_grille.json`.
-- [ ] Implémentation et contrôles de l'environnement — tests T1–T9 et `check_env`.
-- [ ] Implémentation du Q-learning — `train_q`.
-- [ ] Agents à epsilon fixe et à epsilon décroissant.
-- [ ] Baseline aléatoire.
-- [ ] Journal CSV des expériences.
-- [ ] Courbe d'apprentissage.
-- [ ] Résultats comparatifs pour la grille initiale et la variante.
-- [ ] Analyse écrite et rapport final.
-- [ ] Exemple de trajectoire.
-- [ ] Mise à jour Q calculée à la main.
-- [ ] Explication orale des décisions de conception et des limites.
+- [x] Implémentation et contrôles de l'environnement — tests T1–T9 et `check_env` (Porte A franchie).
+- [x] Implémentation du Q-learning — `train_q` (Porte B franchie).
+- [x] Agents à epsilon fixe et à epsilon décroissant.
+- [x] Baseline aléatoire.
+- [x] Journal CSV des expériences — `results/logs/journal_transitions.csv` validé (1 676 transitions).
+- [x] Courbe d'apprentissage — `results/figures/courbe_apprentissage.png`.
+- [x] Résultats comparatifs pour la grille initiale et la variante — `results/tables/`.
+- [x] Analyse écrite et rapport final — `rapport.md`.
+- [x] Exemple de trajectoire — `scripts/demo.py`, `results/tables/trajectoire_echec_variante.md`.
+- [x] Mise à jour Q calculée à la main — `scripts/demo.py`, `tests/test_agent.py`.
+- [x] Explication orale des décisions de conception et des limites — fiche `docs/08` §8.4.
 
 ## 2.6 Extension future — laboratoire RL interactif
 
-Le laboratoire RL (configuration interactive, entraînement paramétrable, analyse des résultats, visualisation et rejeu des politiques) est décrit dans `docs/09-laboratoire-rl.md` avec ses propres exigences `LAB-FR-xx` / `LAB-NFR-xx`. Il constitue une **extension future après le rendu**, ne modifie pas les exigences `FR-xx` / `NFR-xx` ci-dessus et n'est pas implémenté dans le projet principal. Les décisions d'architecture associées sont `adr/ADR-006` et `adr/ADR-007` (statut proposé).
+Le laboratoire RL (dashboard React + backend FastAPI : configuration interactive, entraînement paramétrable, analyse des résultats, visualisation et rejeu des politiques) est décrit dans `docs/09-laboratoire-rl.md` avec ses propres exigences `LAB-FR-xx` / `LAB-NFR-xx`. Il constitue une **extension future P7 après le rendu**, ne modifie pas les exigences `FR-xx` / `NFR-xx` ci-dessus et **n'est pas implémenté** dans le projet principal. Les décisions d'architecture associées sont `adr/ADR-006` et `adr/ADR-007` (statut proposé).

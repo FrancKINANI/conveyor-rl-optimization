@@ -17,7 +17,8 @@
 |---|---|---|---|
 | **1. Principale** | Sur la configuration initiale (`reset = 2`) : 2 stratégies d'exploration × 3 graines × 1 500 épisodes = **6 runs**, soit 6 tables Q | 3 politiques (Q ε fixe, Q ε décroissant, aléatoire) × 3 graines d'entraînement × 100 épisodes sur `reset = 2` = **900 épisodes** | Comparaison demandée par l'énoncé entre agents et stratégies d'exploration |
 | **2. Robustesse** | **Aucun** : les 6 tables Q de l'expérience 1 sont figées | Les 3 politiques (dont la baseline) réévaluées sur la variante `reset = 1` avec le même protocole : **900 épisodes** | Mesurer l'effet de la variante sur une politique déjà apprise (`H16`) ; c'est la ligne « Variante » du tableau principal |
-| **3. Complémentaire (hors consigne)** | Ré-entraînement sur la variante `reset = 1` : ε décroissant uniquement, 3 graines × 1 500 épisodes, dans une extension dédiée | 3 graines × 100 épisodes sur `reset = 1` = **300 épisodes** | Extension exploratoire pour vérifier que la variante reste apprenable ; ne remplace pas l'expérience de robustesse |
+| **3. Complémentaire — extension (hors consigne)** | Ré-entraînement sur la variante `reset = 1` : ε décroissant uniquement, 3 graines × 1 500 épisodes, dans un répertoire dédié `experiments/runs/extension_variante/` | 3 graines × 100 épisodes sur `reset = 1` = **300 épisodes** | Extension exécutée pour vérifier que la variante reste apprenable ; résultats : `100 %` de réussite, retour `+10,45`, `9,55` pas réussis ; ne remplace pas l'expérience de robustesse |
+| **4. Sensibilité (complémentaire)** | Compteur initial `0`, `1`, `2` : `initial = 0` réutilise les 6 tables Q de l'expérience 1 ; `initial = 1` et `2` ré-entraînent 2 modes × 3 graines × 1 500 épisodes sur la référence | 3 politiques × 2 scénarios × 3 graines × 100 épisodes pour chaque valeur de `initial` | Vérifier que le choix `initial = 0` ne conditionne ni la solubilité ni les conclusions principales |
 
 **Point important.** Les « deux configurations » de l'énoncé (`H14`) désignent les deux stratégies d'exploration (ε fixe et ε décroissant), **pas** les deux variantes de convoyeur. Il n'y a donc que **6 runs d'entraînement Q-learning** dans le protocole requis, tous sur la configuration initiale (`reset = 2`). La variante ne fait l'objet que d'une **réévaluation** des politiques figées (`H16`).
 
@@ -122,3 +123,16 @@ Pour chaque question de recherche :
 5. mentionner l'incertitude et les limites.
 
 Ne pas confondre les résultats de l'expérience de robustesse (politique figée réévaluée sur la variante) avec ceux de l'expérience complémentaire (ré-entraînement sur la variante). Ne pas affirmer que la temporisation `1` est universellement meilleure que la temporisation `2` : son effet dépend de la géométrie et de la façon dont le transfert interagit avec le trajet.
+
+## 6.9 Résultats produits
+
+Le pipeline `experiments/run_experiments.py` exécute les expériences 1, 2 et 3 ainsi que l'analyse de sensibilité 4 (`OQ-18` et `OQ-05` résolus). Les résultats mesurés et leur interprétation figurent dans `rapport.md` §7–§8 ; les artefacts sont :
+
+- `experiments/runs/*_q.npy` et `*_episodes.csv` : 6 tables Q et 1 500 lignes par run ;
+- `experiments/runs/extension_variante/` : 3 tables Q et 3 CSV d'épisodes du ré-entraînement sur la variante ;
+- `results/tables/evaluation_metrics.csv`, `evaluation_episodes.csv` (1 800 épisodes), `evaluation_summary.csv`, `synthese_evaluation.md` ;
+- `results/tables/extension_variante_metrics.csv`, `extension_variante_summary.csv`, `extension_variante.md` ;
+- `results/tables/sensibilite_compteur_initial.csv`, `sensibilite_compteur_initial_bfs.csv`, `sensibilite_compteur_initial.md` ;
+- `results/tables/analyse_variante.md` et `trajectoire_echec_variante.md` ;
+- `results/logs/journal_transitions.csv` (1 676 transitions), `journal_validation.json`, `config_grille.json`, `run_metadata.json` ;
+- `results/figures/courbe_apprentissage.png` et `comparaison_evaluation.png`.

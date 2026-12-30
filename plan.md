@@ -2,8 +2,8 @@
 
 **Projet :** conveyor-rl-optimization
 **Objet :** ordonnancer la vérification de l'énoncé, la conception, l'implémentation, l'expérimentation et la restitution.
-**Statut :** spécification alignée sur le classeur `subject.xlsx` ; implémentation, expériences, rapport et soutenance restant à faire.
-**Date :** 2026-12-22
+**Statut :** spécification alignée sur le classeur `subject.xlsx` ; environnement, agent, expériences reproductibles, rapport, notebook et démonstration livrés (portes A à D franches) ; relecture finale et rendu restant à faire.
+**Date :** 2026-12-30
 
 ---
 
@@ -39,9 +39,9 @@
 | **M1 — Spec gelée** | P1 | Docs 02–04 + config + ADR à jour |
 | **M2 — Environnement approuvé** | P2 | Tests de configuration et de transition passés (Porte A) |
 | **M3 — Agent approuvé** | P3 | Mises à jour Q vérifiées à la main (Porte B) |
-| **M4 — Expériences approuvées** | P4 | Runs complets, logs, courbe, métriques (Porte C) |
-| **M5 — Rapport approuvé** | P5 | Rapport + démonstration rejouée (Porte D) |
-| **M6 — Rendu** | P6 | Dépôt vérifié et livré |
+| **M4 — Expériences approuvées** | P4 | Runs complets, logs, courbe, métriques (Porte C) — **fait** |
+| **M5 — Rapport approuvé** | P5 | Rapport + démonstration rejouée (Porte D) — **fait** |
+| **M6 — Rendu** | P6 | Dépôt vérifié et livré — en cours |
 | **M7 — Laboratoire (optionnel, après M6)** | P7 | Les quatre blocs du laboratoire fonctionnels et testés (`docs/09` §9.8) |
 
 ---
@@ -90,8 +90,10 @@ Trois chaînes bloquent tout le reste :
 | Courbe d'apprentissage | `results/figures/courbe_apprentissage.png` | P4 |
 | Tableaux comparatifs | `results/tables/` | P4 |
 | Tests | `tests/` | P2–P4 |
-| Rapport court | `docs/08-report-and-defense.md` + livrable final | P5 |
+| Rapport court | `rapport.md` + fiche de soutenance `docs/08-report-and-defense.md` | P5 |
+| Démonstration rejouable | `scripts/demo.py` | P5 |
 | Documentation de conception | `docs/`, `adr/` | P0–P1 |
+| Analyses complémentaires (extension, sensibilité) | `experiments/runs/extension_variante/`, `results/tables/extension_variante*`, `results/tables/sensibilite_compteur_initial*` | P4 |
 | Registre des décisions et justification des choix | `docs/10-justification-des-choix.md` | P0–P1 |
 | Conception du laboratoire RL | `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007` | P7 (documenté, non implémenté) |
 | Laboratoire RL (backend + frontend) | dossier `lab/` à créer (FastAPI + React) | P7 future, après rendu |
@@ -118,13 +120,13 @@ Trois chaînes bloquent tout le reste :
 
 Le projet est terminé lorsque :
 
-- [ ] Tous les `OQ` sont résolus ou explicitement acceptés comme limites.
-- [ ] La spécification ne contient plus de « à déterminer ».
-- [ ] Les portes A, B, C et D sont franchies.
-- [ ] Le notebook s'exécute de bout en bout avec la commande documentée.
-- [ ] Le CSV passe les contrôles de plage, complétude, unicité et rejeu.
-- [ ] Les résultats présentés proviennent d'une réexécution complète.
-- [ ] Le rapport et la démonstration sont prêts.
-- [ ] Le dépôt est propre et poussé sur `origin/main`.
+- [x] Tous les `OQ` sont résolus ou explicitement documentés comme choix de conception (`OQ-05/09/17/18` tranchés ; extension et sensibilité exécutées).
+- [x] La spécification ne contient plus de « à déterminer ».
+- [x] Les portes A, B, C et D sont franchies.
+- [x] Le notebook s'exécute de bout en bout avec la commande documentée.
+- [x] Le CSV passe les contrôles de plage, complétude, unicité et rejeu.
+- [x] Les résultats présentés proviennent d'une réexécution complète.
+- [x] Le rapport et la démonstration sont prêts.
+- [ ] Le dépôt est propre et poussé sur `origin/main` (en attente de validation/commit).
 
 > **Laboratoire RL.** La phase P7 (`docs/09-laboratoire-rl.md`) est une extension future : elle ne fait pas partie de la Definition of Done du rendu actuel et ne doit pas retarder P4–P6.

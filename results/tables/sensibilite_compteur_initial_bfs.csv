@@ -1,0 +1,7 @@
+initial,scenario,reset_value,distance_s0,distance_s1,reachable_union
+0,reference,2,6,7,27
+0,variante,1,12,7,22
+1,reference,2,6,7,28
+1,variante,1,12,7,24
+2,reference,2,6,7,32
+2,variante,1,12,7,28

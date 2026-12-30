@@ -5,7 +5,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Gymnasium](https://img.shields.io/badge/Environnement-Gymnasium-green)
 ![Q-learning](https://img.shields.io/badge/Algorithme-Q--learning-orange)
-![Statut](https://img.shields.io/badge/Statut-sp%C3%A9cification-blue)
+![Statut](https://img.shields.io/badge/Statut-Portes%20A%20%C3%A0%20D%20franches-green)
 
 Un robot évolue dans un **gridworld 5×5**. Pour atteindre le dépôt, il doit exploiter une règle de **transfert différé** entre deux cases `A` et `B`, gouvernée par un compteur de temporisation. Le projet compare un agent **Q-learning tabulaire** — exploration fixe ou décroissante — à une **baseline aléatoire**, sur la grille de référence et sur une variante du paramètre de temporisation.
 
@@ -47,7 +47,7 @@ Chaque décision est distinguée selon qu'elle est **imposée par l'énoncé** o
 
 - le **Q-learning tabulaire** est imposé par l'énoncé (`H14`) et techniquement adapté : 264 valeurs Q utiles au plus (66 états × 4 actions ; table directe `75 × 4 = 300` entrées dont 36 pour les murs), état markovien discret, transitions déterministes, aucun besoin d'approximation de fonction, politique gloutonne directement apprise (hors politique) et chaque valeur vérifiable à la main (`H22`). Les alternatives (SARSA, Monte Carlo, programmation dynamique, DQN, gradient de politique, bandit) sont analysées dans [`adr/ADR-001`](adr/ADR-001-tabular-q-learning.md) ;
 - les autres choix structurants — encodage d'état, table Q directe, quatre actions sans masquage, récompenses additives, carte validée par BFS, protocole d'évaluation apparié, flux aléatoires séparés, journal CSV, architecture du futur laboratoire — sont justifiés dans le **[registre des décisions](docs/10-justification-des-choix.md)** (`D-01` à `D-29`), avec pour chacun les alternatives écartées et les conséquences ;
-- les points non tranchés par le classeur restent des choix signalés dans [`docs/open-questions.md`](docs/open-questions.md).
+- les points non tranchés par le classeur sont des choix de conception documentés et justifiés dans [`docs/open-questions.md`](docs/open-questions.md) et [`docs/10-justification-des-choix.md`](docs/10-justification-des-choix.md).
 
 ---
 
@@ -68,15 +68,24 @@ Chaque décision est distinguée selon qu'elle est **imposée par l'énoncé** o
 
 ---
 
-## Résultats attendus
+## Résultats mesurés
 
-Les résultats seront produits par l'implémentation et consignés dans le rapport. Le protocole distingue :
+Toutes les valeurs ci-dessous proviennent de l'exécution reproductible du pipeline (`experiments/run_experiments.py`, 30 décembre 2026), détaillée dans [`rapport.md`](rapport.md).
 
-1. **Expérience principale** : entraînement sur la grille de référence (`reset = 2`), comparaison des politiques apprises à la baseline aléatoire ;
-2. **Expérience de robustesse** : réévaluation des tables Q figées et de la baseline sur la variante (`reset = 1`), sans ré-entraînement ;
-3. **Extension optionnelle** : ré-entraînement sur la variante pour vérifier qu'elle reste apprenable, présenté séparément.
+| Scénario | Politique | Réussite | Retour moyen | Pas moyens (réussites) | Troncature |
+|---|---|---:|---:|---:|---:|
+| Référence (`reset = 2`) | Aléatoire | 0,140 | −102,70 | 29,22 | 0,860 |
+| Référence (`reset = 2`) | Q-learning ε fixe | **1,000** | **+13,51** | **6,49** | 0,000 |
+| Référence (`reset = 2`) | Q-learning ε décroissant | **1,000** | **+13,51** | **6,49** | 0,000 |
+| Variante (`reset = 1`) | Aléatoire | 0,093 | −107,61 | 33,46 | 0,907 |
+| Variante (`reset = 1`) | Q-learning ε fixe | **0,490** | −19,13 | **7,00** | 0,510 |
+| Variante (`reset = 1`) | Q-learning ε décroissant | **0,490** | −19,13 | **7,00** | 0,510 |
 
-Aucun chiffre n'est repris d'une exécution antérieure : les tableaux et courbes seront remplis à partir des runs reproductibles décrits dans `docs/06-experimental-protocol.md`.
+- **Expérience principale** : 6 runs d'entraînement sur la référence (`fixe`/`decroissant` × graines `11/22/33`), 1 800 épisodes d'évaluation (3 politiques × 2 scénarios × 3 graines × 100 épisodes). Les deux politiques apprises réussissent 100 % en référence contre 14 % pour la baseline.
+- **Robustesse sans ré-entraînement** : la même politique figée réussit 49 % en variante. `S1` reste résolu (49/49), mais `S0` échoue en boucle `B ↔ (4,1) → A → B` (0/51 par graine et par politique), alors que le détour BFS de 12 pas existe.
+- **Extension — ré-entraînement sur la variante** (`OQ-18` résolu, présentée séparément) : 3 runs `decroissant` ré-entraînés sur `reset = 1`, 300 épisodes d'évaluation. Résultat : **100 % de réussite**, retour moyen **+10,45**, **9,55** pas réussis, 0 troncature ; `S0` est résolu en 12 pas (détour appris) et `S1` en 7 pas.
+- **Sensibilité au compteur initial (`0`, `1`, `2`)** : distances BFS inchangées (`6/7` en référence, `12/7` en variante) et taux de réussite principaux identiques ; états atteignables `27/28/32` en référence et `22/24/28` en variante. Seule une graine `fixe` en variante avec `initial = 1` accumule des pas bloqués pendant l'échec (retour moyen `−27,29`).
+- **Artefacts** : `results/logs/journal_transitions.csv` (1 676 transitions, 60 épisodes, validé par rejeu), `results/figures/courbe_apprentissage.png`, `results/figures/comparaison_evaluation.png`, `results/tables/` (dont `extension_variante*` et `sensibilite_compteur_initial*`), `experiments/runs/` (6 tables Q + épisodes, et `extension_variante/`).
 
 ---
 
@@ -107,6 +116,7 @@ Les schémas du projet sont produits avec **Archify** ; les versions interactive
 ```text
 conveyor-rl-optimization/
 ├── README.md
+├── rapport.md                      ← rapport court (10 sections)
 ├── plan.md
 ├── tasks.md
 ├── pyproject.toml
@@ -131,15 +141,20 @@ conveyor-rl-optimization/
 │   ├── test_transition.py
 │   ├── test_environment.py
 │   ├── test_bfs.py
-│   └── test_agent.py
+│   ├── test_agent.py
+│   ├── test_evaluation.py
+│   └── test_visualization.py
+├── scripts/
+│   └── demo.py                     ← démonstration rejouable de soutenance
 ├── notebooks/
-│   └── projet_convoyeur_rl.ipynb   ← notebook exécutable du projet
+│   └── projet_convoyeur_rl.ipynb   ← notebook exécutable de bout en bout
 ├── experiments/
-│   └── runs/                       ← runs d'entraînement et artefacts intermédiaires
+│   ├── run_experiments.py          ← pipeline complet reproductible (principal, robustesse, extension, sensibilité)
+│   └── runs/                       ← 6 tables Q + épisodes d'entraînement (et extension_variante/)
 ├── results/
-│   ├── figures/                    ← courbes et trajectoires
-│   ├── tables/                     ← tableaux comparatifs
-│   └── logs/                       ← journaux CSV
+│   ├── figures/                    ← courbe d'apprentissage et comparaison
+│   ├── tables/                     ← tableaux comparatifs et analyses
+│   └── logs/                       ← journal CSV, validation, configuration
 ├── docs/
 │   ├── cahier-des-charges.md       ← document de référence pour l'enseignant
 │   ├── 01-project-charter.md
@@ -159,7 +174,7 @@ conveyor-rl-optimization/
 └── adr/                            ← décisions d'architecture (ADR-001 à ADR-007, 006–007 proposés)
 ```
 
-Le dépôt contient le **squelette** de l'implémentation : configuration, paquet `src/conveyor_rl/`, tests, notebook et dossiers de résultats. Les modules et les tests sont à compléter en P2–P4 ; aucun résultat expérimental n'est encore produit.
+Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-learning tabulaire, entraînement, évaluation, extension de ré-entraînement, sensibilité au compteur initial, journal CSV, figures et démonstration), ses **192 tests** passants et les résultats reproductibles des portes A à D (`rapport.md`). La commande d'exécution complète est documentée dans `rapport.md` et ci-dessous.
 
 ---
 
@@ -181,6 +196,7 @@ Le dépôt contient le **squelette** de l'implémentation : configuration, paque
 | [`docs/diagrammes/README.md`](docs/diagrammes/README.md) | Diagrammes Archify : inventaire, sources et régénération |
 | [`docs/open-questions.md`](docs/open-questions.md) | Questions ouvertes et registre de vérification |
 | [`docs/traceability-matrix.md`](docs/traceability-matrix.md) | Traçabilité exigence → conception → vérification |
+| [`rapport.md`](rapport.md) | Rapport court : problème, MDP, méthode, protocole, résultats mesurés, discussion et limites |
 | [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-005 acceptées (ADR-001 : justification complète du Q-learning tabulaire) ; ADR-006 et ADR-007 proposées pour le laboratoire futur |
 | [`plan.md`](plan.md) | Plan de projet P0–P6 et jalons M0–M6 |
 | [`tasks.md`](tasks.md) | Liste de tâches priorisées avec statut |
@@ -191,11 +207,29 @@ Le dépôt contient le **squelette** de l'implémentation : configuration, paque
 
 - **Expérience principale — entraînement sur la configuration initiale (`reset = 2`)** : 2 configurations d'exploration (ε fixe `0,20` ; ε décroissant linéaire `1,00 → 0,05`) × 3 graines (`11`, `22`, `33`) × 1 500 épisodes, soit **6 runs d'entraînement** ; `α = 0,10`, `γ = 0,95`, table Q `(75 × 4)` initialisée à zéro. L'évaluation compare les deux politiques gloutonnes et la baseline aléatoire sur 100 épisodes par politique et par graine, graines `101–200`, départs identiques.
 - **Expérience de robustesse — réévaluation sur la variante (`reset = 1`)** : seul le paramètre de reset change (`2 → 1`). Les **mêmes tables Q figées** et la baseline sont réévaluées avec le même protocole (100 épisodes, graines `101–200`, mêmes départs), **sans ré-entraînement**.
-- **Expérience complémentaire (hors protocole requis)** : ré-entraînement éventuel sur la variante pour vérifier qu'elle reste apprenable. Il ne modifie pas la comparaison principale.
+- **Expérience complémentaire — extension (hors protocole requis)** : ré-entraînement exécuté sur la variante (`reset = 1`, ε décroissant, 3 graines) pour vérifier qu'elle reste apprenable ; il ne modifie pas la comparaison principale et reste présenté séparément.
+- **Analyse de sensibilité (complémentaire)** : compteur initial `0`, `1` et `2`, avec distances BFS, ré-entraînement sur la référence pour `1` et `2`, et évaluation appariée sur les deux scénarios.
 - **Mise à jour Q** : distinction explicite entre `terminated` (pas de bootstrap) et `truncated` (bootstrap sur l'état suivant).
 - **Baseline aléatoire** : choix uniforme parmi les 4 actions avec un flux d'actions séparé (`default_rng(10000 + graine_entraînement)`), mêmes départs et mêmes graines d'évaluation que les agents appris.
 - **Métriques** : taux de réussite, récompense cumulée moyenne, nombre moyen de pas parmi les réussites.
 - **Journal** : 9 colonnes (`run`, `episode`, `pas`, `etat`, `action`, `recompense`, `etat_suivant`, `termine`, `tronque`) ; contrôles de plage, complétude, unicité de `(run, episode, pas)`, continuité et rejeu de la règle.
+
+---
+
+## Exécution
+
+```bash
+# Tests (192 tests)
+uv run --no-project --with pytest --with numpy --with pandas --with matplotlib --with gymnasium pytest -q
+
+# Pipeline complet : 6 entraînements, 1 800 évaluations, extension, sensibilité, journal, tableaux et figures
+uv run --no-project --with numpy --with pandas --with matplotlib --with gymnasium python experiments/run_experiments.py
+
+# Démonstration rejouable de soutenance
+uv run --no-project --with numpy --with pandas --with matplotlib --with gymnasium python scripts/demo.py
+```
+
+Le notebook `notebooks/projet_convoyeur_rl.ipynb` s'exécute de bout en bout avec les mêmes dépendances et produit les résultats affichés dans le rapport.
 
 ---
 
@@ -205,14 +239,18 @@ Le dépôt contient le **squelette** de l'implémentation : configuration, paque
 - [x] Spécification de l'environnement, de l'agent et du protocole.
 - [x] Documentation de conception, ADR, plan et liste de tâches.
 - [x] Registre des décisions et justification des choix (`docs/10`).
-- [ ] Implémentation de l'environnement Gymnasium et de ses tests.
-- [ ] Implémentation du Q-learning, de la baseline et du harnais expérimental.
-- [ ] Exécution des 6 runs, évaluation principale et évaluation de robustesse.
-- [ ] Contrôles du journal de transitions.
+- [x] Configuration, encodage d'état et fonction de transition purs, avec tests unitaires.
+- [x] Environnement Gymnasium, BFS et tests de validation (Porte A franchie).
+- [x] Implémentation du Q-learning, de la baseline et du harnais expérimental (Porte B franchie).
+- [x] Exécution des 6 runs, évaluation principale et évaluation de robustesse (Porte C franchie).
+- [x] Contrôles du journal de transitions (1 676 transitions validées par rejeu).
+- [x] Rapport court, notebook exécutable, fiche de soutenance et démonstration rejouée (Porte D franchie).
 - [ ] Cahier des charges validé avec l'enseignant (identité, dates, pondérations à compléter).
-- [ ] Points ouverts vérifiés (`docs/open-questions.md`).
-- [ ] Rapport final et soutenance.
-- [ ] Laboratoire RL interactif (extension future documentée dans `docs/09-laboratoire-rl.md`, non implémentée).
+- [x] Points ouverts tranchés et documentés (`docs/open-questions.md` : `OQ-05`, `OQ-09`, `OQ-17`, `OQ-18`).
+- [x] Extension de ré-entraînement sur la variante exécutée et intégrée séparément au rapport.
+- [x] Sensibilité au compteur initial `0/1/2` mesurée et documentée.
+- [ ] Relecture finale, commit et poussée sur `origin/main` (P6).
+- [ ] Laboratoire RL interactif React + FastAPI (extension future documentée dans `docs/09-laboratoire-rl.md`, **non implémentée** — aucun dashboard dans ce rendu).
 
 ---
 
@@ -220,9 +258,11 @@ Le dépôt contient le **squelette** de l'implémentation : configuration, paque
 
 - Modèle volontairement simplifié : gridworld déterministe, pas un système de contrôle industriel.
 - Trois graines d'entraînement seulement : pas d'inférence statistique forte.
-- La condition d'échec à `−20` n'est pas définie par l'énoncé pour ce thème ; elle n'est jamais déclenchée et reste à confirmer avec l'enseignant.
-- Les coordonnées de la carte, le compteur initial `0`, le tirage uniforme des départs, l'interpolation linéaire d'ε et le départage aléatoire des ex æquo sont des **choix de conception**, pas des valeurs imposées par le classeur.
+- La condition d'échec à `−20` n'est pas définie par l'énoncé pour ce thème ; choix documenté : aucune condition inventée, la composante reste configurée mais n'est jamais déclenchée (`OQ-17`).
+- Les coordonnées de la carte, le compteur initial `0`, le tirage uniforme des départs, l'interpolation linéaire d'ε et le départage aléatoire des ex æquo sont des **choix de conception** documentés et justifiés (`docs/10`), pas des valeurs imposées par le classeur.
+- La sensibilité au compteur initial est limitée à cette carte, trois valeurs et trois graines ; elle ne prouve pas une invariance générale.
 - Les politiques apprises sont spécifiques à cette carte et à cet encodage.
+- Le dashboard React + FastAPI n'est pas implémenté : il reste une extension future P7 (`docs/09`, `ADR-006`, `ADR-007`).
 
 ---
 
