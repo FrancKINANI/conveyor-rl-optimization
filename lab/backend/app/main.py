@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from conveyor_rl.engine import (
     LabValidationResult,
@@ -47,6 +48,8 @@ def _format_field(loc: tuple[Any, ...]) -> str:
 
 def _validation_error_message(error_type: str, field: str) -> str:
     if error_type == "missing":
+        if not field:
+            return "Le corps de la requête est requis."
         return f"Le champ {field} est requis."
     if error_type == "extra_forbidden":
         return f"Le champ {field} n'est pas autorisé."
@@ -56,6 +59,8 @@ def _validation_error_message(error_type: str, field: str) -> str:
         return f"Un entier est attendu pour {field}."
     if error_type in ("list_type", "model_type", "dict_type"):
         return f"Structure invalide pour {field}."
+    if not field:
+        return "Requête invalide."
     return f"Valeur invalide pour {field}."
 
 
@@ -71,29 +76,46 @@ async def handle_request_validation(
     for error in exc.errors():
         field = _format_field(tuple(error.get("loc", ())))
         error_type = str(error.get("type", ""))
+        if error_type == "json_invalid":
+            issues.append(
+                {
+                    "code": "json_invalide",
+                    "champ": "",
+                    "message": "Le corps JSON est invalide.",
+                }
+            )
+            continue
         issues.append(
             {
                 "code": "requete_invalide",
                 "champ": field,
-                "message": _validation_error_message(error_type, field or "corps"),
+                "message": _validation_error_message(error_type, field),
             }
         )
     return JSONResponse(status_code=422, content=_error_payload(issues))
 
 
-@app.exception_handler(HTTPException)
+@app.exception_handler(StarletteHTTPException)
 async def handle_http_exception(
-    request: Request, exc: HTTPException
+    request: Request, exc: StarletteHTTPException
 ) -> JSONResponse:
     detail = exc.detail
     if isinstance(detail, dict):
         code = str(detail.get("code", "erreur_http"))
         champ = str(detail.get("champ", ""))
         message = str(detail.get("message", "Erreur HTTP."))
+    elif exc.status_code == 404:
+        code = "introuvable"
+        champ = ""
+        message = "Ressource introuvable."
+    elif exc.status_code == 405:
+        code = "methode_non_autorisee"
+        champ = ""
+        message = "Méthode non autorisée sur cette route."
     else:
         code = "erreur_http"
         champ = ""
-        message = str(detail)
+        message = "Erreur HTTP."
     return JSONResponse(
         status_code=exc.status_code,
         content=_error_payload(

@@ -34,10 +34,31 @@ def test_openapi_exposes_versioned_config_endpoints_and_schemas():
 
     validate_op = schema["paths"]["/api/v1/config/validate"]["post"]
     assert "422" in validate_op["responses"]
+    request_schema = validate_op["requestBody"]["content"]["application/json"][
+        "schema"
+    ]
+    assert request_schema["$ref"].endswith("/ConfigPayload")
     response_schema = validate_op["responses"]["200"]["content"]["application/json"][
         "schema"
     ]
     assert response_schema["$ref"].endswith("/ConfigValidationResponse")
+    error_schema = validate_op["responses"]["422"]["content"]["application/json"][
+        "schema"
+    ]
+    assert error_schema["$ref"].endswith("/ErrorResponse")
+
+    validation_schema = schema["components"]["schemas"]["ConfigValidationResponse"]
+    assert set(validation_schema["required"]) == {
+        "mode",
+        "valid",
+        "subject_compliant",
+        "errors",
+        "warnings",
+        "reference_distances",
+        "variant_distances",
+    }
+    issue_schema = schema["components"]["schemas"]["ValidationIssueOut"]
+    assert set(issue_schema["required"]) == {"code", "champ", "message"}
 
 
 def test_get_preset_returns_subject_configuration():
@@ -206,6 +227,23 @@ def test_invalid_payload_returns_structured_french_errors():
     assert body["valid"] is False
     assert "coordonnee_invalide" in {issue["code"] for issue in body["errors"]}
 
+    raw = _preset()
+    raw["grille"]["murs"][0] = [5, 0]
+    response = CLIENT.post("/api/v1/config/validate", json=raw)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["valid"] is False
+    assert body["reference_distances"] == []
+    assert "coordonnee_invalide" in {issue["code"] for issue in body["errors"]}
+
+    raw = _preset()
+    raw["grille"]["murs"] = "invalide"
+    response = CLIENT.post("/api/v1/config/validate", json=raw)
+    assert response.status_code == 422
+    issue = response.json()["errors"][0]
+    assert issue["champ"] == "grille.murs"
+    assert issue["message"] == "Structure invalide pour grille.murs."
+
 
 def test_invalid_json_returns_structured_error():
     response = CLIENT.post(
@@ -215,5 +253,42 @@ def test_invalid_json_returns_structured_error():
     )
     assert response.status_code == 422
     body = response.json()
-    assert body["errors"][0]["code"] == "requete_invalide"
-    assert body["errors"][0]["message"]
+    assert body["errors"][0] == {
+        "code": "json_invalide",
+        "champ": "",
+        "message": "Le corps JSON est invalide.",
+    }
+
+
+def test_missing_body_returns_french_structured_error():
+    response = CLIENT.post("/api/v1/config/validate", content="")
+    assert response.status_code == 422
+    issue = response.json()["errors"][0]
+    assert issue["code"] == "requete_invalide"
+    assert issue["message"] == "Le corps de la requête est requis."
+
+
+def test_unknown_route_and_method_return_structured_errors():
+    response = CLIENT.get("/api/v1/inconnu")
+    assert response.status_code == 404
+    assert response.json() == {
+        "errors": [
+            {
+                "code": "introuvable",
+                "champ": "",
+                "message": "Ressource introuvable.",
+            }
+        ]
+    }
+
+    response = CLIENT.post("/api/v1/config/preset")
+    assert response.status_code == 405
+    assert response.json() == {
+        "errors": [
+            {
+                "code": "methode_non_autorisee",
+                "champ": "",
+                "message": "Méthode non autorisée sur cette route.",
+            }
+        ]
+    }

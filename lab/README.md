@@ -25,3 +25,21 @@ calcule ni transition, ni récompense, ni BFS, ni terminaison/troncature, ni
   structurées `{code, champ, message}`.
 - **P7.3 à P7.5** : à venir (jobs et persistance, endpoints résultats,
   frontend React, recette Docker).
+
+## Lancer le backend (P7.2)
+
+```bash
+PYTHONPATH=src uv run --no-project --with fastapi --with uvicorn --with numpy \
+  --with gymnasium uvicorn app.main:app --app-dir lab/backend \
+  --host 127.0.0.1 --port 8000
+```
+
+Documentation interactive : `http://127.0.0.1:8000/docs` et OpenAPI
+`http://127.0.0.1:8000/openapi.json`.
+
+Tests du backend (avec les dépendances lab) :
+
+```bash
+uv run --no-project --with pytest --with numpy --with pandas \
+  --with matplotlib --with gymnasium --with fastapi --with httpx pytest -q
+```
