@@ -47,7 +47,7 @@ x4       A    .    B    .    .
 Chaque décision est distinguée selon qu'elle est **imposée par l'énoncé** ou qu'elle relève d'un **choix d'ingénieur**, puis justifiée face à ses alternatives :
 
 - le **Q-learning tabulaire** est imposé par l'énoncé (`H14`) et techniquement adapté : 264 valeurs Q utiles au plus (66 états × 4 actions ; table directe `75 × 4 = 300` entrées dont 36 pour les murs), état markovien discret, transitions déterministes, aucun besoin d'approximation de fonction, politique gloutonne directement apprise (hors politique) et chaque valeur vérifiable à la main (`H22`). Les alternatives (SARSA, Monte Carlo, programmation dynamique, DQN, gradient de politique, bandit) sont analysées dans [`adr/ADR-001`](adr/ADR-001-tabular-q-learning.md) ;
-- les autres choix structurants — encodage d'état, table Q directe, quatre actions sans masquage, récompenses additives, carte validée par BFS, protocole d'évaluation apparié, flux aléatoires séparés, journal CSV, architecture du futur laboratoire — sont justifiés dans le **[registre des décisions](docs/10-justification-des-choix.md)** (`D-01` à `D-29`), avec pour chacun les alternatives écartées et les conséquences ;
+- les autres choix structurants — encodage d'état, table Q directe, quatre actions sans masquage, récompenses additives, carte validée par BFS, protocole d'évaluation apparié, flux aléatoires séparés, journal CSV, architecture et mise en œuvre du laboratoire — sont justifiés dans le **[registre des décisions](docs/10-justification-des-choix.md)** (`D-01` à `D-31`), avec pour chacun les alternatives écartées et les conséquences ;
 - les points non tranchés par le classeur sont des choix de conception documentés et justifiés dans [`docs/open-questions.md`](docs/open-questions.md) et [`docs/10-justification-des-choix.md`](docs/10-justification-des-choix.md).
 
 ---
@@ -156,6 +156,9 @@ conveyor-rl-optimization/
 │   ├── figures/                    ← courbe d'apprentissage et comparaison
 │   ├── tables/                     ← tableaux comparatifs et analyses
 │   └── logs/                       ← journal CSV, validation, configuration
+├── lab/
+│   ├── README.md                   ← laboratoire RL P7 (backend FastAPI, stockage)
+│   └── backend/app/                ← P7.1–P7.3 : schémas, routes, jobs, SQLite + artéfacts
 ├── docs/
 │   ├── cahier-des-charges.md       ← document de référence pour l'enseignant
 │   ├── 01-project-charter.md
@@ -175,7 +178,7 @@ conveyor-rl-optimization/
 └── adr/                            ← décisions d'architecture (ADR-001 à ADR-007, 006–007 acceptés pour P7)
 ```
 
-Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-learning tabulaire, entraînement, évaluation, extension de ré-entraînement, sensibilité au compteur initial, journal CSV, figures et démonstration), ses **192 tests** passants et les résultats reproductibles des portes A à D (`rapport.md`). **La validation technique (portes A à D) est acquise et le rendu final P6 est clôturé le 30 décembre 2026** ; les champs administratifs non communiqués sont explicités dans `docs/cahier-des-charges.md`. La commande d'exécution complète est documentée dans `rapport.md` et ci-dessous.
+Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-learning tabulaire, entraînement, évaluation, extension de ré-entraînement, sensibilité au compteur initial, journal CSV, figures et démonstration), ses **192 tests** passants et les résultats reproductibles des portes A à D (`rapport.md`). Le laboratoire P7 (P7.1–P7.3 livrés : moteur partagé, API FastAPI, jobs annulables, persistance SQLite + artéfacts, endpoints résultats) ajoute ses propres tests (`289` tests passants avec les dépendances lab, dont les 255 passants/2 skips de la suite principale sans FastAPI). **La validation technique (portes A à D) est acquise et le rendu final P6 est clôturé le 30 décembre 2026** ; les champs administratifs non communiqués sont explicités dans `docs/cahier-des-charges.md`. La commande d'exécution complète est documentée dans `rapport.md` et ci-dessous.
 
 ---
 
@@ -192,13 +195,13 @@ Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-lear
 | [`docs/06-experimental-protocol.md`](docs/06-experimental-protocol.md) | Graines, évaluation, métriques, analyses |
 | [`docs/07-validation-plan.md`](docs/07-validation-plan.md) | Tests, portes d'acceptation |
 | [`docs/08-report-and-defense.md`](docs/08-report-and-defense.md) | Rapport et soutenance |
-| [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI, frontend sans règles métier), exigences et découpage P7.1–P7.5 — cadrage `OQ-19` à `OQ-23` tranché, P7.1 moteur/validation et P7.2 backend de configuration implémentés, jobs/frontend à venir |
-| [`docs/10-justification-des-choix.md`](docs/10-justification-des-choix.md) | Registre des décisions `D-01` à `D-29` : décision, alternatives écartées, justification, conséquences |
+| [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI, frontend sans règles métier), exigences et découpage P7.1–P7.5 — cadrage `OQ-19` à `OQ-23` tranché, P7.1 moteur/validation, P7.2 backend de configuration et P7.3 jobs/persistance/résultats implémentés, frontend et recette à venir |
+| [`docs/10-justification-des-choix.md`](docs/10-justification-des-choix.md) | Registre des décisions `D-01` à `D-31` : décision, alternatives écartées, justification, conséquences |
 | [`docs/diagrammes/README.md`](docs/diagrammes/README.md) | Diagrammes Archify : inventaire, sources et régénération |
 | [`docs/open-questions.md`](docs/open-questions.md) | Questions ouvertes et registre de vérification |
 | [`docs/traceability-matrix.md`](docs/traceability-matrix.md) | Traçabilité exigence → conception → vérification |
 | [`rapport.md`](rapport.md) | Rapport court : problème, MDP, méthode, protocole, résultats mesurés, discussion et limites |
-| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-007 acceptées pour leur périmètre (ADR-001 : justification complète du Q-learning tabulaire ; ADR-006 et ADR-007 : laboratoire P7, P7.1 moteur/validation et P7.2 backend de configuration implémentés, jobs/frontend à venir) |
+| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-007 acceptées pour leur périmètre (ADR-001 : justification complète du Q-learning tabulaire ; ADR-006 et ADR-007 : laboratoire P7, P7.1 moteur/validation, P7.2 backend de configuration et P7.3 jobs/persistance/résultats implémentés, frontend et recette Docker à venir) |
 | [`plan.md`](plan.md) | Plan de projet P0–P6 et jalons M0–M6 |
 | [`tasks.md`](tasks.md) | Liste de tâches priorisées avec statut |
 
@@ -270,7 +273,7 @@ Le notebook `notebooks/projet_convoyeur_rl.ipynb` s'exécute de bout en bout ave
 - Les coordonnées de la carte, le compteur initial `0`, le tirage uniforme des départs, l'interpolation linéaire d'ε et le départage aléatoire des ex æquo sont des **choix de conception** documentés et justifiés (`docs/10`), pas des valeurs imposées par le classeur.
 - La sensibilité au compteur initial est limitée à cette carte, trois valeurs et trois graines ; elle ne prouve pas une invariance générale.
 - Les politiques apprises sont spécifiques à cette carte et à cet encodage.
-- Le dashboard React + FastAPI n'est pas encore implémenté : le cadrage P7 est tranché (`OQ-19` à `OQ-23` : grille fixe 5×5, frontend consommant exclusivement l'API, SQLite + fichiers, polling, Docker local, modes strict/libre), P7.1 (moteur partagé `conveyor_rl.engine` + validation `conveyor_rl.lab_config`) et P7.2 (backend FastAPI `lab/backend/app`, routes `config/preset` et `config/validate`) sont livrés ; P7.3 à P7.5 restent à développer (`docs/09`, `ADR-006`, `ADR-007`).
+- Le dashboard React + FastAPI n'est pas encore implémenté : le cadrage P7 est tranché (`OQ-19` à `OQ-23` : grille fixe 5×5, frontend consommant exclusivement l'API, SQLite + fichiers, polling, Docker local, modes strict/libre), P7.1 (moteur partagé `conveyor_rl.engine` + validation `conveyor_rl.lab_config`), P7.2 (backend FastAPI `lab/backend/app`, routes `config/preset` et `config/validate`) et P7.3 (jobs annulables, persistance SQLite + artéfacts, endpoints `runs`/`metrics`/`policy`/`trajectory`/`export`) sont livrés ; P7.4 (frontend React) et P7.5 (recette Docker) restent à développer (`docs/09`, `ADR-006`, `ADR-007`).
 
 ---
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from numbers import Integral
 from pathlib import Path
@@ -71,6 +72,11 @@ class TrainingResult:
     q_table: np.ndarray
     episodes: tuple[EpisodeMetric, ...]
     transitions: tuple[TransitionRecord, ...]
+    visited_states: tuple[int, ...] = ()
+
+
+class TrainingCancelled(Exception):
+    """Raised when a cooperative cancellation is requested during training."""
 
 
 def _require_seed(seed: int) -> int:
@@ -86,8 +92,16 @@ def train_q(
     mode: str,
     seed: int,
     config: Config | None = None,
+    *,
+    on_episode: Callable[[int, int], None] | None = None,
+    cancel_check: Callable[[], bool] | None = None,
 ) -> TrainingResult:
-    """Train one Q-table using the configured initial reset value."""
+    """Train one Q-table using the configured initial reset value.
+
+    Optional ``on_episode(done, total)`` and ``cancel_check()`` callbacks allow
+    a caller (the lab backend) to report progress and request cancellation
+    without changing the training dynamics when they are omitted.
+    """
     cfg = load_config() if config is None else config
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}, got {mode!r}.")
@@ -105,9 +119,13 @@ def train_q(
 
     episodes: list[EpisodeMetric] = []
     transitions: list[TransitionRecord] = []
+    visited: set[int] = set()
 
     for episode in range(n_episodes):
+        if cancel_check is not None and cancel_check():
+            raise TrainingCancelled("training cancelled")
         state, _ = env.reset(seed=seed) if episode == 0 else env.reset()
+        visited.add(state)
         epsilon = epsilon_at(episode, mode, cfg)
         total_reward = 0.0
         length = 0
@@ -117,6 +135,7 @@ def train_q(
         while True:
             action = epsilon_greedy_action(q_table[state], epsilon, action_rng)
             next_state, reward, terminated, truncated, _ = env.step(action)
+            visited.add(next_state)
             update_q(
                 q_table,
                 state,
@@ -160,6 +179,8 @@ def train_q(
                 truncated=truncated,
             )
         )
+        if on_episode is not None:
+            on_episode(episode + 1, n_episodes)
 
     return TrainingResult(
         run_id=run_id,
@@ -168,6 +189,7 @@ def train_q(
         q_table=q_table,
         episodes=tuple(episodes),
         transitions=tuple(transitions),
+        visited_states=tuple(sorted(visited)),
     )
 
 

@@ -65,15 +65,20 @@ def epsilon_at(episode: int, mode: str, config: Config | None = None) -> float:
     raise ValueError(f"mode must be one of {MODES}, got {mode!r}.")
 
 
-def greedy_action(q_values: np.ndarray, rng: np.random.Generator) -> int:
-    """Choose uniformly among all maximising actions of one state."""
+def greedy_actions(q_values: np.ndarray) -> tuple[int, ...]:
+    """Return all maximising action indices of one state."""
     values = np.asarray(q_values, dtype=np.float64)
     if values.ndim != 1 or values.size == 0:
         raise ValueError("q_values must be a non-empty 1D array.")
     if not np.all(np.isfinite(values)):
         raise ValueError("q_values must be finite.")
     maximisers = np.flatnonzero(values == values.max())
-    return int(rng.choice(maximisers))
+    return tuple(int(index) for index in maximisers)
+
+
+def greedy_action(q_values: np.ndarray, rng: np.random.Generator) -> int:
+    """Choose uniformly among all maximising actions of one state."""
+    return int(rng.choice(greedy_actions(q_values)))
 
 
 def epsilon_greedy_action(

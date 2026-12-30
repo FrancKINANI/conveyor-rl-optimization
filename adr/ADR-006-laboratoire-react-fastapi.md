@@ -1,6 +1,6 @@
 # ADR-006 : Architecture cible du laboratoire RL — frontend React et backend FastAPI
 
-- **Statut :** Accepté pour P7 le 30 décembre 2026 — P7.1 (moteur partagé et validation) et P7.2 (backend FastAPI et contrats de configuration) implémentés ; jobs/persistance, frontend React et recette à venir ; cadrage `OQ-19` à `OQ-23` tranché
+- **Statut :** Accepté pour P7 le 30 décembre 2026 — P7.1 (moteur partagé et validation), P7.2 (backend FastAPI et contrats de configuration) et P7.3 (jobs, persistance et endpoints résultats) implémentés ; frontend React (P7.4) et recette (P7.5) à venir ; cadrage `OQ-19` à `OQ-23` tranché
 - **Date :** 2026-12-21 (acceptation : 2026-12-30)
 
 ## Contexte

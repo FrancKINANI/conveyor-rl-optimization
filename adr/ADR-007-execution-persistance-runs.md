@@ -1,6 +1,6 @@
 # ADR-007 : Exécuter et persister les runs du laboratoire côté backend
 
-- **Statut :** Accepté pour P7 le 30 décembre 2026 — non implémenté ; `OQ-20` et `OQ-22` tranchées
+- **Statut :** Accepté pour P7 le 30 décembre 2026 — implémenté en P7.3 (jobs annulables, SQLite `schema_version = 1` + artéfacts JSON/NPZ/CSV, reprise au redémarrage) ; volumes Docker et recette à venir en P7.5 ; `OQ-20` et `OQ-22` tranchées
 - **Date :** 2026-12-21 (acceptation : 2026-12-30)
 
 ## Contexte
@@ -18,6 +18,13 @@ Placer l'exécution et la persistance des runs **côté backend Python** :
 - Les métadonnées et l'index de l'historique sont stockés dans SQLite ; les artéfacts volumineux (table Q, politique, journal de transitions, trajectoires, résultats d'évaluation) sont stockés dans des fichiers JSON/NPZ/CSV dédiés au run (`OQ-20` tranchée). En déploiement Docker local, SQLite et artéfacts sont montés sur des volumes persistants afin de survivre au redémarrage des conteneurs.
 - Aucune exécution de code utilisateur : seuls des paramètres validés sont acceptés ; des bornes limitent le nombre de murs, le compteur maximal, les épisodes, les runs simultanés et la taille des artéfacts (grille fixe 5×5, `OQ-19` tranchée).
 - Les formats de fichiers et le schéma de base sont figés en phase L3 ; toute évolution devra préserver la lecture des runs existants ou prévoir une migration. Le déploiement est local uniquement et conteneurisé avec Docker (`OQ-22` tranchée) : ports publiés sur `127.0.0.1`, sans authentification ni multi-utilisateur.
+
+**Mise en œuvre P7.3 (`lab/backend/app/store.py`, `jobs.py`) :**
+
+- Répertoire de données `lab/data/` par défaut, surchargeable par `LAB_DATA_DIR` ; base `lab.sqlite3` (`meta.schema_version = 1`, table `runs`) et répertoire `runs/<id>/`.
+- Artéfacts par run : `config.json` (configuration + validation), `training.json`, `q_table.npy`, `episodes.csv`, `transitions.csv` (journal 9 colonnes compatible projet), `evaluation_episodes.csv`, `evaluation_metrics.csv`, `metrics.json`.
+- Exécution en `ThreadPoolExecutor` borné (`2` workers, `12` runs actifs max) ; progression mise à jour par callback `on_episode` ; annulation coopérative par `cancel_check` → `TrainingCancelled`, artéfacts partiels supprimés, statut `annulé`.
+- Au démarrage, les runs `en attente` ou `en cours` sont marqués `échoué` (message d'interruption) ; un run terminal reste consultable et exportable après réinstanciation de l'application.
 
 ## Conséquences
 

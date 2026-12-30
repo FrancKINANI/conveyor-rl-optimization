@@ -11,9 +11,11 @@ import pytest
 
 from conveyor_rl.agent import create_q_table
 from conveyor_rl.config import load_config
+from conveyor_rl.state import encode_state
 from conveyor_rl.evaluation import (
     EvaluationEpisode,
     evaluate_policy,
+    replay_episode,
     scenario_name,
     summarize,
 )
@@ -200,6 +202,79 @@ def test_summary_metrics_return_nan_successful_length_without_success():
     assert metrics["success_rate"] == 0.0
     assert math.isnan(metrics["mean_steps_success"])
     assert metrics["truncation_rate"] == 1.0
+
+
+def test_replay_episode_matches_evaluate_policy_for_every_seed():
+    q_table = create_q_table(CONFIG)
+    q_table[51, :] = [1.0, 2.0, 3.0, 4.0]
+    q_table[12, :] = [4.0, 3.0, 2.0, 1.0]
+    for policy in ("fixe", "decroissant", "aleatoire"):
+        learned = None if policy == "aleatoire" else q_table
+        episodes = evaluate_policy(
+            policy,
+            VARIANT,
+            11,
+            q_table=learned,
+            config=SHORT_EVALUATION,
+            record_transitions=True,
+        )
+        for expected in episodes:
+            replayed = replay_episode(
+                policy,
+                VARIANT,
+                11,
+                expected.evaluation_seed,
+                q_table=learned,
+                config=SHORT_EVALUATION,
+            )
+            assert replayed == expected
+
+
+def test_replay_episode_can_force_start_without_changing_prior_streams():
+    q_table = create_q_table(CONFIG)
+    forced = replay_episode(
+        "fixe",
+        REFERENCE,
+        11,
+        102,
+        q_table=q_table,
+        config=SHORT_EVALUATION,
+        start_index=1,
+    )
+    assert forced.start_index == 1
+    assert forced.evaluation_seed == 102
+    expected_first_state = encode_state(
+        *CONFIG.grid.starts[1],
+        CONFIG.counter.initial,
+        rows=CONFIG.grid.n,
+        cols=CONFIG.grid.n,
+        counter_max=CONFIG.counter.max_value,
+    )
+    assert forced.transitions
+    assert forced.transitions[0].state == expected_first_state
+    assert replay_episode(
+        "fixe",
+        REFERENCE,
+        11,
+        102,
+        q_table=q_table,
+        config=SHORT_EVALUATION,
+        start_index=1,
+    ) == forced
+
+
+def test_replay_episode_rejects_unknown_seed_and_start():
+    with pytest.raises(ValueError):
+        replay_episode("fixe", REFERENCE, 11, 999, q_table=create_q_table(CONFIG))
+    with pytest.raises(ValueError):
+        replay_episode(
+            "fixe",
+            REFERENCE,
+            11,
+            101,
+            q_table=create_q_table(CONFIG),
+            start_index=2,
+        )
 
 
 def test_evaluation_rejects_invalid_arguments():

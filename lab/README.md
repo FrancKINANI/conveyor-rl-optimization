@@ -23,10 +23,24 @@ calcule ni transition, ni récompense, ni BFS, ni terminaison/troncature, ni
 - **P7.2 (fait)** : backend FastAPI `lab/backend/app` — schémas Pydantic,
   OpenAPI `/api/v1`, routes `config/preset` et `config/validate`, erreurs
   structurées `{code, champ, message}`.
-- **P7.3 à P7.5** : à venir (jobs et persistance, endpoints résultats,
-  frontend React, recette Docker).
+- **P7.3 (fait)** : jobs asynchrones annulables (`jobs.py`, pool borné,
+  annulation coopérative), persistance SQLite + artéfacts par run
+  (`store.py`), endpoints `POST/GET /api/v1/runs`, détail, annulation,
+  métriques, politique, trajectoire rejouable et export JSON/CSV.
+- **P7.4 à P7.5** : à venir (frontend React, recette Docker).
 
-## Lancer le backend (P7.2)
+## Stockage des runs
+
+Par défaut, les métadonnées sont dans `lab/data/lab.sqlite3` et les
+artéfacts dans `lab/data/runs/<id>/` (`config.json`, `training.json`,
+`q_table.npy`, `episodes.csv`, `transitions.csv`,
+`evaluation_episodes.csv`, `evaluation_metrics.csv`, `metrics.json`).
+Le répertoire est surchargeable avec la variable d'environnement
+`LAB_DATA_DIR` (utile pour les tests ou un volume Docker). `lab/data/`
+est ignoré par Git. Au redémarrage, les runs laissés `en attente` ou
+`en cours` sont marqués `échoué`.
+
+## Lancer le backend (P7.3)
 
 ```bash
 PYTHONPATH=src uv run --no-project --with fastapi --with uvicorn --with numpy \
@@ -36,6 +50,12 @@ PYTHONPATH=src uv run --no-project --with fastapi --with uvicorn --with numpy \
 
 Documentation interactive : `http://127.0.0.1:8000/docs` et OpenAPI
 `http://127.0.0.1:8000/openapi.json`.
+
+Routes principales : `GET /api/v1/config/preset`,
+`POST /api/v1/config/validate`, `POST/GET /api/v1/runs`,
+`GET/DELETE /api/v1/runs/{id}`, `POST /api/v1/runs/{id}/cancel`,
+`GET /api/v1/runs/{id}/metrics|policy|trajectory|export`. La progression
+est interrogée par polling (`GET /api/v1/runs/{id}`).
 
 Tests du backend (avec les dépendances lab) :
 

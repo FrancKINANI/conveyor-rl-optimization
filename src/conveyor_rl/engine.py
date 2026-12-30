@@ -14,6 +14,7 @@ from .agent import (
     epsilon_at,
     epsilon_greedy_action,
     greedy_action,
+    greedy_actions,
     update_q,
 )
 from .config import (
@@ -32,6 +33,7 @@ from .evaluation import (
     EvaluationEpisode,
     EvaluationTransition,
     evaluate_policy,
+    replay_episode,
     scenario_name,
     summarize,
 )
@@ -56,6 +58,7 @@ from .state import (
 from .training import (
     JOURNAL_COLUMNS,
     EpisodeMetric,
+    TrainingCancelled,
     TrainingResult,
     TransitionRecord,
     train_q,
@@ -87,6 +90,7 @@ __all__ = [
     "POLICIES",
     "QLearningConfig",
     "RewardsConfig",
+    "TrainingCancelled",
     "TrainingResult",
     "TransitionRecord",
     "TransitionResult",
@@ -103,8 +107,10 @@ __all__ = [
     "evaluate_policy",
     "get_state_space_size",
     "greedy_action",
+    "greedy_actions",
     "lab_config_from_raw",
     "load_config",
+    "replay_episode",
     "scenario_name",
     "shortest_distance_to_depot",
     "subject_preset",
