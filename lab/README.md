@@ -35,7 +35,11 @@ calcule ni transition, ni récompense, ni BFS, ni terminaison/troncature, ni
   et polling, historique/courbes/métriques, politique gloutonne et rejeu pas à
   pas ; consommation exclusive de l'API `/api/v1`, garde-fou d'architecture et
   tests Vitest.
-- **P7.5** : à venir (recette Docker locale).
+- **P7.5 (fait)** : recette locale — `lab/backend/Dockerfile` (utilisateur non
+  root, `LAB_DATA_DIR=/app/lab/data`), `lab/frontend/Dockerfile` (build Vite +
+  nginx qui relaie `/api/` vers `backend:8000`), `lab/docker-compose.yml`
+  (ports `127.0.0.1:8000` et `127.0.0.1:8080`, volume persistant `lab-data`),
+  test de fumée E2E `lab/scripts/smoke_test.py`.
 
 ## Architecture du backend
 
@@ -100,3 +104,24 @@ npm run dev
 L'interface est servie sur `http://127.0.0.1:5173` et redirige `/api` vers le
 backend `127.0.0.1:8000`. Tests et build : `npm test` et `npm run build`
 (détails dans `lab/frontend/README.md`).
+
+## Lancer la stack Docker locale (P7.5)
+
+```bash
+docker compose -f lab/docker-compose.yml up -d --build --wait
+docker compose -f lab/docker-compose.yml ps
+```
+
+- Frontend : `http://127.0.0.1:8080` (nginx sert le build React et relaie `/api/` vers le backend).
+- Backend : `http://127.0.0.1:8000` (documentation `/docs`).
+- Les ports ne sont publiés que sur `127.0.0.1` ; aucune authentification (usage local mono-utilisateur).
+- SQLite et artéfacts vivent dans le volume nommé `lab-data` monté sur `/app/lab/data` : les runs survivent aux redémarrages et à `docker compose down` (sans `-v`).
+- Le build utilise `network: host` pour résoudre les paquets (`pip`/`npm`) dans les environnements où le DNS de BuildKit est restreint.
+
+Test de fumée E2E (parcours complet : page, préréglage, validation, run, polling, métriques, politique, trajectoire, exports, suppression) :
+
+```bash
+python3 lab/scripts/smoke_test.py --base-url http://127.0.0.1:8080
+```
+
+Arrêt : `docker compose -f lab/docker-compose.yml down` (ajouter `-v` pour effacer aussi les données).

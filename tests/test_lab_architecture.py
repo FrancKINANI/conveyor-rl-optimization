@@ -165,3 +165,37 @@ def test_frontend_consumes_api_only_and_does_not_reimplement_engine_rules():
         "PolicyView.tsx",
     ):
         assert (frontend_dir / "src" / "views" / view_file).is_file()
+
+
+def test_lab_docker_recipe_is_local_persistent_and_api_only():
+    compose = (LAB_DIR / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "127.0.0.1:8000:8000" in compose
+    assert "127.0.0.1:8080:80" in compose
+    assert "lab-data:/app/lab/data" in compose
+    assert "lab-data:" in compose
+
+    backend_dockerfile = (LAB_DIR / "backend" / "Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    assert "uvicorn" in backend_dockerfile and "app.main:app" in backend_dockerfile
+    assert "USER lab" in backend_dockerfile
+    assert "LAB_DATA_DIR=/app/lab/data" in backend_dockerfile
+
+    frontend_dir = LAB_DIR / "frontend"
+    frontend_dockerfile = (frontend_dir / "Dockerfile").read_text(encoding="utf-8")
+    assert "npm run build" in frontend_dockerfile
+    nginx = (frontend_dir / "nginx.conf").read_text(encoding="utf-8")
+    assert "proxy_pass http://backend:8000" in nginx
+    assert "location /api/" in nginx
+
+    smoke = (LAB_DIR / "scripts" / "smoke_test.py").read_text(encoding="utf-8")
+    for route in (
+        "/api/v1/config/preset",
+        "/api/v1/config/validate",
+        "/api/v1/runs",
+        "/metrics",
+        "/policy",
+        "/trajectory",
+        "/export",
+    ):
+        assert route in smoke

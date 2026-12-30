@@ -157,9 +157,11 @@ conveyor-rl-optimization/
 │   ├── tables/                     ← tableaux comparatifs et analyses
 │   └── logs/                       ← journal CSV, validation, configuration
 ├── lab/
-│   ├── README.md                   ← laboratoire RL P7 (backend FastAPI, frontend React, stockage)
-│   ├── backend/app/                ← P7.1–P7.3 : couches repository/exécution/jobs/résultats/service + adaptateur FastAPI
-│   └── frontend/                   ← P7.4 : React + TypeScript (Vite), client API unique `/api/v1`, quatre vues, tests Vitest
+│   ├── README.md                   ← laboratoire RL P7 (backend FastAPI, frontend React, stockage, Docker)
+│   ├── docker-compose.yml          ← P7.5 : stack locale (127.0.0.1:8000/8080, volume lab-data)
+│   ├── backend/                    ← P7.1–P7.3 : app/ (couches repository/exécution/jobs/résultats/service + FastAPI) + Dockerfile
+│   ├── frontend/                   ← P7.4 : React + TypeScript (Vite), client API unique `/api/v1`, quatre vues, tests Vitest, Dockerfile + nginx
+│   └── scripts/smoke_test.py       ← P7.5 : test de fumée E2E de la stack
 ├── docs/
 │   ├── cahier-des-charges.md       ← document de référence pour l'enseignant
 │   ├── 01-project-charter.md
@@ -179,7 +181,7 @@ conveyor-rl-optimization/
 └── adr/                            ← décisions d'architecture (ADR-001 à ADR-007, 006–007 acceptés pour P7)
 ```
 
-Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-learning tabulaire, entraînement, évaluation, extension de ré-entraînement, sensibilité au compteur initial, journal CSV, figures et démonstration), ses **192 tests** passants et les résultats reproductibles des portes A à D (`rapport.md`). Le laboratoire P7 (P7.1–P7.4 livrés : moteur partagé, API FastAPI, couches repository/exécution/jobs/résultats/service, persistance SQLite + artéfacts, endpoints résultats, frontend React consommant uniquement l'API) ajoute ses propres tests (`293` tests Python passants avec les dépendances lab, dont les 257 passants/2 skips de la suite principale sans FastAPI, plus `6` tests Vitest du frontend). **La validation technique (portes A à D) est acquise et le rendu final P6 est clôturé le 30 décembre 2026** ; les champs administratifs non communiqués sont explicités dans `docs/cahier-des-charges.md`. La commande d'exécution complète est documentée dans `rapport.md` et ci-dessous.
+Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-learning tabulaire, entraînement, évaluation, extension de ré-entraînement, sensibilité au compteur initial, journal CSV, figures et démonstration), ses **192 tests** passants et les résultats reproductibles des portes A à D (`rapport.md`). Le laboratoire P7 (P7.1–P7.5 livrés : moteur partagé, API FastAPI, couches repository/exécution/jobs/résultats/service, persistance SQLite + artéfacts, endpoints résultats, frontend React consommant uniquement l'API, stack Docker Compose locale et test de fumée E2E) ajoute ses propres tests (`294` tests Python passants avec les dépendances lab, dont les 258 passants/2 skips de la suite principale sans FastAPI, plus `6` tests Vitest du frontend). **La validation technique (portes A à D) est acquise et le rendu final P6 est clôturé le 30 décembre 2026** ; les champs administratifs non communiqués sont explicités dans `docs/cahier-des-charges.md`. La commande d'exécution complète est documentée dans `rapport.md` et ci-dessous.
 
 ---
 
@@ -196,13 +198,13 @@ Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-lear
 | [`docs/06-experimental-protocol.md`](docs/06-experimental-protocol.md) | Graines, évaluation, métriques, analyses |
 | [`docs/07-validation-plan.md`](docs/07-validation-plan.md) | Tests, portes d'acceptation |
 | [`docs/08-report-and-defense.md`](docs/08-report-and-defense.md) | Rapport et soutenance |
-| [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI, frontend sans règles métier), exigences et découpage P7.1–P7.5 — cadrage `OQ-19` à `OQ-23` tranché, P7.1 moteur/validation, P7.2 backend de configuration, P7.3 jobs/persistance/résultats et P7.4 frontend React implémentés, recette Docker à venir |
+| [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI, frontend sans règles métier), exigences et découpage P7.1–P7.5 — cadrage `OQ-19` à `OQ-23` tranché, P7.1 moteur/validation, P7.2 backend de configuration, P7.3 jobs/persistance/résultats, P7.4 frontend React et P7.5 recette Docker implémentés |
 | [`docs/10-justification-des-choix.md`](docs/10-justification-des-choix.md) | Registre des décisions `D-01` à `D-32` : décision, alternatives écartées, justification, conséquences |
 | [`docs/diagrammes/README.md`](docs/diagrammes/README.md) | Diagrammes Archify : inventaire, sources et régénération |
 | [`docs/open-questions.md`](docs/open-questions.md) | Questions ouvertes et registre de vérification |
 | [`docs/traceability-matrix.md`](docs/traceability-matrix.md) | Traçabilité exigence → conception → vérification |
 | [`rapport.md`](rapport.md) | Rapport court : problème, MDP, méthode, protocole, résultats mesurés, discussion et limites |
-| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-007 acceptées pour leur périmètre (ADR-001 : justification complète du Q-learning tabulaire ; ADR-006 et ADR-007 : laboratoire P7, P7.1 moteur/validation, P7.2 backend de configuration, P7.3 jobs/persistance/résultats et P7.4 frontend React implémentés, recette Docker à venir) |
+| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-007 acceptées pour leur périmètre (ADR-001 : justification complète du Q-learning tabulaire ; ADR-006 et ADR-007 : laboratoire P7, P7.1 moteur/validation, P7.2 backend de configuration, P7.3 jobs/persistance/résultats, P7.4 frontend React et P7.5 recette Docker implémentés) |
 | [`plan.md`](plan.md) | Plan de projet P0–P6 et jalons M0–M6 |
 | [`tasks.md`](tasks.md) | Liste de tâches priorisées avec statut |
 
@@ -274,7 +276,7 @@ Le notebook `notebooks/projet_convoyeur_rl.ipynb` s'exécute de bout en bout ave
 - Les coordonnées de la carte, le compteur initial `0`, le tirage uniforme des départs, l'interpolation linéaire d'ε et le départage aléatoire des ex æquo sont des **choix de conception** documentés et justifiés (`docs/10`), pas des valeurs imposées par le classeur.
 - La sensibilité au compteur initial est limitée à cette carte, trois valeurs et trois graines ; elle ne prouve pas une invariance générale.
 - Les politiques apprises sont spécifiques à cette carte et à cet encodage.
-- Le laboratoire P7 est en cours de finalisation : le cadrage est tranché (`OQ-19` à `OQ-23` : grille fixe 5×5, frontend consommant exclusivement l'API, SQLite + fichiers, polling, Docker local, modes strict/libre), P7.1 (moteur partagé `conveyor_rl.engine` + validation `conveyor_rl.lab_config`), P7.2 (backend FastAPI `lab/backend/app`, routes `config/preset` et `config/validate`), P7.3 (couches repository/exécution/jobs/résultats/service, jobs annulables, persistance SQLite + artéfacts, endpoints `runs`/`metrics`/`policy`/`trajectory`/`export`) et P7.4 (frontend React `lab/frontend`, quatre vues, tests Vitest) sont livrés ; P7.5 (recette Docker locale) reste à réaliser (`docs/09`, `ADR-006`, `ADR-007`).
+- Le laboratoire P7 est livré (P7.1 à P7.5) : cadrage tranché (`OQ-19` à `OQ-23`), moteur partagé `conveyor_rl.engine` + validation `conveyor_rl.lab_config`, backend FastAPI `lab/backend/app` (configuration, jobs annulables, persistance SQLite + artéfacts, endpoints `runs`/`metrics`/`policy`/`trajectory`/`export`), frontend React `lab/frontend` (quatre vues, tests Vitest) et stack Docker Compose locale (`lab/docker-compose.yml`, test de fumée E2E) ; il reste une extension post-rendu hors périmètre P0–P6 (`docs/09`, `ADR-006`, `ADR-007`).
 
 ---
 

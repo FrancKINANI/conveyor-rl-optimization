@@ -1,6 +1,6 @@
 # ADR-007 : Exécuter et persister les runs du laboratoire côté backend
 
-- **Statut :** Accepté pour P7 le 30 décembre 2026 — implémenté en P7.3 (jobs annulables, SQLite `schema_version = 1` + artéfacts JSON/NPZ/CSV, reprise au redémarrage) ; volumes Docker et recette à venir en P7.5 ; `OQ-20` et `OQ-22` tranchées
+- **Statut :** Accepté pour P7 le 30 décembre 2026 — implémenté en P7.3 (jobs annulables, SQLite `schema_version = 1` + artéfacts JSON/NPZ/CSV, reprise au redémarrage) ; volume Docker persistant et recette livrés en P7.5 (`lab/docker-compose.yml`, test de fumée E2E) ; `OQ-20` et `OQ-22` tranchées
 - **Date :** 2026-12-21 (acceptation : 2026-12-30)
 
 ## Contexte
