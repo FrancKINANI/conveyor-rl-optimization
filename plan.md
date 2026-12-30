@@ -95,8 +95,8 @@ Trois chaînes bloquent tout le reste :
 | Documentation de conception | `docs/`, `adr/` | P0–P1 |
 | Analyses complémentaires (extension, sensibilité) | `experiments/runs/extension_variante/`, `results/tables/extension_variante*`, `results/tables/sensibilite_compteur_initial*` | P4 |
 | Registre des décisions et justification des choix | `docs/10-justification-des-choix.md` | P0–P1 |
-| Conception du laboratoire RL | `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007` | P7 (cadré et accepté, `OQ-19` à `OQ-23` tranchées ; non implémenté) |
-| Laboratoire RL (backend + frontend) | dossier `lab/` à créer (FastAPI + React) | P7 future, après rendu |
+| Conception du laboratoire RL | `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007` | P7 (cadré et accepté, `OQ-19` à `OQ-23` tranchées ; P7.1 moteur partagé et validation implémenté) |
+| Laboratoire RL (backend + frontend) | moteur partagé `src/conveyor_rl/` ; dossier `lab/` (FastAPI + React à venir) | P7 en cours (P7.1 fait ; P7.2–P7.5 à faire) |
 | Plan et suivi | `plan.md`, `tasks.md` | Transverse |
 
 ---
@@ -129,4 +129,4 @@ Le projet est terminé lorsque :
 - [x] Le rapport et la démonstration sont prêts.
 - [x] Clôture P6 : vérification finale de propreté et de cohérence, cahier des charges finalisé (champs administratifs non communiqués explicités) et dépôt poussé sur `origin/main` le 30 décembre 2026.
 
-> **Laboratoire RL.** La phase P7 (`docs/09-laboratoire-rl.md`) est une extension future : elle ne fait pas partie de la Definition of Done du rendu actuel et ne doit pas retarder P4–P6.
+> **Laboratoire RL.** La phase P7 (`docs/09-laboratoire-rl.md`) est une extension post-rendu : elle ne fait pas partie de la Definition of Done du rendu P6 et ne retarde pas P4–P6. P7.1 (moteur partagé `conveyor_rl.engine` et validation `conveyor_rl.lab_config`) est livré ; P7.2 à P7.5 restent à réaliser dans l'ordre prévu.

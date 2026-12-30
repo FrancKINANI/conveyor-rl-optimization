@@ -1,0 +1,41 @@
+"""Garde-fous d'architecture P7 : le laboratoire ne copie pas le moteur."""
+
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+LAB_DIR = Path(__file__).resolve().parents[1] / "lab"
+
+FORBIDDEN_DEFINITIONS = {
+    "ConveyorGridEnv",
+    "bfs_distances",
+    "create_q_table",
+    "decode_state",
+    "encode_state",
+    "epsilon_at",
+    "epsilon_greedy_action",
+    "evaluate_policy",
+    "greedy_action",
+    "shortest_distance_to_depot",
+    "train_q",
+    "transition",
+    "update_q",
+    "validate_lab_config",
+}
+
+
+def test_lab_directory_exists_and_documents_shared_engine():
+    assert LAB_DIR.is_dir()
+    readme = (LAB_DIR / "README.md").read_text(encoding="utf-8")
+    assert "conveyor_rl.engine" in readme
+
+
+def test_lab_python_files_do_not_duplicate_engine_rules():
+    for path in LAB_DIR.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                assert node.name not in FORBIDDEN_DEFINITIONS, (
+                    f"{path} redéfinit {node.name} : utiliser conveyor_rl.engine."
+                )

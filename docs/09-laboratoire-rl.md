@@ -1,6 +1,6 @@
 # 9. Laboratoire RL interactif — conception cible (extension future)
 
-> **Statut : conception cadrée et acceptée pour P7, non implémentée.** Ce document décrit le laboratoire RL prévu **après le rendu du projet principal**. Il ne modifie ni le périmètre, ni les livrables, ni le projet principal. La pile technique (React, FastAPI, persistance) et les choix `OQ-19` à `OQ-23` sont tranchés (`adr/ADR-006` et `adr/ADR-007` acceptés pour P7) ; P6 est clôturé le 30 décembre 2026 et le développement P7.1 démarre.
+> **Statut : conception cadrée et acceptée pour P7 ; P7.1 implémenté le 30 décembre 2026, P7.2 à P7.5 à faire.** Ce document décrit le laboratoire RL prévu **après le rendu du projet principal**. Il ne modifie ni le périmètre, ni les livrables, ni le projet principal. La pile technique (React, FastAPI, persistance) et les choix `OQ-19` à `OQ-23` sont tranchés (`adr/ADR-006` et `adr/ADR-007` acceptés pour P7). P6 est clôturé le 30 décembre 2026 ; le moteur partagé est exposé par `conveyor_rl.engine` et la validation structurelle/conformité sujet (`strict`/`libre`) par `conveyor_rl.lab_config`.
 
 ## 9.1 Vision et positionnement
 
@@ -153,8 +153,8 @@ Le déploiement cible est **local uniquement, conteneurisé avec Docker** (`OQ-2
 ## 9.6 Sécurité, limites et garde-fous
 
 - Aucune exécution de code Python fourni par l'utilisateur ; seuls des paramètres numériques et des coordonnées sont acceptés.
-- Grille fixe `5×5` (`OQ-19` tranchée) ; bornes explicites sur le nombre de murs, le compteur maximal, le nombre d'épisodes, le nombre de runs simultanés et la taille des artéfacts.
-- Validation systématique côté backend, même si le frontend valide déjà pour l'ergonomie. Aucune règle métier n'est dupliquée côté client.
+- Grille fixe `5×5` (`OQ-19` tranchée) ; bornes explicites sur le nombre de murs, le compteur maximal, le nombre d'épisodes, le nombre de runs simultanés et la taille des artéfacts. Bornes appliquées par `conveyor_rl.lab_config` (P7.1, `D-30`) : `0–21` murs uniques, `1–4` départs (le mode strict en impose exactement `2`), `compteur.max` dans `1–10`, `initial` et resets dans `0..compteur.max`, récompenses entières dans `[-1000, 1000]`, `episode.max_pas` dans `1–1000`, actions cardinales fixes `["nord", "sud", "est", "ouest"]`.
+- Validation systématique côté backend, même si le frontend valide déjà pour l'ergonomie. Aucune règle métier n'est dupliquée côté client. La validation structurelle (types, bornes, unicité, chevauchements) est toujours bloquante ; la conformité au sujet (`3` murs, `2` départs, récompenses additives imposées, compteur `2`, reset `2/1`, limite `50`, distances BFS `6–16` en référence et en variante) est bloquante en mode `strict` et produit des avertissements BFS en mode `libre`. En mode `libre`, `subject_compliant` vaut toujours `false` et le run est marqué « hors sujet ».
 - Déploiement **local uniquement et conteneurisé avec Docker** (`OQ-22` tranchée) : ports publiés sur `127.0.0.1`, sans authentification ; toute exposition réseau ou multi-utilisateur est hors périmètre P7 et nécessiterait une décision d'architecture supplémentaire.
 
 ## 9.7 Découpage prévisionnel (phase P7, après rendu)
@@ -164,7 +164,7 @@ Ordre d'exécution : **P6 (clôture du projet principal) → P7.1 → P7.2 → P
 | Phase P7 | Étape | Contenu | Critère de sortie |
 |---|---|---|---|
 | P7.0 | L0 — Cadrage | Valider ce document, `ADR-006`, `ADR-007` et les questions `OQ-19` à `OQ-23` — **fait le 30 décembre 2026** | Périmètre, pile et décisions validés |
-| P7.1 | L1 — Moteur partagé | Extraire/encapsuler le moteur RL Python et ses tests (T1–T9 + tests unitaires) ; séparer validation structurelle et conformité sujet | Moteur importable, non-régression sur les 192 tests et les vecteurs de référence |
+| P7.1 | L1 — Moteur partagé | Extraire/encapsuler le moteur RL Python et ses tests (T1–T9 + tests unitaires) ; séparer validation structurelle et conformité sujet — **fait le 30 décembre 2026** : `conveyor_rl.engine`, `conveyor_rl.lab_config`, tests `test_lab_config`/`test_lab_architecture` | Moteur importable, non-régression sur les 192 tests et les vecteurs de référence (251 tests passants au total) |
 | P7.2 | L2 — Contrats API et backend | Schémas Pydantic, OpenAPI, routes de configuration/validation et erreurs structurées avec messages utilisateur en français | Contrats OpenAPI testés ; frontend peut consommer l'API sans règle locale |
 | P7.3 | L3 — Jobs asynchrones, persistance et résultats | Jobs annulables, statuts, SQLite + artéfacts JSON/NPZ/CSV, volumes Docker, endpoints métriques/politique/trajectoire/export | Run relançable, historique durable après redémarrage, résultats conformes au moteur |
 | P7.4 | L4–L6 — Frontend React | Éditeur de configuration, lanceur/progression par polling, historique/courbes, politique et rejeu pas à pas | Toutes les vues consomment uniquement l'API ; aucune règle du convoyeur ni Q-learning côté client |
