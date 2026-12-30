@@ -96,7 +96,7 @@ Trois chaînes bloquent tout le reste :
 | Analyses complémentaires (extension, sensibilité) | `experiments/runs/extension_variante/`, `results/tables/extension_variante*`, `results/tables/sensibilite_compteur_initial*` | P4 |
 | Registre des décisions et justification des choix | `docs/10-justification-des-choix.md` | P0–P1 |
 | Conception du laboratoire RL | `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007` | P7 (cadré et accepté, `OQ-19` à `OQ-23` tranchées ; P7.1–P7.3 implémentés) |
-| Laboratoire RL (backend + frontend) | moteur partagé `src/conveyor_rl/` ; backend `lab/backend/app/` (schémas, routes, jobs, stockage SQLite + artéfacts, endpoints résultats) ; frontend React à venir | P7 en cours (P7.1–P7.3 faits ; P7.4–P7.5 à faire) |
+| Laboratoire RL (backend + frontend) | moteur partagé `src/conveyor_rl/` ; backend `lab/backend/app/` (couches repository SQLite + artéfacts, exécution, jobs, résultats, service, adaptateur FastAPI mince) ; frontend React à venir | P7 en cours (P7.1–P7.3 faits ; P7.4–P7.5 à faire) |
 | Plan et suivi | `plan.md`, `tasks.md` | Transverse |
 
 ---

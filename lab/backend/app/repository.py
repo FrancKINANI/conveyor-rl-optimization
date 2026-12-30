@@ -1,14 +1,22 @@
-"""Persistance SQLite des métadonnées et artéfacts JSON/NPZ/CSV par run."""
+"""Repository de persistance : index SQLite et artéfacts JSON/NPZ/CSV par run."""
 
 from __future__ import annotations
 
+import csv
+import io
 import json
+import os
 import shutil
 import sqlite3
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+import numpy as np
+
+from conveyor_rl.engine import write_transition_journal
+from app.errors import ArtifactCorruptedError, ArtifactMissingError
 
 SCHEMA_VERSION = 1
 ACTIVE_STATUSES = ("en attente", "en cours")
@@ -24,8 +32,26 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-class RunStore:
-    """Stockage durable : index SQLite et répertoire d'artéfacts par run."""
+def _json_default(value: Any) -> Any:
+    if isinstance(value, np.floating):
+        return float(value)
+    if isinstance(value, np.integer):
+        return int(value)
+    raise TypeError(f"Valeur non sérialisable : {type(value).__name__}")
+
+
+def _atomic_write_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    try:
+        temporary.write_text(content, encoding="utf-8")
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+class RunRepository:
+    """Stockage durable : métadonnées SQLite et artéfacts par run."""
 
     def __init__(self, data_dir: str | Path) -> None:
         self.data_dir = Path(data_dir)
@@ -106,6 +132,9 @@ class RunStore:
         if "/" in filename or "\\" in filename or filename in ("", ".", ".."):
             raise ValueError("Nom d'artéfact invalide.")
         return self.run_dir(run_id) / filename
+
+    def artifact_exists(self, run_id: str, filename: str) -> bool:
+        return self.artifact_path(run_id, filename).is_file()
 
     def _decode_row(self, row: sqlite3.Row) -> dict[str, Any]:
         item = dict(row)
@@ -276,13 +305,20 @@ class RunStore:
     def recover_interrupted_runs(self, message: str) -> int:
         now = utc_now()
         with self._lock, self._connect() as connection:
-            cursor = connection.execute(
-                "UPDATE runs SET status = 'échoué', updated_at = ?, "
-                "error_message = ? "
-                "WHERE status IN ('en attente', 'en cours')",
-                (now, message),
-            )
-        return int(cursor.rowcount)
+            rows = connection.execute(
+                "SELECT id FROM runs WHERE status IN ('en attente', 'en cours')"
+            ).fetchall()
+            interrupted = [str(row["id"]) for row in rows]
+            if interrupted:
+                connection.execute(
+                    "UPDATE runs SET status = 'échoué', updated_at = ?, "
+                    "error_message = ? "
+                    "WHERE status IN ('en attente', 'en cours')",
+                    (now, message),
+                )
+        for run_id in interrupted:
+            self.discard_artifacts(run_id)
+        return len(interrupted)
 
     def delete_run(self, run_id: str) -> bool:
         with self._lock, self._connect() as connection:
@@ -294,5 +330,93 @@ class RunStore:
             if row["status"] in ACTIVE_STATUSES:
                 raise ValueError("Un run actif ne peut pas être supprimé.")
             connection.execute("DELETE FROM runs WHERE id = ?", (run_id,))
-        shutil.rmtree(self.run_dir(run_id), ignore_errors=True)
+        self.discard_artifacts(run_id)
         return True
+
+    def discard_artifacts(self, run_id: str) -> None:
+        shutil.rmtree(self.run_dir(run_id), ignore_errors=True)
+
+    # --- Artéfacts -------------------------------------------------------
+
+    def write_text_artifact(self, run_id: str, filename: str, content: str) -> None:
+        _atomic_write_text(self.artifact_path(run_id, filename), content)
+
+    def write_json_artifact(
+        self, run_id: str, filename: str, payload: Any
+    ) -> None:
+        content = (
+            json.dumps(
+                payload,
+                indent=2,
+                ensure_ascii=False,
+                default=_json_default,
+            )
+            + "\n"
+        )
+        self.write_text_artifact(run_id, filename, content)
+
+    def read_text_artifact(self, run_id: str, filename: str) -> str:
+        path = self.artifact_path(run_id, filename)
+        if not path.is_file():
+            raise ArtifactMissingError(filename, run_id)
+        try:
+            return path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise ArtifactCorruptedError(filename, str(exc)) from exc
+
+    def read_json_artifact(self, run_id: str, filename: str) -> Any:
+        content = self.read_text_artifact(run_id, filename)
+        try:
+            return json.loads(content)
+        except json.JSONDecodeError as exc:
+            raise ArtifactCorruptedError(filename, str(exc)) from exc
+
+    def write_csv_artifact(
+        self,
+        run_id: str,
+        filename: str,
+        columns: tuple[str, ...],
+        rows: list[dict[str, Any]],
+    ) -> None:
+        buffer = io.StringIO()
+        writer = csv.writer(buffer, lineterminator="\n")
+        writer.writerow(columns)
+        for row in rows:
+            writer.writerow(
+                ["" if row[column] is None else row[column] for column in columns]
+            )
+        self.write_text_artifact(run_id, filename, buffer.getvalue())
+
+    def write_q_table(self, run_id: str, q_table: np.ndarray) -> None:
+        path = self.artifact_path(run_id, "q_table.npy")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + ".tmp.npy")
+        try:
+            np.save(temporary, q_table)
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def load_q_table(self, run_id: str) -> np.ndarray:
+        path = self.artifact_path(run_id, "q_table.npy")
+        if not path.is_file():
+            raise ArtifactMissingError("q_table.npy", run_id)
+        try:
+            q_table = np.load(path, allow_pickle=False)
+        except Exception as exc:  # noqa: BLE001 - fichier illisible ou corrompu
+            raise ArtifactCorruptedError("q_table.npy", str(exc)) from exc
+        if not isinstance(q_table, np.ndarray):
+            raise ArtifactCorruptedError(
+                "q_table.npy", "le fichier ne contient pas un tableau NumPy."
+            )
+        return q_table
+
+    def write_journal_artifact(self, run_id: str, transitions: Any) -> None:
+        path = self.artifact_path(run_id, "transitions.csv")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + ".tmp")
+        try:
+            write_transition_journal(temporary, transitions)
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)

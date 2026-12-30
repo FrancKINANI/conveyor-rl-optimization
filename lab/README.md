@@ -25,9 +25,28 @@ calcule ni transition, ni récompense, ni BFS, ni terminaison/troncature, ni
   structurées `{code, champ, message}`.
 - **P7.3 (fait)** : jobs asynchrones annulables (`jobs.py`, pool borné,
   annulation coopérative), persistance SQLite + artéfacts par run
-  (`store.py`), endpoints `POST/GET /api/v1/runs`, détail, annulation,
-  métriques, politique, trajectoire rejouable et export JSON/CSV.
+  (`repository.py`), service d'exécution (`execution.py`), services de
+  résultats (`results.py`) et d'orchestration (`service.py`), routes
+  FastAPI minces (`main.py`), erreurs métier (`errors.py`), endpoints
+  `POST/GET /api/v1/runs`, détail, annulation, métriques, politique,
+  trajectoire rejouable et export JSON/CSV.
 - **P7.4 à P7.5** : à venir (frontend React, recette Docker).
+
+## Architecture du backend
+
+Le cycle de vie des jobs et les règles métier sont séparés du transport
+HTTP ; seul `main.py` importe FastAPI/Starlette (vérifié par
+`tests/test_lab_architecture.py`).
+
+| Module | Responsabilité |
+|---|---|
+| `errors.py` | Exceptions métier (`LabError` et sous-classes) traduites en HTTP structuré par `main.py` |
+| `repository.py` | `RunRepository` : index SQLite, artéfacts atomiques JSON/NPZ/CSV, reprise/nettoyage |
+| `execution.py` | `RunExecutionService` : entraînement, évaluation et écriture des artéfacts via le moteur et le repository, sans threads ni HTTP |
+| `jobs.py` | `JobManager` : file `ThreadPoolExecutor` bornée, transitions de statut, progression, annulation coopérative |
+| `results.py` | `RunResultService` : métriques, politique, trajectoire, export, contrôle d'intégrité |
+| `service.py` | `RunService` : validation, création multi-runs, annulation, suppression, lecture |
+| `main.py` | Adaptateur FastAPI : validation Pydantic, routage, sérialisation, handlers d'erreurs |
 
 ## Stockage des runs
 
@@ -38,7 +57,8 @@ artéfacts dans `lab/data/runs/<id>/` (`config.json`, `training.json`,
 Le répertoire est surchargeable avec la variable d'environnement
 `LAB_DATA_DIR` (utile pour les tests ou un volume Docker). `lab/data/`
 est ignoré par Git. Au redémarrage, les runs laissés `en attente` ou
-`en cours` sont marqués `échoué`.
+`en cours` sont marqués `échoué` et leurs artéfacts partiels supprimés
+(`RunRepository.recover_interrupted_runs`).
 
 ## Lancer le backend (P7.3)
 

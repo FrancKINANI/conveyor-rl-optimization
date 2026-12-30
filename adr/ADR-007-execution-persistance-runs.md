@@ -19,12 +19,13 @@ Placer l'exécution et la persistance des runs **côté backend Python** :
 - Aucune exécution de code utilisateur : seuls des paramètres validés sont acceptés ; des bornes limitent le nombre de murs, le compteur maximal, les épisodes, les runs simultanés et la taille des artéfacts (grille fixe 5×5, `OQ-19` tranchée).
 - Les formats de fichiers et le schéma de base sont figés en phase L3 ; toute évolution devra préserver la lecture des runs existants ou prévoir une migration. Le déploiement est local uniquement et conteneurisé avec Docker (`OQ-22` tranchée) : ports publiés sur `127.0.0.1`, sans authentification ni multi-utilisateur.
 
-**Mise en œuvre P7.3 (`lab/backend/app/store.py`, `jobs.py`) :**
+**Mise en œuvre P7.3 (`lab/backend/app/{repository,execution,jobs,results,service,errors,main}.py`, `D-32`) :**
 
+- Séparation des couches : `RunRepository` (`repository.py`) possède SQLite et les artéfacts ; `RunExecutionService` (`execution.py`) exécute entraînement/évaluation et persiste via le repository ; `JobManager` (`jobs.py`) gère file, statuts, progression et annulation ; `RunResultService` (`results.py`) sert métriques, politique, trajectoire, export et contrôle d'intégrité ; `RunService` (`service.py`) orchestre validation, création, annulation et suppression ; `main.py` reste un adaptateur FastAPI mince. Seul `main.py` importe FastAPI/Starlette (garde-fou dans `tests/test_lab_architecture.py`).
 - Répertoire de données `lab/data/` par défaut, surchargeable par `LAB_DATA_DIR` ; base `lab.sqlite3` (`meta.schema_version = 1`, table `runs`) et répertoire `runs/<id>/`.
-- Artéfacts par run : `config.json` (configuration + validation), `training.json`, `q_table.npy`, `episodes.csv`, `transitions.csv` (journal 9 colonnes compatible projet), `evaluation_episodes.csv`, `evaluation_metrics.csv`, `metrics.json`.
+- Artéfacts par run : `config.json` (configuration + validation), `training.json`, `q_table.npy`, `episodes.csv`, `transitions.csv` (journal 9 colonnes compatible projet), `evaluation_episodes.csv`, `evaluation_metrics.csv`, `metrics.json`, écrits de façon atomique.
 - Exécution en `ThreadPoolExecutor` borné (`2` workers, `12` runs actifs max) ; progression mise à jour par callback `on_episode` ; annulation coopérative par `cancel_check` → `TrainingCancelled`, artéfacts partiels supprimés, statut `annulé`.
-- Au démarrage, les runs `en attente` ou `en cours` sont marqués `échoué` (message d'interruption) ; un run terminal reste consultable et exportable après réinstanciation de l'application.
+- Au démarrage, `RunRepository.recover_interrupted_runs` marque `échoué` les runs `en attente` ou `en cours` (message d'interruption) et supprime leurs artéfacts partiels ; un run terminal reste consultable et exportable après réinstanciation de l'application.
 
 ## Conséquences
 

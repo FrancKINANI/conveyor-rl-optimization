@@ -15,9 +15,10 @@ pytest.importorskip("httpx")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.jobs import INTERRUPT_MESSAGE, RunManager  # noqa: E402
+from app.jobs import INTERRUPT_MESSAGE, JobManager  # noqa: E402
 from app.main import create_app  # noqa: E402
-from app.store import RunStore  # noqa: E402
+from app.repository import RunRepository  # noqa: E402
+from app.results import REQUIRED_ARTIFACTS, RunResultService  # noqa: E402
 from conveyor_rl.engine import (  # noqa: E402
     JOURNAL_COLUMNS,
     encode_state,
@@ -40,14 +41,14 @@ def _make_client(
     max_workers: int = 2,
     max_active_runs: int = 12,
 ):
-    store = RunStore(tmp_path)
-    manager = RunManager(
-        store,
+    repository = RunRepository(tmp_path)
+    manager = JobManager(
+        repository,
         max_workers=max_workers,
         max_active_runs=max_active_runs,
     )
-    application = create_app(store, manager)
-    return TestClient(application), store, manager
+    application = create_app(repository, manager)
+    return TestClient(application), repository, manager
 
 
 def _training(**overrides) -> dict:
@@ -769,12 +770,12 @@ def test_cancel_running_run_blocks_delete_and_leaves_no_artifacts(tmp_path):
 def test_failed_run_status_and_error_are_exposed(tmp_path, monkeypatch):
     client, store, manager = _make_client(tmp_path)
     try:
-        import app.jobs as jobs_module
+        import app.execution as execution_module
 
         def boom(*args, **kwargs):
             raise RuntimeError("panne simulée")
 
-        monkeypatch.setattr(jobs_module, "train_q", boom)
+        monkeypatch.setattr(execution_module, "train_q", boom)
         created = client.post(
             "/api/v1/runs",
             json=_run_request(episodes=2, graines_evaluation=[101]),
@@ -877,12 +878,141 @@ def test_history_and_artifacts_survive_application_restart(tmp_path):
             config_snapshot=snapshot["config_snapshot"],
             training_snapshot=snapshot["training_snapshot"],
         )
-        recovered_manager = RunManager(restarted_store)
+        interrupted_dir = restarted_store.run_dir(interrupted_id)
+        interrupted_dir.mkdir(parents=True)
+        (interrupted_dir / "metrics.json").write_text("{}", encoding="utf-8")
+        recovered_manager = JobManager(restarted_store)
         try:
             interrupted = restarted_store.get_run(interrupted_id)
             assert interrupted["status"] == "échoué"
             assert interrupted["error_message"] == INTERRUPT_MESSAGE
+            assert not interrupted_dir.exists()
         finally:
             recovered_manager.shutdown()
     finally:
         restarted_manager.shutdown()
+
+
+def test_completed_run_artifacts_integrity_and_corruption_are_detected(tmp_path):
+    client, repository, manager = _make_client(tmp_path)
+    try:
+        created = client.post(
+            "/api/v1/runs",
+            json=_run_request(
+                episodes=3,
+                graines_evaluation=[101, 102],
+            ),
+        )
+        run_id = created.json()["runs"][0]["id"]
+        assert _wait_terminal(client, run_id)["status"] == "terminé"
+
+        results = RunResultService(repository)
+        report = results.verify_integrity(run_id)
+        assert report == {
+            "run_id": run_id,
+            "artifacts": list(REQUIRED_ARTIFACTS),
+            "q_table_shape": [75, 4],
+        }
+        run_dir = repository.run_dir(run_id)
+        for filename in REQUIRED_ARTIFACTS:
+            assert (run_dir / filename).is_file(), filename
+
+        row = repository.get_run(run_id)
+        assert repository.read_json_artifact(run_id, "config.json") == (
+            row["config_snapshot"]
+        )
+        training_artifact = repository.read_json_artifact(
+            run_id, "training.json"
+        )
+        assert training_artifact["run_id"] == run_id
+        assert training_artifact["exploration_mode"] == "fixe"
+        assert training_artifact["seed"] == 11
+        assert training_artifact["engine_version"] == "0.1.0"
+        assert training_artifact["parametres"] == row["training_snapshot"]
+        q_table = repository.load_q_table(run_id)
+        assert q_table.shape == (75, 4)
+        assert q_table.dtype == np.float64
+        metrics = client.get(f"/api/v1/runs/{run_id}/metrics").json()
+        assert repository.read_json_artifact(run_id, "metrics.json") == metrics
+
+        metrics_path = repository.artifact_path(run_id, "metrics.json")
+        metrics_content = metrics_path.read_text(encoding="utf-8")
+        metrics_path.unlink()
+        missing = client.get(f"/api/v1/runs/{run_id}/metrics")
+        assert missing.status_code == 500
+        assert missing.json()["errors"][0]["code"] == "artefact_manquant"
+        metrics_path.write_text(metrics_content, encoding="utf-8")
+
+        metrics_path.write_text("{", encoding="utf-8")
+        corrupted_metrics = client.get(f"/api/v1/runs/{run_id}/metrics")
+        assert corrupted_metrics.status_code == 500
+        assert corrupted_metrics.json()["errors"][0]["code"] == (
+            "artefact_corrompu"
+        )
+        metrics_path.write_text(metrics_content, encoding="utf-8")
+
+        q_path = repository.artifact_path(run_id, "q_table.npy")
+        q_backup = q_path.read_bytes()
+        np.save(q_path, np.zeros((2, 4), dtype=np.float64))
+        corrupted_q = client.get(f"/api/v1/runs/{run_id}/policy")
+        assert corrupted_q.status_code == 500
+        assert corrupted_q.json()["errors"][0]["code"] == "artefact_corrompu"
+        q_path.write_bytes(q_backup)
+        assert client.get(f"/api/v1/runs/{run_id}/policy").status_code == 200
+        assert results.verify_integrity(run_id)["q_table_shape"] == [75, 4]
+
+        with pytest.raises(ValueError):
+            repository.artifact_path(run_id, "../lab.sqlite3")
+        with pytest.raises(ValueError):
+            repository.artifact_path("../hors-run", "metrics.json")
+    finally:
+        manager.shutdown()
+
+
+def test_identical_request_is_reproducible_across_runs(tmp_path):
+    client, _repository, manager = _make_client(tmp_path)
+    try:
+        payload = _run_request(
+            episodes=4,
+            modes_exploration=["fixe"],
+            graines_entrainement=[11],
+            graines_evaluation=[101, 102],
+        )
+        run_ids: list[str] = []
+        for _ in range(2):
+            created = client.post("/api/v1/runs", json=payload)
+            assert created.status_code == 201
+            run_id = created.json()["runs"][0]["id"]
+            assert _wait_terminal(client, run_id)["status"] == "terminé"
+            run_ids.append(run_id)
+        first, second = run_ids
+
+        first_metrics = client.get(f"/api/v1/runs/{first}/metrics").json()
+        second_metrics = client.get(f"/api/v1/runs/{second}/metrics").json()
+        assert first_metrics["training"] == second_metrics["training"]
+        assert first_metrics["evaluation"] == second_metrics["evaluation"]
+        assert first_metrics["visited_states"] == (
+            second_metrics["visited_states"]
+        )
+
+        first_export = client.get(f"/api/v1/runs/{first}/export").json()
+        second_export = client.get(f"/api/v1/runs/{second}/export").json()
+        assert np.array_equal(
+            np.array(first_export["q_table"]),
+            np.array(second_export["q_table"]),
+        )
+        assert first_export["config"] == second_export["config"]
+        assert first_export["validation"] == second_export["validation"]
+        assert first_export["training"] == second_export["training"]
+
+        first_trajectory = client.get(
+            f"/api/v1/runs/{first}/trajectory?evaluation_seed=101"
+        ).json()
+        second_trajectory = client.get(
+            f"/api/v1/runs/{second}/trajectory?evaluation_seed=101"
+        ).json()
+        for body in (first_trajectory, second_trajectory):
+            body.pop("run_id")
+        assert first_trajectory == second_trajectory
+    finally:
+        manager.shutdown()

@@ -158,7 +158,7 @@ conveyor-rl-optimization/
 │   └── logs/                       ← journal CSV, validation, configuration
 ├── lab/
 │   ├── README.md                   ← laboratoire RL P7 (backend FastAPI, stockage)
-│   └── backend/app/                ← P7.1–P7.3 : schémas, routes, jobs, SQLite + artéfacts
+│   └── backend/app/                ← P7.1–P7.3 : couches repository/exécution/jobs/résultats/service + adaptateur FastAPI
 ├── docs/
 │   ├── cahier-des-charges.md       ← document de référence pour l'enseignant
 │   ├── 01-project-charter.md
@@ -178,7 +178,7 @@ conveyor-rl-optimization/
 └── adr/                            ← décisions d'architecture (ADR-001 à ADR-007, 006–007 acceptés pour P7)
 ```
 
-Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-learning tabulaire, entraînement, évaluation, extension de ré-entraînement, sensibilité au compteur initial, journal CSV, figures et démonstration), ses **192 tests** passants et les résultats reproductibles des portes A à D (`rapport.md`). Le laboratoire P7 (P7.1–P7.3 livrés : moteur partagé, API FastAPI, jobs annulables, persistance SQLite + artéfacts, endpoints résultats) ajoute ses propres tests (`289` tests passants avec les dépendances lab, dont les 255 passants/2 skips de la suite principale sans FastAPI). **La validation technique (portes A à D) est acquise et le rendu final P6 est clôturé le 30 décembre 2026** ; les champs administratifs non communiqués sont explicités dans `docs/cahier-des-charges.md`. La commande d'exécution complète est documentée dans `rapport.md` et ci-dessous.
+Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-learning tabulaire, entraînement, évaluation, extension de ré-entraînement, sensibilité au compteur initial, journal CSV, figures et démonstration), ses **192 tests** passants et les résultats reproductibles des portes A à D (`rapport.md`). Le laboratoire P7 (P7.1–P7.3 livrés : moteur partagé, API FastAPI, jobs annulables, persistance SQLite + artéfacts, endpoints résultats) ajoute ses propres tests (`292` tests passants avec les dépendances lab, dont les 256 passants/2 skips de la suite principale sans FastAPI). **La validation technique (portes A à D) est acquise et le rendu final P6 est clôturé le 30 décembre 2026** ; les champs administratifs non communiqués sont explicités dans `docs/cahier-des-charges.md`. La commande d'exécution complète est documentée dans `rapport.md` et ci-dessous.
 
 ---
 
