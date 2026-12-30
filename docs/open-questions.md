@@ -23,17 +23,19 @@ Ce registre empêche des hypothèses de devenir silencieusement des exigences. C
 | OQ-17 | Condition d'échec déclenchant la composante `−20` | **Résolu — choix de conception** | `H9` : « −20 supplémentaires si la règle du sujet provoque un échec » ; aucune règle d'échec n'est décrite pour ce sujet (`B2`, `C2`, `D2`, `E2`, `F2`) ; liberté laissée par l'enseignant | Décision : ne pas inventer de condition d'échec. `config.recompenses.echec = -20` reste présent mais n'est jamais déclenché ; la troncature à 50 pas reste une fin externe sans `−20` (`transition`, `docs/04` §4.6, `docs/10` `D-10` ; test de non-application `tests/test_transition.py`) |
 | OQ-18 | Faut-il conserver l'expérience complémentaire de ré-entraînement sur la variante ? | **Résolu — exécutée séparément** | `H16` demande de réévaluer les politiques figées sur la variante ; l'extension est un complément distinct | Exécutée dans `experiments/run_experiments.py` : ε décroissant × 3 graines × 1 500 épisodes sur `reset = 1`, évaluation 100 épisodes par graine sur la variante. Résultats : réussite `1,000`, retour `+10,45`, `9,55` pas réussis, `S0` 153/153 en 12 pas, `S1` 147/147 en 7 pas (`results/tables/extension_variante*`, `experiments/runs/extension_variante/`). Présentée séparément de la robustesse (`rapport.md` §7.4) |
 
-## Questions ouvertes — laboratoire RL interactif (extension future)
+## Décisions — laboratoire RL interactif (extension future P7, non implémentée)
 
-Ces points concernent le laboratoire décrit dans `docs/09-laboratoire-rl.md` (`adr/ADR-006`, `adr/ADR-007`) et ne bloquent pas le rendu du projet principal.
+Ces points concernent le laboratoire décrit dans `docs/09-laboratoire-rl.md` (`adr/ADR-006`, `adr/ADR-007`). Ils ont été tranchés le 30 décembre 2026 pour préparer P7 ; P6 étant clôturé le même jour, l'implémentation P7.1 peut démarrer.
+
+**Invariant d'architecture :** le frontend ne réimplémente jamais les règles du convoyeur (transition, récompenses, terminaison, BFS) ni le Q-learning ; il interroge exclusivement le moteur Python via l'API FastAPI.
 
 | ID | Question | Statut | Source | Preuve / décision |
 |---|---|---|---|---|
-| OQ-19 | Grille fixe 5×5 ou dimensions configurables dans le laboratoire ? | **À trancher avant P7** | `docs/09-laboratoire-rl.md` §9.2.1 | Proposition : dimensions configurables avec bornes serveur ; préréglage « sujet » 5×5 conservé |
-| OQ-20 | Solution de persistance des runs (SQLite + artéfacts JSON/NPZ proposée) | **À trancher avant P7** | `adr/ADR-007` | Proposition : métadonnées SQLite, artéfacts par run ; schéma à figer en L0/L3 |
-| OQ-21 | Progression temps réel : polling ou SSE ? | **À trancher avant P7** | `docs/09-laboratoire-rl.md` §9.4 ; `adr/ADR-006` | Polling simple par défaut ; SSE si nécessaire |
-| OQ-22 | Déploiement local uniquement ou accès multi-utilisateur ? | **À trancher avant P7** | `docs/09-laboratoire-rl.md` §9.6 | Proposition : local uniquement par défaut ; toute exposition réseau nécessite une décision supplémentaire |
-| OQ-23 | Mode « sujet strict » (contraintes 6–16 pas, récompenses imposées) vs mode libre | **À trancher avant P7** | `docs/09-laboratoire-rl.md` §9.9 | Proposition : préréglage sujet par défaut + mode libre explicitement signalé |
+| OQ-19 | Grille fixe 5×5 ou dimensions configurables dans le laboratoire ? | **Résolu — choix de conception** | `docs/09-laboratoire-rl.md` §9.2.1 ; `adr/ADR-006` | Dimensions **fixes 5×5** dans le laboratoire ; seuls les murs, cases spéciales, départs, compteur, reset, récompenses et limite d'épisode sont éditables ; validation syntaxique et BFS obligatoires avant tout run (`D-29`) |
+| OQ-20 | Solution de persistance des runs (SQLite + artéfacts JSON/NPZ) | **Résolu — choix de conception** | `adr/ADR-007` | SQLite pour métadonnées et index de l'historique + fichiers JSON/NPZ/CSV par run (table Q, politique, journal, trajectoires, évaluation) ; en Docker local, volumes persistants ; schéma et migrations figés en L3, lecture des runs existants préservée |
+| OQ-21 | Progression temps réel : polling ou SSE ? | **Résolu — choix de conception** | `docs/09-laboratoire-rl.md` §9.4 ; `adr/ADR-006` | Polling HTTP périodique en V1 (statut et progression du run interrogés environ une fois par seconde) ; SSE différé, à envisager seulement si l'expérience montre que le polling devient insuffisant |
+| OQ-22 | Déploiement local uniquement ou accès multi-utilisateur ? | **Résolu — choix de conception** | `docs/09-laboratoire-rl.md` §9.6 ; `adr/ADR-006` | Application **locale uniquement, conteneurisée avec Docker** (ex. Docker Compose) : ports publiés sur l'hôte local `127.0.0.1`, sans authentification ; exposition réseau ou multi-utilisateur hors périmètre P7 |
+| OQ-23 | Mode « sujet strict » (contraintes 6–16 pas, récompenses imposées) vs mode libre | **Résolu — choix de conception** | `docs/09-laboratoire-rl.md` §9.2.1 et §9.9 | **Sujet strict** (défaut) : grille 5×5, 3 murs uniques, 2 départs solubles en 6–16 pas en référence (`reset = 2`) et en variante (`reset = 1`), cases `A`/`B`/`D` distinctes et traversables, récompenses additives `−1/−3/+20/−20`, compteur max `2`, reset `2`/`1`, limite de 50 pas ; le backend refuse toute configuration non conforme. **Libre** : mêmes règles de dynamique et mêmes contrôles techniques (bornes, chevauchements, BFS), paramètres éditables, avertissements si insoluble ou hors 6–16, résultat explicitement marqué « hors sujet » |
 
 ## Décisions de conception tranchées
 
@@ -44,7 +46,7 @@ L'enseignant laisse au projet la liberté sur les points non imposés par le cla
 - `OQ-17` : aucune condition d'échec inventée ; la composante `−20` reste configurée mais n'est jamais déclenchée.
 - `OQ-18` : extension de ré-entraînement exécutée et présentée séparément du protocole de robustesse.
 
-Questions ouvertes du laboratoire futur (`OQ-19` à `OQ-23`) : dimensions configurables, persistance, progression temps réel, déploiement, mode sujet strict ou libre. Le laboratoire React + FastAPI n'est pas implémenté dans ce rendu (extension P7 future).
+Décisions du laboratoire futur (`OQ-19` à `OQ-23`) : grille fixe 5×5, persistance SQLite + fichiers par run, polling HTTP en V1 (SSE différé), application locale conteneurisée Docker, mode sujet strict par défaut avec mode libre explicitement signalé. Le laboratoire React + FastAPI n'est pas implémenté dans ce rendu (extension P7 future) ; le frontend consommera exclusivement l'API du moteur Python.
 
 `OQ-16` est tranché : départage aléatoire uniforme des égalités en entraînement et en évaluation, ce dernier avec un flux d'actions dédié.
 

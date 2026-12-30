@@ -62,7 +62,7 @@ Il s'agit d'un modèle volontairement simplifié de routage autour d'une ressour
 - Pannes stochastiques du convoyeur.
 - Généralisation à des agencements d'entrepôt arbitraires.
 - Revendications de maturité industrielle.
-- Laboratoire RL interactif (interface React + backend FastAPI) : documenté comme extension future dans `docs/09-laboratoire-rl.md`, non requis par l'énoncé et non développé pour ce rendu.
+- Laboratoire RL interactif (interface React + backend FastAPI) : cadré et accepté pour P7 dans `docs/09-laboratoire-rl.md` et `adr/ADR-006`/`ADR-007`, non requis par l'énoncé et non développé pour ce rendu.
 
 ## 1.6 Critères de réussite
 

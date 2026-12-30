@@ -1,15 +1,15 @@
 # Tâches
 
 **Projet :** conveyor-rl-optimization
-**Statut :** spécification alignée sur `subject.xlsx` ; environnement, agent Q-learning, évaluation, journal, runs expérimentaux, rapport, notebook et démonstration livrés (portes A à D franches) ; relecture finale et commit/push restant à faire
-**Date :** 2026-12-29
+**Statut :** phases P0 à P6 terminées ; spécification alignée sur `subject.xlsx` ; environnement, agent Q-learning, évaluation, journal, runs expérimentaux, rapport, notebook et démonstration livrés (portes A à D franches) ; rendu final P6 clôturé le 30 décembre 2026
+**Date :** 2026-12-30
 
 **Légende**
 - Priorité : **P0** bloquant, **P1** important, **P2** souhaitable.
 - Statut : `À faire`, `En cours`, `Fait`, `Bloqué`.
 - Les identifiants `FR-xx`, `NFR-xx`, `OQ-xx` renvoient aux documents `docs/`.
 
-> Les phases P0 à P5 sont terminées : spécification, environnement, agent Q-learning, harnais d'évaluation, journal, expériences principales/robustesse, rapport court, notebook exécutable et démonstration rejouable sont livrés et testés (portes A à D franches). Les résultats mesurés sont dans `results/`, le rapport dans `rapport.md` et les 6 tables Q dans `experiments/runs/`. Il reste les vérifications finales et le commit/push (P6).
+> Les phases P0 à P6 sont terminées : spécification, environnement, agent Q-learning, harnais d'évaluation, journal, expériences principales/robustesse, rapport court, notebook exécutable et démonstration rejouable sont livrés et testés (portes A à D franches, validation technique acquise). Le commit `6da4b1d` et le commit de clôture documentaire ont été poussés sur `origin/main`. Le cahier des charges est finalisé ; les champs administratifs non communiqués y sont explicités. La phase P7 peut démarrer dans l'ordre P7.1 → P7.5.
 
 ---
 
@@ -52,7 +52,7 @@
 | P2-05 | Tests de transition dans `tests/test_transition.py` : entrée sur `A` à compteur 0/1/2, décrément, blocage | P2-02 | P0 | Fait | T1–T7 ; décrément lors d'un pas bloqué avec `c > 0`, quatre bords et récompenses config-driven couverts |
 | P2-06 | Tests de fin d'épisode dans `tests/test_environment.py` : réussite, réussite au 50ᵉ pas, troncature, contrat Gymnasium | P2-03 | P0 | Fait | T6–T9 côté environnement, exclusivité `terminated`/`truncated`, `check_env` et sélection reproductible des départs couverts |
 | P2-07 | Tests de configuration et BFS dans `tests/test_config.py` et `tests/test_bfs.py` : 5×5, 3 murs, 2 départs, solubilité en 6–16 pas | P2-01 | P0 | Fait | `tests/test_config.py` couvre dimensions, murs, cases spéciales et bornes ; `tests/test_bfs.py` vérifie 27/22 états atteignables et distances 6/7 et 12/7 |
-| P2-08 | Valider la Porte A | P2-05..07 | P0 | Fait | 148 tests passent (`test_config`, `test_state`, `test_transition`, `test_bfs`, `test_environment`) |
+| P2-08 | Valider la Porte A | P2-05..07 | P0 | Fait | 192 tests passent (`pytest -q`, état du 30 décembre 2026), couvrant notamment `test_config`, `test_state`, `test_transition`, `test_bfs`, `test_environment` |
 
 ---
 
@@ -66,7 +66,7 @@
 | P3-04 | Mise à jour Q avec distinction `terminated` / `truncated` | P3-01 | P0 | Fait | `q_learning_target` et `update_q` ; cibles non terminale, terminale et tronquée vérifiées à la main |
 | P3-05 | Boucle d'entraînement dans `src/conveyor_rl/training.py` : 1 500 épisodes, graines 11/22/33, flux aléatoires séparés | P3-02..04 | P0 | Fait | `train_q` ; 6 runs produits et rejoués à l'identique ; journal des 5 premiers/derniers épisodes |
 | P3-06 | Tests unitaires Q-learning dans `tests/test_agent.py` : mise à jour, glouton, égalités (entraînement et évaluation), exploration, reproductibilité | P3-04 | P0 | Fait | Tests passants ; rejeu complet des transitions journalisées ; flux dédié `20000 + graine` testé dans `tests/test_evaluation.py` |
-| P3-07 | Valider la Porte B | P3-06 | P0 | Fait | Mises à jour Q numériques conformes, 192 tests passent (dont tests d'intégration du harnais) |
+| P3-07 | Valider la Porte B | P3-06 | P0 | Fait | Mises à jour Q numériques conformes ; 192 tests passent (`pytest -q`, état du 30 décembre 2026), dont les tests d'intégration du harnais |
 
 ---
 
@@ -106,32 +106,32 @@
 |---|---|---|---|---|---|
 | P6-01 | Vérifier dépendances, versions et commande d'exécution | P4-08 | P0 | Fait | Dépendances `pyproject.toml` (`numpy`, `pandas`, `matplotlib`, `gymnasium`, `pytest` en dev) ; pipeline, démo, notebook et tests exécutés avec `uv` |
 | P6-02 | Vérifier README, liens et carte documentaire | P5-05 | P1 | Fait | README, rapport, docs et liens relatifs contrôlés |
-| P6-03 | Vérifier reproductibilité et propreté du dépôt | P4-08 | P0 | En cours | Reproductibilité vérifiée (artefacts identiques) ; nettoyage des artefacts temporaires et commit/push restant à faire |
-| P6-04 | Rendu final | Toutes | P0 | À faire | Dépôt poussé sur `origin/main` (en attente de validation) |
+| P6-03 | Vérifier reproductibilité et propreté du dépôt | P4-08 | P0 | Fait | Reproductibilité vérifiée (artefacts identiques) ; commit `6da4b1d` poussé ; documentaire P6 synchronisé, testé et poussé sur `origin/main` le 30 décembre 2026 |
+| P6-04 | Rendu final | Toutes | P0 | Fait | Rendu final clôturé le 30 décembre 2026 : validation finale, cahier des charges finalisé et livré ; champs administratifs non communiqués explicités ; portes A à D franchies |
 
 ---
 
 ## P7 — Laboratoire RL interactif (extension future, après rendu)
 
-> Conception de référence : `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007`. Ces tâches ne bloquent pas le rendu actuel (P0–P6).
+> Conception de référence : `docs/09-laboratoire-rl.md`, `adr/ADR-006`, `adr/ADR-007`. Les décisions de cadrage (`OQ-19` à `OQ-23`) sont prises et P6 est clôturé ; l'implémentation P7-02 à P7-10 démarre après P6-04. Ordre imposé : **P7.1 moteur partagé → P7.2 contrats API/backend → P7.3 jobs/persistance → P7.4 frontend React → P7.5 recette** ; le frontend ne démarre qu'après stabilisation du moteur et du contrat API.
 
-| ID | Tâche | Dépend de | Priorité | Statut | Preuve / critère |
-|---|---|---|---|---|---|
-| P7-01 | Valider `docs/09` et les ADR-006/007 ; trancher `OQ-19` à `OQ-23` (dimensions, persistance, progression, déploiement, mode sujet/libre) | P6-04 | P1 | À faire | Décisions consignées dans `open-questions.md` et ADR mis à jour |
-| P7-02 | Extraire ou encapsuler le moteur RL Python partagé (transition, environnement, Q-learning, évaluation, BFS) | P7-01 | P0 | À faire | Moteur importable ; non-régression sur T1–T9 et les calculs de référence |
-| P7-03 | Backend FastAPI : schémas Pydantic, validation de configuration, routes `/api/v1/config/*` | P7-02 | P0 | À faire | Tests de contrat : bornes, chevauchements, solubilité, avertissements |
-| P7-04 | Exécution asynchrone et persistance des runs : création, statuts, annulation, SQLite + artéfacts JSON/NPZ | P7-03 | P0 | À faire | Run relançable, historique durable, reprise après redémarrage |
-| P7-05 | Endpoints résultats : métriques, courbes, politique gloutonne, trajectoire rejouable, export JSON/CSV | P7-04 | P0 | À faire | Contrats OpenAPI testés ; résultats conformes au moteur de référence |
-| P7-06 | Frontend React : coquille applicative, éditeur de grille et paramètres avec rendu immédiat | P7-03 | P0 | À faire | Grille mise à jour en direct ; erreurs/avertissements serveur affichés en français |
-| P7-07 | Frontend React : lanceur d'entraînement paramétrable et suivi de progression | P7-04, P7-06 | P0 | À faire | Lancement, progression, annulation et états des runs visibles |
-| P7-08 | Frontend React : historique, filtres, courbes d'apprentissage et métriques comparatives | P7-05, P7-06 | P0 | À faire | Runs passés consultables et comparables sans ré-entraînement |
-| P7-09 | Frontend React : visualisation de la politique et rejeu pas à pas des trajectoires | P7-05, P7-06 | P0 | À faire | Politique par compteur, compteur courant, événements et contrôles de lecture conformes au backend |
-| P7-10 | Recette du laboratoire : tests E2E, documentation de lancement, revue sécurité/performance | P7-06..09 | P0 | À faire | Critères d'acceptation `docs/09` §9.8 satisfaits ; projet principal intact |
+| ID | Sous-phase | Tâche | Contrat et critère de validation | Dépend de | Priorité | Statut |
+|---|---|---|---|---|---|---|
+| P7-01 | P7.0 | Valider `docs/09` et les ADR-006/007 ; trancher `OQ-19` à `OQ-23` (grille fixe 5×5, persistance, progression, Docker local, modes sujet/libre) | `OQ-19` à `OQ-23` tranchées dans `open-questions.md` ; ADR-006/007 acceptés pour P7 ; `docs/09`, `docs/10` (`D-27` à `D-29`) et `tasks.md` mis à jour ; P6-04 clôturé le 30 décembre 2026 | — | P1 | Fait |
+| P7-02 | P7.1 | Extraire/encapsuler le moteur RL Python partagé (transition, environnement, Q-learning, entraînement, évaluation, BFS) ; séparer validation structurelle et conformité sujet | **Contrat** : import unique depuis le paquet partagé, aucune copie ni réimplémentation dans `lab/` ; signatures pures et sorties inchangées ; validation structurelle + conformité sujet (`strict`/`libre`). **Critère** : moteur importable et testé ; 192 tests + vecteurs T1–T9 + sorties de référence identiques | P7-01, P6-04 | P0 | À faire |
+| P7-03 | P7.2 | Backend FastAPI : schémas Pydantic, OpenAPI `/api/v1`, routes `config/preset` et `config/validate`, erreurs structurées | **Contrat** : grille 5×5 fixe ; `valid`, `errors`, `warnings`, `subject_compliant`, mode et distances BFS référence/variante ; refus en strict vs avertissements en libre ; erreurs `{code, champ, message}`. **Critère** : contrats OpenAPI testés (bornes, chevauchements, insolubilité, `6–16`, modes) ; aucune règle métier côté client | P7-02 | P0 | À faire |
+| P7-04 | P7.3 | Jobs asynchrones et persistance : création, statuts, progression, annulation, SQLite + artéfacts JSON/NPZ/CSV, volumes Docker | **Contrat** : snapshot immuable configuration + mode + graines + version moteur ; états `en attente`, `en cours`, `terminé`, `échoué`, `annulé` ; progression lisible via `GET /api/v1/runs/{id}` (polling ~1 s) ; annulation ; schéma figé en L3. **Critère** : run relançable, annulation effective, historique et artéfacts durables après redémarrage | P7-03 | P0 | À faire |
+| P7-05 | P7.3 | Endpoints résultats : métriques, courbes, politique gloutonne, trajectoire rejouable, export JSON/CSV | **Contrat** : réponses Pydantic/OpenAPI ; trajectoire déterministe pour un départ et une graine donnés ; métriques, politique et trajectoire calculées par le moteur. **Critère** : contrats testés ; résultats strictement conformes au moteur de référence sur la configuration sujet | P7-04 | P0 | À faire |
+| P7-06 | P7.4 | Frontend React : coquille applicative, éditeur de grille 5×5 et paramètres, préréglage sujet, validation via API | **Contrat** : consommation exclusive de `/api/v1/config/preset` et `/api/v1/config/validate` ; aucun calcul de transition, récompense, BFS, évaluation ou Q-learning côté client. **Critère** : grille rendue en moins de 100 ms depuis la réponse API ; erreurs/avertissements serveur affichés ; revue de code + test d'architecture | P7-03 | P0 | À faire |
+| P7-07 | P7.4 | Frontend React : lanceur d'entraînement paramétrable et suivi de progression par polling | **Contrat** : création via `POST /api/v1/runs`, polling ~1 s de `GET /api/v1/runs/{id}`, annulation via `POST /api/v1/runs/{id}/cancel`. **Critère** : lancement, progression, annulation et états visibles sans bloquer l'interface ; aucune logique d'entraînement côté client | P7-04, P7-06 | P0 | À faire |
+| P7-08 | P7.4 | Frontend React : historique, filtres, courbes d'apprentissage et métriques comparatives | **Contrat** : consommation de `GET /api/v1/runs` et `GET /api/v1/runs/{id}/metrics` sans ré-entraînement. **Critère** : runs passés consultables, filtrés et comparables ; aucune reconstruction locale des métriques ou courbes | P7-05, P7-06 | P0 | À faire |
+| P7-09 | P7.4 | Frontend React : visualisation de la politique et rejeu pas à pas des trajectoires | **Contrat** : politique/valeurs Q via `GET /api/v1/runs/{id}/policy`, trajectoire via `GET /api/v1/runs/{id}/trajectory` ; affichage passif. **Critère** : politique par compteur, compteur courant, événements et contrôles de lecture conformes au backend ; aucune règle recalculée côté client | P7-05, P7-06 | P0 | À faire |
+| P7-10 | P7.5 | Recette du laboratoire : tests E2E, Docker Compose local, documentation de lancement, revue sécurité/performance, non-régression | **Contrat** : E2E démontrant que toutes les vues consomment uniquement l'API ; ports publiés sur `127.0.0.1` ; volumes persistants ; invariant frontend contrôlé. **Critère** : critères `docs/09` §9.8 satisfaits ; 192 tests + tests lab passent ; projet principal intact | P7-04..P7-09 | P0 | À faire |
 
 ---
 
 ## Prochaines actions immédiates
 
-1. **P6-03/P6-04** : nettoyer les fichiers temporaires, commiter et pousser sur `origin/main` après validation.
-2. Compléter le cahier des charges avec les informations d'identité, dates et pondérations de l'enseignant.
-3. Étendre éventuellement l'analyse (graines, hyperparamètres, autres cartes) ou développer le laboratoire React + FastAPI (P7 future, non implémenté).
+1. **Exécuter P7.1 (P7-02)** : encapsuler le moteur partagé et séparer validation structurelle et conformité sujet (`strict`/`libre`).
+2. Enchaîner P7.2 (contrats API/backend) puis P7.3 (jobs asynchrones et persistance) avant tout développement frontend.
+3. Développer P7.4 (frontend React) uniquement après stabilisation du moteur et du contrat API, puis P7.5 (recette E2E Docker) ; le frontend ne doit jamais réimplémenter les règles du convoyeur ni le Q-learning.

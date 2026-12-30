@@ -4,14 +4,14 @@
 |---|---|
 | **Projet** | `conveyor-rl-optimization` |
 | **Type** | Projet individuel de Reinforcement Learning |
-| **Étudiant** | [À compléter] |
-| **Enseignant** | [À compléter] |
-| **Établissement / formation** | [À compléter] |
-| **Version** | 0.4 — livrables techniques et analyses complémentaires |
+| **Étudiant** | Julius |
+| **Enseignant** | Non communiqué |
+| **Établissement / formation** | Non communiqué |
+| **Version** | 0.5 — version finale technique P0–P6 |
 | **Date** | 2026-12-30 |
-| **Statut** | Livrables P0–P5 réalisés ; extension de ré-entraînement et sensibilité au compteur initial intégrées ; champs administratifs à compléter |
-| **Date de rendu** | [À compléter] |
-| **Date de soutenance** | [À compléter] |
+| **Statut** | Version finale technique et documentaire P0–P6 ; champs administratifs non communiqués explicités |
+| **Date de rendu** | 2026-12-30 (version finale technique) |
+| **Date de soutenance** | Non communiquée |
 
 ---
 
@@ -30,7 +30,7 @@ Ce cahier des charges fixe :
 - les exigences fonctionnelles et non fonctionnelles ;
 - les livrables attendus ;
 - les critères d'évaluation et le planning prévisionnel ;
-- les éléments restant à compléter avec l'enseignant.
+- les éléments administratifs non communiqués, explicitement signalés.
 
 Il sert de référence pour l'implémentation, la validation et la soutenance.
 
@@ -54,7 +54,7 @@ Il sert de référence pour l'implémentation, la validation et la soutenance.
 - Coordination multi-agents, pannes stochastiques.
 - Généralisation à d'autres cartes ou à des tailles variables.
 - Revendication de maturité industrielle.
-- Laboratoire RL interactif (React + FastAPI) : extension future documentée dans `docs/09-laboratoire-rl.md`, non développée pour ce rendu.
+- Laboratoire RL interactif (React + FastAPI) : extension future cadrée et acceptée pour P7 dans `docs/09-laboratoire-rl.md` et `adr/ADR-006`/`ADR-007`, non développée pour ce rendu.
 
 ### 1.4 Définitions
 
@@ -270,7 +270,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 - **Choix de conception tranchés et documentés** (l'enseignant laisse liberté sur ces points) : coordonnées de la carte (`OQ-01`), compteur initial `0` avec sensibilité `0/1/2` mesurée (`OQ-05`), tirage uniforme des départs (`OQ-11`), interpolation linéaire d'ε entre les bornes (`OQ-09`), départage aléatoire uniforme des égalités en entraînement et en évaluation (`OQ-16`), avec flux d'actions dédié en évaluation.
 - **Condition d'échec `−20`** : aucune règle d'échec n'est définie pour ce thème ; choix documenté de ne pas en inventer et de conserver la composante configurée mais non déclenchée ; la troncature à 50 pas reste une fin externe sans `−20` (`OQ-17` résolu).
 - Le protocole impose de **réévaluer** les politiques figées sur la variante ; le ré-entraînement sur la variante est une **extension** distincte, **exécutée** et présentée séparément (`OQ-18` résolu : `100 %` de réussite, `+10,45` de retour, détour de 12 pas appris).
-- Identité, dates et pondérations du barème : **à compléter** (voir §10).
+- Identité étudiante renseignée ; enseignant, établissement, date de soutenance et pondérations non communiqués : explicités au §10.
 
 ---
 
@@ -289,7 +289,7 @@ r = r_pas + 1[bloqué] × r_bloque + 1[dépôt atteint] × r_reussite + 1[échec
 | Démonstration orale | Soutenance | `scripts/demo.py` | Script rejoué sans erreur ; présentation orale à préparer |
 | Documentation de conception | Markdown | `docs/`, `adr/`, `plan.md`, `tasks.md` | Existe |
 | Diagrammes (SVG + HTML interactif) | SVG / HTML | `docs/diagrammes/` | Existe |
-| Cahier des charges | Markdown | `docs/cahier-des-charges.md` | À compléter avec l'enseignant (identité, dates, barème) |
+| Cahier des charges | Markdown | `docs/cahier-des-charges.md` | Finalisé (version technique ; mentions non communiquées explicitées) |
 
 ---
 
@@ -305,7 +305,7 @@ Le classeur de l'énoncé liste les critères suivants, sur un total de 20 :
 | 4 | Évaluation, comparaison et interprétation | `docs/06-experimental-protocol.md`, runs, rapport | Fait — 1 800 épisodes évalués, 1 676 transitions journalisées, analyse de la variante (`rapport.md`, Porte C franchie) |
 | 5 | Contrôles et journal des transitions | Tests, CSV contrôlé | Fait — `validate_transition_journal`, `results/logs/journal_validation.json` |
 | 6 | Démonstration et explications | `docs/08-report-and-defense.md`, soutenance | Fait — `rapport.md`, `scripts/demo.py`, fiche `docs/08` §8.4, notebook exécuté (Porte D franchie) |
-| | **Total /20** | Pondérations : **[À compléter]** | |
+| | **Total /20** | Pondération détaillée non fournie dans le classeur (6 critères listés) | |
 
 ---
 
@@ -313,13 +313,13 @@ Le classeur de l'énoncé liste les critères suivants, sur un total de 20 :
 
 | Phase | Contenu | Échéance | Statut |
 |---|---|---|---|
-| P0 — Vérification de l'énoncé | Résoudre les questions ouvertes, transcrire les valeurs | [À compléter] | Fait — OQ-05/09/17/18 tranchés et documentés |
-| P1 — Gel de la spécification | MDP, grille, récompenses, contrats, ADR | [À compléter] | Fait (documentation) — à valider |
-| P2 — Environnement | Implémentation + tests (Porte A) | [À compléter] | Fait — Porte A franchie |
-| P3 — Agent Q-learning | Implémentation + tests (Porte B) | [À compléter] | Fait — Porte B franchie |
-| P4 — Expériences | Runs, évaluation, CSV, courbe, analyse (Porte C) | [À compléter] | Fait — Porte C franchie |
-| P5 — Rapport et soutenance | Rapport, démonstration, réponses (Porte D) | [À compléter] | Fait — Porte D franchie |
-| P6 — Relecture et rendu | Vérification finale et dépôt | [À compléter] | En cours — commit/push et compléments enseignant à faire |
+| P0 — Vérification de l'énoncé | Résoudre les questions ouvertes, transcrire les valeurs | Non renseignée | Fait — OQ-05/09/17/18 tranchés et documentés |
+| P1 — Gel de la spécification | MDP, grille, récompenses, contrats, ADR | Non renseignée | Fait (documentation) — validé |
+| P2 — Environnement | Implémentation + tests (Porte A) | Non renseignée | Fait — Porte A franchie |
+| P3 — Agent Q-learning | Implémentation + tests (Porte B) | Non renseignée | Fait — Porte B franchie |
+| P4 — Expériences | Runs, évaluation, CSV, courbe, analyse (Porte C) | Non renseignée | Fait — Porte C franchie |
+| P5 — Rapport et soutenance | Rapport, démonstration, réponses (Porte D) | Non renseignée | Fait — Porte D franchie |
+| P6 — Relecture et rendu | Vérification finale et dépôt | 2026-12-30 | Fait — clôturé le 30 décembre 2026 (portes A–D franchies ; version technique et documentaire finalisée) |
 
 Détail opérationnel : `plan.md` et `tasks.md`.
 
@@ -327,13 +327,13 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 
 ## 9. Suivi et gouvernance
 
-- **Questions ouvertes** : `docs/open-questions.md` (`OQ-01` à `OQ-18`).
+- **Questions ouvertes et décisions** : `docs/open-questions.md` (`OQ-01` à `OQ-23`).
 - **Traçabilité** : `docs/traceability-matrix.md`.
 - **Justification des choix** : `docs/10-justification-des-choix.md` (décisions `D-01` à `D-29`, alternatives et conséquences).
-- **Décisions d'architecture** : `adr/ADR-001` à `ADR-005` (acceptées) ; `ADR-006` et `ADR-007` (proposées pour le laboratoire futur).
+- **Décisions d'architecture** : `adr/ADR-001` à `ADR-005` (acceptées) ; `ADR-006` et `ADR-007` (acceptées pour le laboratoire P7 futur, non implémenté).
 - **Plan et tâches** : `plan.md`, `tasks.md`.
 - **Diagrammes** : `docs/diagrammes/README.md` (SVG et HTML interactif ; sources Archify locales non versionnées).
-- **Points de revue avec l'enseignant** : [À compléter — fréquence, format, canal].
+- **Points de revue avec l'enseignant** : non renseignés.
 
 ---
 
@@ -351,18 +351,19 @@ Détail opérationnel : `plan.md` et `tasks.md`.
 
 **Points à compléter (administratif) ou tranchés :**
 
-- [ ] Identité de l'étudiant, de l'enseignant et de l'établissement.
-- [ ] Dates de rendu et de soutenance.
-- [ ] Pondération détaillée du barème sur 20 (les 6 critères sont listés dans le classeur, sans poids visibles).
+- [x] Identité : étudiant `Julius` ; enseignant et établissement non communiqués.
+- [x] Dates : version finale technique datée du 30 décembre 2026 ; date de soutenance non communiquée.
+- [x] Pondération détaillée du barème sur 20 : non fournie dans le classeur (les 6 critères sont listés sans poids visibles).
 - [x] Condition d'échec `−20` : aucune condition inventée, composante conservée mais non déclenchée (`OQ-17` résolu).
 - [x] Choix de conception documentés : compteur initial `0` avec sensibilité `0/1/2` (`OQ-05`), interpolation linéaire d'ε (`OQ-09`), coordonnées de la carte (`OQ-01`), tirage uniforme des départs (`OQ-11`).
 - [x] Rapport court rédigé (`rapport.md`), notebook exécuté et démonstration rejouée (`scripts/demo.py`).
 - [x] Extension « ré-entraînement sur la variante » exécutée et intégrée séparément (`OQ-18` : `100 %` de réussite, `+10,45` de retour, `9,55` pas réussis).
-- [ ] Format et longueur attendus du rapport (Markdown livré ; PDF éventuel à confirmer).
-- [ ] Modalités de la démonstration orale.
-- [ ] Politique de diffusion / licence du dépôt.
+- [x] Format du rapport : Markdown livré (`rapport.md`) ; PDF non généré (non demandé dans les livrables disponibles).
+- [x] Démonstration orale : script rejouable `scripts/demo.py` et fiche `docs/08` ; durée et modalités non communiquées.
+- [x] Politique de diffusion / licence du dépôt : non précisée dans le dépôt existant.
+- [x] Clôture P6 : version finale technique et documentaire validée le 30 décembre 2026 ; champs non communiqués explicités ci-dessus.
 
-**Extension future (hors rendu actuel).** Le laboratoire RL interactif est décrit dans `docs/09-laboratoire-rl.md` (exigences `LAB-FR-xx` / `LAB-NFR-xx`, architecture React + FastAPI, persistance des runs) ; ses questions ouvertes sont `OQ-19` à `OQ-23`, tranchées avant la phase P7. Il ne fait pas partie des livrables de ce rendu.
+**Extension future (hors rendu actuel).** Le laboratoire RL interactif est décrit dans `docs/09-laboratoire-rl.md` (exigences `LAB-FR-xx` / `LAB-NFR-xx`, architecture React + FastAPI, persistance des runs). Son cadrage est tranché (`OQ-19` à `OQ-23` : grille fixe 5×5, SQLite + fichiers par run avec volumes Docker persistants, polling HTTP en V1, application locale conteneurisée Docker, mode sujet strict par défaut avec mode libre signalé « hors sujet ») et les ADR-006/007 sont acceptés pour P7. Le frontend ne réimplémente jamais les règles du convoyeur ni le Q-learning : il interroge exclusivement le moteur Python via l'API. Le laboratoire n'est pas implémenté et ne fait pas partie des livrables de ce rendu.
 
 ---
 

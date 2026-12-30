@@ -5,7 +5,8 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Gymnasium](https://img.shields.io/badge/Environnement-Gymnasium-green)
 ![Q-learning](https://img.shields.io/badge/Algorithme-Q--learning-orange)
-![Statut](https://img.shields.io/badge/Statut-Portes%20A%20%C3%A0%20D%20franches-green)
+![Validation technique](https://img.shields.io/badge/Validation%20technique-Portes%20A%20%C3%A0%20D%20franches-green)
+![Rendu final](https://img.shields.io/badge/Rendu%20final%20P6-cl%C3%B4tur%C3%A9-green)
 
 Un robot évolue dans un **gridworld 5×5**. Pour atteindre le dépôt, il doit exploiter une règle de **transfert différé** entre deux cases `A` et `B`, gouvernée par un compteur de temporisation. Le projet compare un agent **Q-learning tabulaire** — exploration fixe ou décroissante — à une **baseline aléatoire**, sur la grille de référence et sur une variante du paramètre de temporisation.
 
@@ -171,10 +172,10 @@ conveyor-rl-optimization/
 │   ├── open-questions.md
 │   ├── traceability-matrix.md
 │   └── sujet/subject.xlsx          ← énoncé original
-└── adr/                            ← décisions d'architecture (ADR-001 à ADR-007, 006–007 proposés)
+└── adr/                            ← décisions d'architecture (ADR-001 à ADR-007, 006–007 acceptés pour P7)
 ```
 
-Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-learning tabulaire, entraînement, évaluation, extension de ré-entraînement, sensibilité au compteur initial, journal CSV, figures et démonstration), ses **192 tests** passants et les résultats reproductibles des portes A à D (`rapport.md`). La commande d'exécution complète est documentée dans `rapport.md` et ci-dessous.
+Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-learning tabulaire, entraînement, évaluation, extension de ré-entraînement, sensibilité au compteur initial, journal CSV, figures et démonstration), ses **192 tests** passants et les résultats reproductibles des portes A à D (`rapport.md`). **La validation technique (portes A à D) est acquise et le rendu final P6 est clôturé le 30 décembre 2026** ; les champs administratifs non communiqués sont explicités dans `docs/cahier-des-charges.md`. La commande d'exécution complète est documentée dans `rapport.md` et ci-dessous.
 
 ---
 
@@ -191,13 +192,13 @@ Le dépôt contient l'implémentation complète (environnement Gymnasium, Q-lear
 | [`docs/06-experimental-protocol.md`](docs/06-experimental-protocol.md) | Graines, évaluation, métriques, analyses |
 | [`docs/07-validation-plan.md`](docs/07-validation-plan.md) | Tests, portes d'acceptation |
 | [`docs/08-report-and-defense.md`](docs/08-report-and-defense.md) | Rapport et soutenance |
-| [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI), exigences et découpage — extension future non implémentée (`OQ-19` à `OQ-23`) |
+| [`docs/09-laboratoire-rl.md`](docs/09-laboratoire-rl.md) | Laboratoire RL interactif : conception cible (React + FastAPI, frontend sans règles métier), exigences et découpage P7.1–P7.5 — cadrage `OQ-19` à `OQ-23` tranché, extension future non implémentée |
 | [`docs/10-justification-des-choix.md`](docs/10-justification-des-choix.md) | Registre des décisions `D-01` à `D-29` : décision, alternatives écartées, justification, conséquences |
 | [`docs/diagrammes/README.md`](docs/diagrammes/README.md) | Diagrammes Archify : inventaire, sources et régénération |
 | [`docs/open-questions.md`](docs/open-questions.md) | Questions ouvertes et registre de vérification |
 | [`docs/traceability-matrix.md`](docs/traceability-matrix.md) | Traçabilité exigence → conception → vérification |
 | [`rapport.md`](rapport.md) | Rapport court : problème, MDP, méthode, protocole, résultats mesurés, discussion et limites |
-| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-005 acceptées (ADR-001 : justification complète du Q-learning tabulaire) ; ADR-006 et ADR-007 proposées pour le laboratoire futur |
+| [`adr/`](adr/) | Décisions d'architecture : ADR-001 à ADR-007 acceptées pour leur périmètre (ADR-001 : justification complète du Q-learning tabulaire ; ADR-006 et ADR-007 : laboratoire P7 futur, non implémenté) |
 | [`plan.md`](plan.md) | Plan de projet P0–P6 et jalons M0–M6 |
 | [`tasks.md`](tasks.md) | Liste de tâches priorisées avec statut |
 
@@ -235,6 +236,9 @@ Le notebook `notebooks/projet_convoyeur_rl.ipynb` s'exécute de bout en bout ave
 
 ## Statut et feuille de route
 
+**Validation technique :** portes A à D franchies (192 tests, pipeline reproductible, journal validé, rapport, notebook et démonstration prêts).
+**Rendu final P6 :** **clôturé le 30 décembre 2026** — vérifications finales, cahier des charges finalisé et dépôt propre ; les champs administratifs non communiqués sont explicités dans le cahier des charges.
+
 - [x] Sujet analysé et formalisé.
 - [x] Spécification de l'environnement, de l'agent et du protocole.
 - [x] Documentation de conception, ADR, plan et liste de tâches.
@@ -245,12 +249,14 @@ Le notebook `notebooks/projet_convoyeur_rl.ipynb` s'exécute de bout en bout ave
 - [x] Exécution des 6 runs, évaluation principale et évaluation de robustesse (Porte C franchie).
 - [x] Contrôles du journal de transitions (1 676 transitions validées par rejeu).
 - [x] Rapport court, notebook exécutable, fiche de soutenance et démonstration rejouée (Porte D franchie).
-- [ ] Cahier des charges validé avec l'enseignant (identité, dates, pondérations à compléter).
+- [x] Cahier des charges finalisé (étudiant renseigné ; enseignant, dates et pondérations non communiqués explicités).
 - [x] Points ouverts tranchés et documentés (`docs/open-questions.md` : `OQ-05`, `OQ-09`, `OQ-17`, `OQ-18`).
 - [x] Extension de ré-entraînement sur la variante exécutée et intégrée séparément au rapport.
 - [x] Sensibilité au compteur initial `0/1/2` mesurée et documentée.
-- [ ] Relecture finale, commit et poussée sur `origin/main` (P6).
-- [ ] Laboratoire RL interactif React + FastAPI (extension future documentée dans `docs/09-laboratoire-rl.md`, **non implémentée** — aucun dashboard dans ce rendu).
+- [x] Commit technique et poussée sur `origin/main` (`6da4b1d`).
+- [x] Cadrage du laboratoire tranché (`OQ-19` à `OQ-23` : grille fixe 5×5, API FastAPI seule source des règles, frontend sans règle métier, SQLite + fichiers, polling, Docker local, modes strict/libre ; ADR-006/007 acceptés pour P7).
+- [x] Clôture P6 : relecture finale, cahier des charges finalisé et dépôt propre et poussé le 30 décembre 2026.
+- [ ] Laboratoire RL interactif React + FastAPI (extension future P7 documentée dans `docs/09-laboratoire-rl.md`, **non implémentée** — aucun dashboard dans ce rendu).
 
 ---
 
@@ -262,7 +268,7 @@ Le notebook `notebooks/projet_convoyeur_rl.ipynb` s'exécute de bout en bout ave
 - Les coordonnées de la carte, le compteur initial `0`, le tirage uniforme des départs, l'interpolation linéaire d'ε et le départage aléatoire des ex æquo sont des **choix de conception** documentés et justifiés (`docs/10`), pas des valeurs imposées par le classeur.
 - La sensibilité au compteur initial est limitée à cette carte, trois valeurs et trois graines ; elle ne prouve pas une invariance générale.
 - Les politiques apprises sont spécifiques à cette carte et à cet encodage.
-- Le dashboard React + FastAPI n'est pas implémenté : il reste une extension future P7 (`docs/09`, `ADR-006`, `ADR-007`).
+- Le dashboard React + FastAPI n'est pas implémenté : le cadrage P7 est tranché (`OQ-19` à `OQ-23` : grille fixe 5×5, frontend consommant exclusivement l'API, SQLite + fichiers, polling, Docker local, modes strict/libre) mais l'extension reste future (`docs/09`, `ADR-006`, `ADR-007`).
 
 ---
 

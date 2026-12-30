@@ -1,7 +1,7 @@
 # ADR-007 : Exécuter et persister les runs du laboratoire côté backend
 
-- **Statut :** Proposé — non implémenté ; décision à confirmer avant développement du laboratoire
-- **Date :** 2026-12-21
+- **Statut :** Accepté pour P7 le 30 décembre 2026 — non implémenté ; `OQ-20` et `OQ-22` tranchées
+- **Date :** 2026-12-21 (acceptation : 2026-12-30)
 
 ## Contexte
 
@@ -15,9 +15,9 @@ Placer l'exécution et la persistance des runs **côté backend Python** :
 
 - Chaque demande de run crée un identifiant unique et un **instantané immuable** de la configuration, des paramètres d'algorithme et des graines.
 - Un cycle de vie explicite est associé à chaque run : `en attente`, `en cours`, `terminé`, `échoué`, `annulé`.
-- Les métadonnées et l'index de l'historique sont stockés dans une base légère (SQLite proposée) ; les artéfacts volumineux (table Q, politique, journal de transitions, trajectoires, résultats d'évaluation) sont stockés dans des fichiers dédiés au run.
-- Aucune exécution de code utilisateur : seuls des paramètres validés sont acceptés ; des bornes limitent dimensions, épisodes, runs simultanés et taille des artéfacts.
-- Les formats de fichiers et le schéma de base sont à figer en phase L0/L3 ; toute évolution devra préserver la lecture des runs existants ou prévoir une migration.
+- Les métadonnées et l'index de l'historique sont stockés dans SQLite ; les artéfacts volumineux (table Q, politique, journal de transitions, trajectoires, résultats d'évaluation) sont stockés dans des fichiers JSON/NPZ/CSV dédiés au run (`OQ-20` tranchée). En déploiement Docker local, SQLite et artéfacts sont montés sur des volumes persistants afin de survivre au redémarrage des conteneurs.
+- Aucune exécution de code utilisateur : seuls des paramètres validés sont acceptés ; des bornes limitent le nombre de murs, le compteur maximal, les épisodes, les runs simultanés et la taille des artéfacts (grille fixe 5×5, `OQ-19` tranchée).
+- Les formats de fichiers et le schéma de base sont figés en phase L3 ; toute évolution devra préserver la lecture des runs existants ou prévoir une migration. Le déploiement est local uniquement et conteneurisé avec Docker (`OQ-22` tranchée) : ports publiés sur `127.0.0.1`, sans authentification ni multi-utilisateur.
 
 ## Conséquences
 
@@ -36,4 +36,4 @@ Compromis et coûts :
 
 - **Stockage navigateur uniquement** : capacité et fiabilité insuffisantes pour les tables Q et l'historique.
 - **Fichiers JSON uniquement** : simple, mais l'indexation, le filtrage et la concurrence deviennent fragiles dès que l'historique grandit.
-- **Base externe lourde (PostgreSQL, etc.)** : surdimensionnée pour un laboratoire local mono-utilisateur à ce stade.
+- **Base externe lourde (PostgreSQL, etc.)** : surdimensionnée pour un laboratoire local uniquement (Docker, mono-utilisateur) à ce stade.

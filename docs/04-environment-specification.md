@@ -126,12 +126,12 @@ Chemins minimaux (actions `N` nord, `S` sud, `E` est, `O` ouest) :
 
 ### 4.2.8 Application au futur laboratoire interactif
 
-Le laboratoire interactif (dashboard React + backend FastAPI) n'est pas implémenté dans ce rendu ; il reste décrit comme extension future P7 dans `docs/09-laboratoire-rl.md`. Lorsqu'il permettra de déplacer les murs et les cases, **chaque nouvelle grille devra être validée avant de lancer un entraînement**, côté backend avec le moteur RL partagé :
+Le laboratoire interactif (dashboard React + backend FastAPI) n'est pas implémenté dans ce rendu ; il reste décrit comme extension future P7 dans `docs/09-laboratoire-rl.md`. Sa grille est **fixe 5×5** (`OQ-19` tranchée). Lorsqu'il permettra de déplacer les murs et les cases, **chaque nouvelle grille devra être validée avant de lancer un entraînement**, côté backend avec le moteur RL partagé ; le frontend ne réimplémente jamais ces règles :
 
-1. validation syntaxique : dimensions, nombre de murs, coordonnées dans les bornes, cases distinctes, pas de chevauchement mur/case spéciale (LAB-FR-01, LAB-FR-03) ;
+1. validation syntaxique : grille 5×5, nombre de murs, coordonnées dans les bornes, cases distinctes, pas de chevauchement mur/case spéciale (LAB-FR-01, LAB-FR-03) ;
 2. BFS sur les deux départs et les deux valeurs de reset : réussite possible, distance minimale, avertissement ou refus si un départ est insoluble ;
-3. contrôle de la plage `6–16` en mode « sujet strict » ou avertissement en mode libre (`OQ-23`) ;
-4. refus de lancer un run si la validation échoue ; sinon, la configuration validée et les distances BFS sont enregistrées avec le run (`ADR-006`, `ADR-007`).
+3. en mode « sujet strict » (défaut), contrôle bloquant des 3 murs uniques, des 2 départs solubles en `6–16` pas en référence (`reset = 2`) et en variante (`reset = 1`), des cases `A`/`B`/`D` distinctes et traversables, des récompenses additives `−1/−3/+20/−20`, du compteur max `2` et de la limite de 50 pas ; en mode libre, contrôles techniques et avertissements BFS, avec mention explicite « hors sujet » (`OQ-23` tranchée) ;
+4. refus de lancer un run si la validation échoue ; sinon, la configuration validée, le mode et les distances BFS sont enregistrés avec le run (`ADR-006`, `ADR-007`).
 
 ## 4.3 Configuration
 
